@@ -1,10 +1,10 @@
-# Maryam Hajjy — Tâches du projet
+# Maryam EL HAJJY — Tâches du projet
 
 **Projet :** Comparateur intelligent des prix d’électroménager
 
 **Domaines principaux :** normalisation et appariement des produits, interface de l’application et carte, assemblage du rapport et de la présentation.
 
-Les identifiants suivent l’ordre des 41 cases à cocher de `TASKS.md`. Chaque tâche possède un responsable principal dans la répartition entre `Maryam_Hajjy.md` et `Mohammed_Bouloud.md` ; être responsable signifie coordonner son achèvement, et non réaliser seul tout le travail partagé. La liste principale reste la référence du périmètre.
+Les identifiants suivent l’ordre des 41 cases à cocher de `TASKS.md`. Chaque tâche possède un responsable principal dans la répartition entre `Maryam_EL_HAJJY.md` et `Mohammed_Bouloud.md` ; être responsable signifie coordonner son achèvement, et non réaliser seul tout le travail partagé. La liste principale reste la référence du périmètre.
 
 ## 1. Cadrage et compréhension des données
 

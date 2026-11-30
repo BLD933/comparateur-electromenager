@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Build **Comparateur intelligent des prix d’électroménager**, a Data Science/GIS capstone by Mohammed Bouloud and Maryam Hajjy. Match equivalent appliances across retailers and predict price drops of **at least 10% within 15 days**. The brief expects 500–1,000 products with cross-retailer prices, not merely that many observations.
+Build **Comparateur intelligent des prix d’électroménager**, a Data Science/GIS capstone by Mohammed Bouloud and Maryam EL HAJJY. Match equivalent appliances across retailers and predict price drops of **at least 10% within 15 days**. The brief expects 500–1,000 products with cross-retailer prices, not merely that many observations.
 
 **Current state:** assignment documents only; no application, datasets, source modules, tests, scripts, or dependency manifests exist. Do not describe proposed components as implemented.
 

@@ -4,7 +4,7 @@
 
 **Lead areas:** retailer collection, historical prices, price-drop prediction, and deployment.
 
-Task IDs follow the order of the 41 checkboxes in `TASKS.md`. Each task has one primary owner across this file and `Maryam_Hajjy.md`; ownership means coordinating completion, not doing all shared work alone. The master checklist remains the scope reference.
+Task IDs follow the order of the 41 checkboxes in `TASKS.md`. Each task has one primary owner across this file and `Maryam_EL_HAJJY.md`; ownership means coordinating completion, not doing all shared work alone. The master checklist remains the scope reference.
 
 ## 1. Scope and Collection
 

@@ -1,7 +1,7 @@
 # Project Task Checklist
 
 **Project:** Comparateur intelligent des prix d’électroménager  
-**Team:** Mohammed Bouloud and Maryam Hajjy
+**Team:** Mohammed Bouloud and Maryam EL HAJJY
 
 Organized around the six required CRISP-DM phases. Implementation steps below operationalize the assignment; they are not additional requirements imposed by the instructor.
 

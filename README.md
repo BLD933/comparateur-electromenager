@@ -2,7 +2,7 @@
 
 Projet de fin de module **Data Science — 2ᵉ année GIS, EHTP**.
 
-**Équipe :** Mohammed Bouloud et Maryam Hajjy.
+**Équipe :** Mohammed Bouloud et Maryam EL HAJJY.
 
 ## Objectif
 
@@ -58,7 +58,7 @@ L’évaluation devra éviter les fuites liées aux doublons de produits et à l
 
 - [Liste complète des tâches](TASKS.md).
 - [Tâches de Mohammed Bouloud](Mohammed_Bouloud.md) : collecte, historiques, prédiction des baisses et déploiement.
-- [Tâches de Maryam Hajjy](Maryam_Hajjy.md) : appariement, interface, carte et assemblage du rapport/de la présentation.
+- [Tâches de Maryam EL HAJJY](Maryam_EL_HAJJY.md) : appariement, interface, carte et assemblage du rapport/de la présentation.
 
 Les fichiers individuels précisent les responsabilités partagées et les échanges nécessaires entre les deux membres.
 
