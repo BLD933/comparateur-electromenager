@@ -58,8 +58,7 @@ L’évaluation devra éviter les fuites liées aux doublons de produits et à l
 
 - [Liste complète des tâches](TASKS.md).
 - [Tâches de Mohammed Bouloud](Mohammed_Bouloud.md) : collecte, historiques, prédiction des baisses et déploiement.
-- [Tâches de Maryam Hajjy — français](Maryam_Hajjy_FR.md) : appariement, interface, carte et assemblage du rapport/de la présentation.
-- [Tâches de Maryam Hajjy — anglais](Maryam_Hajjy.md).
+- [Tâches de Maryam Hajjy](Maryam_Hajjy.md) : appariement, interface, carte et assemblage du rapport/de la présentation.
 
 Les fichiers individuels précisent les responsabilités partagées et les échanges nécessaires entre les deux membres.
 
