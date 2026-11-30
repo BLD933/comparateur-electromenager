@@ -1,0 +1,30 @@
+# Local secrets; sanitized examples may be committed.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Local dependencies and environments (no runtime selected yet).
+node_modules/
+.venv/
+venv/
+
+# Caches and temporary output.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.cache/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Keep large raw collections and generated artifacts out of Git.
+# Curated datasets, small test fixtures, and source modules remain trackable.
+/data/raw/
+/artifacts/
