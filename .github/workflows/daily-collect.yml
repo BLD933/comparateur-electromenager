@@ -1,0 +1,41 @@
+name: Daily Moroccan appliance price collection
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect-and-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install pinned requirements
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run daily collection (refresh known sources)
+        run: python scripts/collect_daily.py --refresh-known
+
+      - name: Rebuild derived snapshot
+        run: |
+          python scripts/export_snapshot.py --db data/processed/catalog.sqlite --output-dir data/processed
+          python scripts/build_snapshot.py --check --db data/processed/catalog.sqlite
+
+      - name: Commit approved processed outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/processed
+          git commit -m "chore: refresh approved processed outputs from daily collection" || true
+          git push || true

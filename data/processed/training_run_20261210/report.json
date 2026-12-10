@@ -1,0 +1,20 @@
+{
+  "status": "insufficient_data",
+  "blocked_reasons": [
+    "confirmation audit gate rejected the annotation CSV; unreviewed rows with blank labels prevent exact-gate validation",
+    "confirmation_gate_error: invalid confirmation human_review_compact_REMPLI.csv:4: named human reviewer provenance is required"
+  ],
+  "confirmed_annotations": "human_review_compact_REMPLI.csv",
+  "model_artifacts_written": [],
+  "price": {
+    "status": "insufficient_data",
+    "supported_15_day_labels": 0,
+    "blocked_reasons": [
+      "zero supported 15-day labels"
+    ]
+  },
+  "confirmation_intake": {
+    "status": "rejected",
+    "error": "invalid confirmation human_review_compact_REMPLI.csv:4: named human reviewer provenance is required"
+  }
+}

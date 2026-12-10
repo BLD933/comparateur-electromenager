@@ -6,14 +6,13 @@
 *.pem
 *.key
 
-# Local dependencies and environments (no runtime selected yet).
-node_modules/
+# Python runtime and local environments.
 .venv/
 venv/
-
-# Caches and temporary output.
 __pycache__/
 *.py[cod]
+
+# Caches and temporary output.
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
