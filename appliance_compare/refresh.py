@@ -20,7 +20,7 @@ from bs4 import BeautifulSoup
 
 from appliance_compare.collection import CollectionReport, gate_error, utc_now, write_run_report
 
-PARSER_VERSION = "primary_offer_v1"
+PARSER_VERSION = "primary_offer_v2"
 HEADERS = {"User-Agent": "EHTP-Academic-Collection/1.0 (educational research)"}
 
 
@@ -87,11 +87,22 @@ def parse_primary_offer(html: bytes, url: str, source_type: str) -> dict:
                 continue
             specs = offer.get("priceSpecification", [])
             specs = specs if isinstance(specs, list) else [specs]
-            specs = [s for s in specs if isinstance(s, dict) and not str(s.get("priceType", "")).endswith("ListPrice")]
+            list_specs = [s for s in specs if isinstance(s, dict) and str(s.get("priceType", "")).endswith("ListPrice")]
+            sale_specs = [s for s in specs if isinstance(s, dict) and not str(s.get("priceType", "")).endswith("ListPrice")]
             currency = offer.get("priceCurrency")
             price = offer.get("price")
-            if price is None and specs:
-                values = {(str(s.get("price")), s.get("priceCurrency")) for s in specs}
+            struck = None
+            if list_specs:
+                lvals = {(str(s.get("price")), s.get("priceCurrency")) for s in list_specs}
+                if len(lvals) == 1:
+                    lprice, lcurrency = next(iter(lvals))
+                    if lcurrency in (None, "MAD"):
+                        try:
+                            struck = _cents(lprice)
+                        except ValueError:
+                            struck = None
+            if price is None and sale_specs:
+                values = {(str(s.get("price")), s.get("priceCurrency")) for s in sale_specs}
                 if len(values) != 1:
                     raise ValueError("ambiguous current price specifications")
                 price, currency = next(iter(values))
@@ -108,11 +119,14 @@ def parse_primary_offer(html: bytes, url: str, source_type: str) -> dict:
                 status = "unknown"
             # Keep displayed out-of-stock prices only in raw evidence, not valid minima.
             cents = None if status == "unavailable" else _cents(price)
-            offers.add((cents, status))
+            struck_cents = struck if (struck is not None and cents is not None and struck > cents) else None
+            offers.add((cents, status, struck_cents))
             names.add(product["name"])
     if len(offers) == 1 and len(names) == 1:
-        price, status = next(iter(offers))
-        return {"price_mad_cents": price, "availability_status": status}
+        price, status, struck_cents = next(iter(offers))
+        return {"price_mad_cents": price, "availability_status": status,
+                "struck_price_mad_cents": struck_cents,
+                "promotion_flag": 1 if struck_cents else 0}
     if offers:
         raise ValueError("ambiguous product or variant offers")
 
@@ -207,13 +221,15 @@ def refresh_known_sources(sources: list[dict], raw_dir: Path, db_path: Path, rep
                     parsed = parse_primary_offer(response.content, target, source["source_type"])
                     status = parsed["availability_status"]
                     price = parsed["price_mad_cents"]
+                    struck = parsed.get("struck_price_mad_cents")
+                    promo = parsed.get("promotion_flag")
                 except (requests.RequestException, ValueError) as exc:
-                    status, price = "collection_failed", None
+                    status, price, struck, promo = "collection_failed", None, None, None
                     errors.append(f"{url}: {type(exc).__name__}: {exc}")
                 observation_id = sha256(f"{listing_id}:{observed}:{PARSER_VERSION}".encode()).hexdigest()[:24]
                 with db:
-                    db.execute("""INSERT INTO price_observations VALUES (?,?,?,?,NULL,NULL,?,?,?,?,?)""",
-                        (observation_id, listing_id, observed, price, status, url, str(raw_path) if raw_path else None, observed, PARSER_VERSION))
+                    db.execute("""INSERT INTO price_observations VALUES (?,?,?,?,?,?,?, ?,?,?,?)""",
+                        (observation_id, listing_id, observed, price, struck, promo, status, url, str(raw_path) if raw_path else None, observed, PARSER_VERSION))
                     if status != "collection_failed":
                         db.execute("UPDATE listings SET last_seen_at_utc=? WHERE listing_id=?", (observed, listing_id))
                 if status != "collection_failed":

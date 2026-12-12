@@ -53,8 +53,10 @@ NUMERIC_FEATURES = [
     "price_vs_prior_min_pct",
     "days_since_last_change",
     "promotion_flag_latest",
+    "struck_discount_pct",
+    "capacity_value",
 ]
-CATEGORICAL_FEATURES = ["retailer_id", "category"]
+CATEGORICAL_FEATURES = ["retailer_id", "category", "brand", "energy_class"]
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 FORBIDDEN_FEATURES = {"gap_days", "title", "url"}
 
@@ -106,6 +108,7 @@ def load_observations(con: sqlite3.Connection) -> pd.DataFrame:
         "price_mad_cents",
         "availability_status",
         "promotion_flag",
+        "struck_price_mad_cents",
         "collected_at_utc",
         "observation_id",
         "parser_version",
@@ -135,12 +138,12 @@ def quarantine_observations(observations: pd.DataFrame) -> pd.DataFrame:
 def load_listing_metadata(con: sqlite3.Connection) -> pd.DataFrame:
     available = set(table_columns(con, "listings"))
     if "listing_id" not in available:
-        return pd.DataFrame(columns=["listing_id", "retailer_id", "raw_category"])
+        return pd.DataFrame(columns=["listing_id", "retailer_id", "raw_category", "raw_brand", "raw_capacity", "raw_energy_class"])
     columns = ["listing_id"] + [
-        name for name in ("retailer_id", "raw_category") if name in available
+        name for name in ("retailer_id", "raw_category", "raw_brand", "raw_capacity", "raw_energy_class") if name in available
     ]
     frame = pd.read_sql_query(f"SELECT {', '.join(columns)} FROM listings", con)
-    for column in ("retailer_id", "raw_category"):
+    for column in ("retailer_id", "raw_category", "raw_brand", "raw_capacity", "raw_energy_class"):
         if column not in frame.columns:
             frame[column] = pd.NA
     return frame.drop_duplicates("listing_id", keep="first")
@@ -208,6 +211,7 @@ def build_point_in_time_features(observations: pd.DataFrame) -> pd.DataFrame:
         days = list(group["_day"])
         prices = list(group["price_mad_cents"])
         statuses = list(group["availability_status"])
+        strucks = list(group["struck_price_mad_cents"]) if "struck_price_mad_cents" in group else [None] * len(days)
         promotions = list(group["promotion_flag"])
         valid = [
             status == "available" and _valid_price(price)
@@ -254,6 +258,8 @@ def build_point_in_time_features(observations: pd.DataFrame) -> pd.DataFrame:
                     "price_vs_prior_min_pct": price_vs_prior_min_pct,
                     "days_since_last_change": days_since_last_change,
                     "promotion_flag_latest": _promotion_value(promotions[index]),
+                    "struck_discount_pct": (100.0 * (1.0 - float(price) / float(strucks[index]))
+                    if is_valid and strucks[index] is not None and _valid_price(strucks[index]) and float(strucks[index]) > float(price) else float("nan")),
                 }
             )
     return pd.DataFrame(rows)
@@ -299,11 +305,17 @@ def _resolve_scoped_path(scoped_path: Path | None, db_path: Path) -> Path | None
 
 
 def load_scoped_categories(scoped_path: Path) -> pd.DataFrame:
-    """listing_id -> prepared_category from the run11 scoped listings CSV."""
+    """listing_id -> prepared_category/brand/capacity/energy from scoped CSV."""
     header = pd.read_csv(scoped_path, nrows=0)
-    if not {"listing_id", "prepared_category"}.issubset(header.columns):
+    wanted = [c for c in ("listing_id", "prepared_category", "normalized_brand", "prepared_capacity", "capacity_unit", "raw_energy_class") if c in header.columns]
+    if "listing_id" not in wanted or "prepared_category" not in wanted:
         return pd.DataFrame(columns=["listing_id", "prepared_category"])
-    frame = pd.read_csv(scoped_path, usecols=["listing_id", "prepared_category"], dtype=str)
+    frame = pd.read_csv(scoped_path, usecols=wanted, dtype=str)
+    for col in ("normalized_brand", "prepared_capacity", "capacity_unit", "raw_energy_class"):
+        if col not in frame.columns:
+            frame[col] = pd.NA
+    if "raw_energy_class" in frame.columns:
+        frame = frame.rename(columns={"raw_energy_class": "scoped_energy_class"})
     return frame.drop_duplicates("listing_id", keep="first").reset_index(drop=True)
 
 
@@ -322,16 +334,32 @@ def build_dataset(
     if scoped is not None:
         dataset = dataset.merge(scoped, on="listing_id", how="left", validate="many_to_one")
     else:
-        dataset["prepared_category"] = pd.NA
+        for col in ("prepared_category", "normalized_brand", "prepared_capacity", "capacity_unit", "raw_energy_class"):
+            dataset[col] = pd.NA
     dataset["retailer_id"] = dataset["retailer_id"].map(_category)
-    # Category: raw_category when recorded, else the run11 scoped
-    # prepared_category joined by listing_id, else "missing".
     raw = dataset["raw_category"] if "raw_category" in dataset else pd.Series(pd.NA, index=dataset.index)
     prepared = dataset["prepared_category"]
     dataset["category"] = [
         _category(r) if _category(r) != "missing" else _category(p) for r, p in zip(raw, prepared)
     ]
-    dataset = dataset.drop(columns=["prepared_category"])
+    dataset["brand"] = [
+        _category(b) if _category(b) != "missing" else _category(nb)
+        for b, nb in zip(dataset["raw_brand"], dataset["normalized_brand"])
+    ]
+    def _cap_num(v):
+        try:
+            x = float(str(v).replace(",", "."))
+            return x if x > 0 else float("nan")
+        except (TypeError, ValueError):
+            return float("nan")
+    caps = []
+    for c, pc in zip(dataset["raw_capacity"], dataset["prepared_capacity"]):
+        v = _cap_num(c)
+        caps.append(v if v == v else _cap_num(pc))
+    dataset["capacity_value"] = caps
+    scoped_energy = dataset["scoped_energy_class"] if "scoped_energy_class" in dataset else pd.Series(pd.NA, index=dataset.index)
+    dataset["energy_class"] = [_category(e) if _category(e) != "missing" else _category(se) for e, se in zip(dataset["raw_energy_class"], scoped_energy)]
+    dataset = dataset.drop(columns=["prepared_category", "normalized_brand", "prepared_capacity", "capacity_unit", "scoped_energy_class"], errors="ignore")
     labeled = dataset.loc[dataset["label"].notna()].copy()
     labeled["label"] = labeled["label"].astype(int)
     labeled = labeled.sort_values(["listing_id", "baseline_date_utc"], kind="mergesort").reset_index(drop=True)

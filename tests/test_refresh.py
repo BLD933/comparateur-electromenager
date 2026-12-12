@@ -41,7 +41,8 @@ class PrimaryOfferTests(unittest.TestCase):
             {"price": "2999.00", "priceCurrency": "MAD", "priceType": "https://schema.org/ListPrice"},
         ]
         self.assertEqual(parse_primary_offer(document(data, related=True), URL, "retailer"),
-                         {"price_mad_cents": 199900, "availability_status": "available"})
+                         {"price_mad_cents": 199900, "availability_status": "available",
+                          "struck_price_mad_cents": 299900, "promotion_flag": 1})
 
     def test_absent_stock_and_comparator_stock_remain_unknown(self):
         for data, source_type in [
@@ -51,11 +52,13 @@ class PrimaryOfferTests(unittest.TestCase):
         ]:
             with self.subTest(source_type=source_type):
                 self.assertEqual(parse_primary_offer(document(data), URL, source_type),
-                                 {"price_mad_cents": 199900, "availability_status": "unknown"})
+                                 {"price_mad_cents": 199900, "availability_status": "unknown",
+                                  "struck_price_mad_cents": None, "promotion_flag": 0})
 
     def test_unavailable_price_is_not_a_valid_daily_minimum(self):
         self.assertEqual(parse_primary_offer(document(offer(availability="https://schema.org/OutOfStock")), URL, "retailer"),
-                         {"price_mad_cents": None, "availability_status": "unavailable"})
+                         {"price_mad_cents": None, "availability_status": "unavailable",
+                          "struck_price_mad_cents": None, "promotion_flag": 0})
 
     def test_missing_product_url_requires_matching_primary_heading(self):
         self.assertEqual(parse_primary_offer(document(offer(), product_url=None), URL, "retailer")["price_mad_cents"], 199900)
