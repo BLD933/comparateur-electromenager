@@ -18,7 +18,8 @@ Protocol (Course Lab_05 TP2+TP3, adapted to grouped data):
 Target remains the exploratory same-listing next-check rule
 (>=10% drop within <=3 days), NOT the brief's 15-day cross-retailer target,
 for which zero supported outcomes exist. Status stays
-exploratory_not_validated: 34 positives and no temporal holdout.
+exploratory_not_validated: labeled positives are few and no temporal holdout exists.
+Quarantined parsers (see scripts/train_next_check.py) are excluded from labels.
 
 Example:
     .venv/bin/python scripts/train_next_check_full.py
@@ -260,7 +261,7 @@ def train(args: argparse.Namespace) -> dict[str, object]:
         "permutation_importance_test_f1": importance,
         "features": list(FEATURES),
         "limitations": [
-            "Exploratory only: 34 positives total, tiny grouped test fold; metrics unstable, support no buy/wait recommendation.",
+            "Exploratory only: very few labeled positives (see counts), tiny grouped test fold; metrics unstable, support no buy/wait recommendation.",
             "No temporal holdout: labeled baselines span only a few December 2026 dates.",
             "Same-listing next-check target, not the original 15-day cross-retailer market-minimum target.",
             "promotion_flag_latest is effectively uninformative (missing in snapshot); permutation importance on a tiny test fold is noisy.",

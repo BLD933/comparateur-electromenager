@@ -135,7 +135,7 @@ def _next_check_latest(root_text: str) -> dict[str, dict]:
 
 @lru_cache(maxsize=1)
 def _next_check_model(root_text: str):
-    path = Path(root_text) / "models/next_check_full_run11.joblib"
+    path = Path(root_text) / "models/next_check_clean.joblib"
     return joblib.load(path) if path.exists() else None
 
 

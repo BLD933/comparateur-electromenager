@@ -108,6 +108,7 @@ def load_observations(con: sqlite3.Connection) -> pd.DataFrame:
         "promotion_flag",
         "collected_at_utc",
         "observation_id",
+        "parser_version",
     ]
     columns = [name for name in wanted if name in available]
     required = {"listing_id", "observed_at_utc", "price_mad_cents", "availability_status", "promotion_flag"}
@@ -115,6 +116,18 @@ def load_observations(con: sqlite3.Connection) -> pd.DataFrame:
     if missing:
         raise ValueError(f"price_observations is missing columns: {sorted(missing)}")
     return pd.read_sql_query(f"SELECT {', '.join(columns)} FROM price_observations", con)
+
+# Quarantined 2026-12-12: electrokoban_v1 misread WooCommerce prices (x~10000
+# errors verified against raw HTML JSON price on both days). Its Dec 2-3
+# observations fabricated 16 of 34 labeled "drops" (-96%..-99%). Excluded from
+# every price dataset built here (labels + features + app predictions).
+QUARANTINED_PARSERS = {"electrokoban_v1"}
+
+
+def quarantine_observations(observations: pd.DataFrame) -> pd.DataFrame:
+    if "parser_version" not in observations.columns:
+        return observations
+    return observations.loc[~observations["parser_version"].isin(QUARANTINED_PARSERS)].copy()
 
 
 def load_listing_metadata(con: sqlite3.Connection) -> pd.DataFrame:
@@ -258,7 +271,7 @@ def _category(value: object) -> str:
 
 def build_dataset(db_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     with connect_read_only(db_path) as con:
-        observations = load_observations(con)
+        observations = quarantine_observations(load_observations(con))
         metadata = load_listing_metadata(con)
     labels = build_next_check_labels(observations, max_gap_days=3, drop_fraction=0.90)
     features = build_point_in_time_features(observations)
