@@ -192,6 +192,11 @@ def _reference(soup: BeautifulSoup, name: str | None) -> str | None:
     return _model_reference(name)
 
 
+def _energy_class(soup) -> str | None:
+    text = soup.get_text(" ", strip=True)
+    m = re.search(r"Classe\s*[\u00e9e]nerg[\u00e9e]tique\s*:?\s*(A\+{0,3}|[A-G])\b", text, re.I)
+    return m.group(1).upper() if m else None
+
 def _extract_product_data(soup: BeautifulSoup, url: str) -> dict[str, Any] | None:
     """Extract product fields from og/product meta + details block (no JSON-LD)."""
     h1 = soup.select_one("h1[itemprop='name']") or soup.find("h1")
@@ -212,6 +217,7 @@ def _extract_product_data(soup: BeautifulSoup, url: str) -> dict[str, Any] | Non
         "price_mad_cents": price,
         "availability_status": _availability(soup),
         "breadcrumb_category": breadcrumb_category,
+        "energy_class": _energy_class(soup),
         "source_url": url,
     }
 
@@ -265,16 +271,17 @@ def _upsert_listing(db: sqlite3.Connection, listing: dict[str, Any]) -> None:
             canonical_product_id, product_url, raw_title, raw_brand, raw_model,
             raw_category, raw_capacity, raw_energy_class,
             first_seen_at_utc, last_seen_at_utc
-        ) VALUES (?, ?, NULL, ?, NULL, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)
+        ) VALUES (?, ?, NULL, ?, NULL, ?, ?, ?, ?, NULL, NULL, ?, ?, ?)
         ON CONFLICT(listing_id) DO UPDATE SET
             last_seen_at_utc = excluded.last_seen_at_utc,
             raw_title = COALESCE(excluded.raw_title, listings.raw_title),
             raw_brand = COALESCE(excluded.raw_brand, listings.raw_brand),
-            raw_model = COALESCE(excluded.raw_model, listings.raw_model)
+            raw_model = COALESCE(excluded.raw_model, listings.raw_model),
+            raw_energy_class = COALESCE(excluded.raw_energy_class, listings.raw_energy_class)
         """,
         (listing["listing_id"], "electroclub", listing.get("source_product_id") or listing["listing_id"],
          listing["product_url"], listing.get("raw_title"), listing.get("raw_brand"),
-         listing.get("raw_model"), now, now),
+         listing.get("raw_model"), listing.get("energy_class"), now, now),
     )
 
 
@@ -346,6 +353,7 @@ def collect(run_at_utc: str, raw_dir: Path, db_path: Path, max_per_category: int
                             "raw_title": product.get("name"),
                             "raw_brand": product.get("brand"),
                             "raw_model": product.get("model_reference"),
+                            "energy_class": product.get("energy_class"),
                         })
                         obs = {
                             "observed_at_utc": run_at_utc,
