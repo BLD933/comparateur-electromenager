@@ -117,11 +117,13 @@ def load_observations(con: sqlite3.Connection) -> pd.DataFrame:
         raise ValueError(f"price_observations is missing columns: {sorted(missing)}")
     return pd.read_sql_query(f"SELECT {', '.join(columns)} FROM price_observations", con)
 
-# Quarantined 2026-12-12: electrokoban_v1 misread WooCommerce prices (x~10000
-# errors verified against raw HTML JSON price on both days). Its Dec 2-3
-# observations fabricated 16 of 34 labeled "drops" (-96%..-99%). Excluded from
-# every price dataset built here (labels + features + app predictions).
-QUARANTINED_PARSERS = {"electrokoban_v1"}
+# Quarantined 2026-12-12 (verified vs raw HTML):
+# - electrokoban_v1: WooCommerce prices misread x~10000 (Dec 2-3 obs).
+# - electromall_v1: lower-median over ALL .woocommerce-Price-amount elements
+#   incl. related products inflated baselines on 11/11 audited positives
+#   (HTML current price identical Dec 2 vs Dec 4; DB showed -10%..-40% drops).
+# Excluded from every price dataset built here (labels + features + app).
+QUARANTINED_PARSERS = {"electrokoban_v1", "electromall_v1"}
 
 
 def quarantine_observations(observations: pd.DataFrame) -> pd.DataFrame:
@@ -268,8 +270,48 @@ def _category(value: object) -> str:
     text = str(value).strip()
     return text if text else "missing"
 
+#: run11 matching-review scoped listings carry a normalized
+#: ``prepared_category`` even where run12 ``listings.raw_category`` is NULL
+#: (all 410 clean labeled rows are in the latter situation; see
+#: data/processed/price_feature_audit_20261212.json).
+SCOPED_CATEGORY_RELATIVE_PATH = Path("matching_review_run11") / "scoped_listings.csv"
 
-def build_dataset(db_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+
+def _resolve_scoped_path(scoped_path: Path | None, db_path: Path) -> Path | None:
+    """Explicit path if given, else auto-detect the run11 scoped listings.
+
+    Auto-detection checks alongside the database first
+    (db_path.parent / SCOPED_CATEGORY_RELATIVE_PATH), then the canonical
+    project location data/processed/matching_review_run11/scoped_listings.csv.
+    Returns None when no scoped file is present (raw_category fallback only).
+    """
+    if scoped_path is not None:
+        candidate = Path(scoped_path)
+        return candidate if candidate.exists() else None
+    candidates = [
+        Path(db_path).parent / SCOPED_CATEGORY_RELATIVE_PATH,
+        Path(__file__).resolve().parents[1] / "data" / "processed" / SCOPED_CATEGORY_RELATIVE_PATH,
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def load_scoped_categories(scoped_path: Path) -> pd.DataFrame:
+    """listing_id -> prepared_category from the run11 scoped listings CSV."""
+    header = pd.read_csv(scoped_path, nrows=0)
+    if not {"listing_id", "prepared_category"}.issubset(header.columns):
+        return pd.DataFrame(columns=["listing_id", "prepared_category"])
+    frame = pd.read_csv(scoped_path, usecols=["listing_id", "prepared_category"], dtype=str)
+    return frame.drop_duplicates("listing_id", keep="first").reset_index(drop=True)
+
+
+def build_dataset(
+    db_path: Path, scoped_path: Path | None = None
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    resolved_scoped = _resolve_scoped_path(scoped_path, db_path)
+    scoped = load_scoped_categories(resolved_scoped) if resolved_scoped is not None else None
     with connect_read_only(db_path) as con:
         observations = quarantine_observations(load_observations(con))
         metadata = load_listing_metadata(con)
@@ -277,8 +319,19 @@ def build_dataset(db_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFra
     features = build_point_in_time_features(observations)
     dataset = labels.merge(features, on=["listing_id", "baseline_date_utc"], how="left", validate="one_to_one")
     dataset = dataset.merge(metadata, on="listing_id", how="left", validate="many_to_one")
+    if scoped is not None:
+        dataset = dataset.merge(scoped, on="listing_id", how="left", validate="many_to_one")
+    else:
+        dataset["prepared_category"] = pd.NA
     dataset["retailer_id"] = dataset["retailer_id"].map(_category)
-    dataset["category"] = dataset["raw_category"].map(_category) if "raw_category" in dataset else "missing"
+    # Category: raw_category when recorded, else the run11 scoped
+    # prepared_category joined by listing_id, else "missing".
+    raw = dataset["raw_category"] if "raw_category" in dataset else pd.Series(pd.NA, index=dataset.index)
+    prepared = dataset["prepared_category"]
+    dataset["category"] = [
+        _category(r) if _category(r) != "missing" else _category(p) for r, p in zip(raw, prepared)
+    ]
+    dataset = dataset.drop(columns=["prepared_category"])
     labeled = dataset.loc[dataset["label"].notna()].copy()
     labeled["label"] = labeled["label"].astype(int)
     labeled = labeled.sort_values(["listing_id", "baseline_date_utc"], kind="mergesort").reset_index(drop=True)
@@ -396,7 +449,7 @@ def build_manifest(
                 "days_since_last_change": "days from baseline to most recent valid-price change on or before baseline; NaN if never changed",
                 "promotion_flag_latest": "promotion flag of latest daily record at baseline, numeric (1/0), NaN if missing/unparseable",
                 "retailer_id": "listing retailer_id as recorded, 'missing' if absent",
-                "category": "listing raw_category as recorded, 'missing' if absent/empty",
+                "category": "listing raw_category as recorded when present, else run11 scoped prepared_category joined by listing_id, else 'missing'",
             },
             "forbidden": sorted(FORBIDDEN_FEATURES) + ["next_* (any column starting with next_)"],
         },

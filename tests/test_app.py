@@ -119,11 +119,10 @@ class InputValidationTests(unittest.TestCase):
 class AppSurfaceTests(unittest.TestCase):
     def test_search_and_exploratory_prediction_on_real_read_only_snapshot(self):
         root = Path(__file__).resolve().parents[1]
-        prediction = next_check_prediction(root, "seed_9905862fcbd72dba7ee2")
-        self.assertIsNotNone(prediction)
-        self.assertGreaterEqual(prediction["probability"], 0.0)
-        self.assertLessEqual(prediction["probability"], 1.0)
-        self.assertEqual(prediction["baseline_date"], "2026-12-04")
+        # Clean model disabled 2026-12-12: shipped artifact was trained on
+        # electromall_v1-polluted labels (11/12 positives fake, quarantined).
+        # Prediction must stay None (Unknown) until a fully-clean retrain exists.
+        self.assertIsNone(next_check_prediction(root, "seed_9905862fcbd72dba7ee2"))
         self.assertIsNone(next_check_prediction(root, "sw_992f819830c2"))  # latest record collection_failed
         self.assertIsNone(next_check_prediction(root, "no-such-listing-xyz"))
         from streamlit.testing.v1 import AppTest
