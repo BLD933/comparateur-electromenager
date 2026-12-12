@@ -3,7 +3,7 @@ name: Daily panel price collection
 # Locked design (grilling session, 2026-12-12):
 # - Fixed 300-listing panel (data/processed/refresh_panel_300.csv), weighted quotas.
 # - 1x/day 02:00 UTC: recheck panel so baselines gain next-check labeled pairs.
-# - Cumulative DB: data/processed/catalog_expanded_run12.sqlite (checked in/out).
+# - Cumulative DB: data/processed/catalog_expanded_run13.sqlite (checked in/out).
 # - Goldvision + Electroclub refresh via their own adapters (generic
 #   primary-offer parser yields 0% on their pages); other panel retailers via
 #   collect_daily --refresh-known selection mode.
@@ -45,7 +45,7 @@ jobs:
           print('primary panel:', len(keep))
           "
           python scripts/collect_daily.py --refresh-known \
-            --db data/processed/catalog_expanded_run12.sqlite \
+            --db data/processed/catalog_expanded_run13.sqlite \
             --config config/sources.toml \
             --raw-dir data/raw \
             --report data/processed/refresh_runs/panel_daily.json \
@@ -61,7 +61,7 @@ jobs:
           run = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
           from appliance_compare.sources.goldvision import collect as collect_goldvision
           from appliance_compare.sources.electroclub import collect as collect_electroclub
-          db = Path('data/processed/catalog_expanded_run12.sqlite')
+          db = Path('data/processed/catalog_expanded_run13.sqlite')
           print('goldvision:', collect_goldvision(run, Path('data/raw'), db, max_per_category=10))
           print('electroclub:', collect_electroclub(run, Path('data/raw'), db, max_per_category=10))
           "
@@ -71,8 +71,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/processed/catalog_expanded_run12.sqlite data/processed/refresh_runs data/processed/collection_runs/latest.json
-          git commit -m "chore: daily panel refresh (run12 cumulative)" || true
+          git add data/processed/catalog_expanded_run13.sqlite data/processed/refresh_runs data/processed/collection_runs/latest.json
+          git commit -m "chore: daily panel refresh (run13 cumulative)" || true
           git push || true
 
       - name: Guard - fail if any panel retailer parsed 0

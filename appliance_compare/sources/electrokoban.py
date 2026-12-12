@@ -74,12 +74,10 @@ def _parse_price(text: str) -> int | None:
         # Detect decimal separator: last comma or dot followed by exactly 2 digits
         dec = re.search(r'[.,]\d{2}$', raw)
         if dec:
-            sep_pos = dec.start()
-            int_part = raw[:sep_pos].replace(".", "").replace(",", "")
-            dec_part = raw[sep_pos:]
+            normalized = raw.replace(".", "").replace(",", ".")
             try:
-                value = float(int_part + dec_part)
-                cents = int(value * 100)
+                value = float(normalized)
+                cents = int(round(value * 100))
                 if cents > 0:
                     amounts.append(cents)
                 continue
@@ -102,45 +100,57 @@ def _parse_price(text: str) -> int | None:
 
 
 def _extract_product_data(soup: BeautifulSoup, url: str) -> dict[str, Any] | None:
-    """Extract product fields from WooCommerce product page."""
-    # WooCommerce price: .woocommerce-Price-amount elements contain individual prices
-    # Take the median of all prices (robust against initial/sale price ordering)
-    price_els = soup.select('.woocommerce-Price-amount')
-    if price_els:
-        prices = []
-        for el in price_els:
-            p = _parse_price(el.get_text(" ", strip=True))
-            if p is not None:
-                prices.append(p)
-        if prices:
-            prices.sort()
-            n = len(prices)
-            price = prices[n // 2] if n % 2 == 1 else prices[n // 2 - 1]
-        else:
-            price = None
-    else:
-        # Fallback: try .price CSS selector
-        price_els = soup.select('.price')
-        if price_els:
-            price = _parse_price(price_els[0].get_text(" ", strip=True))
-        else:
-            price = None
+    """Extract product fields from WooCommerce product page (v2).
 
-    # Try JSON-LD for brand, name, SKU
+    v2 fix (2026-12-12): JSON-LD Product offers first, then main-product
+    summary price only. v1 took lower-median over ALL price elements on the
+    page (incl. related products) with broken comma-decimal parsing, which
+    fabricated observations quarantined after raw-HTML verification.
+    """
     name = None
     brand = None
     model_ref = None
+    price = None
     for script in soup.select('script[type="application/ld+json"]'):
         try:
             data = json.loads(script.get_text())
         except Exception:
             continue
-        if isinstance(data, dict) and data.get("@type") == "Product":
-            name = data.get("name")
-            b = data.get("brand")
+        nodes = data.get("@graph", [data]) if isinstance(data, dict) else []
+        for node in nodes if isinstance(nodes, list) else []:
+            if not isinstance(node, dict) or node.get("@type") != "Product":
+                continue
+            name = node.get("name")
+            b = node.get("brand")
             brand = b.get("name") if isinstance(b, dict) else b
-            model_ref = data.get("sku")
+            model_ref = node.get("sku")
+            offers = node.get("offers", {})
+            if isinstance(offers, list):
+                offers = offers[0] if offers else {}
+            if isinstance(offers, dict):
+                specs = offers.get("priceSpecification") or [offers]
+                for spec in specs if isinstance(specs, list) else []:
+                    if not isinstance(spec, dict) or spec.get("priceCurrency") not in (None, "MAD"):
+                        continue
+                    if "ListPrice" in str(spec.get("priceType", "")):
+                        continue
+                    try:
+                        price = int(round(float(spec["price"]) * 100))
+                        break
+                    except (KeyError, TypeError, ValueError):
+                        continue
             break
+        if name is not None:
+            break
+    if price is None:
+        summary = soup.select_one(".summary .woocommerce-Price-amount, .product-info .woocommerce-Price-amount")
+        if summary is not None:
+            price = _parse_price(summary.get_text(" ", strip=True))
+    if price is None:
+        price_els = soup.select(".price .woocommerce-Price-amount")
+        if price_els:
+            price = _parse_price(price_els[0].get_text(" ", strip=True))
+
 
     # Fallback: extract from H1
     if name is None:
@@ -243,7 +253,7 @@ def _upsert_observation(db: sqlite3.Connection, listing_id: str, obs: dict[str, 
             obs["source_url"],
             obs.get("raw_path"),
             now,
-            "electrokoban_v1",
+            "electrokoban_v2",
         ),
     )
 

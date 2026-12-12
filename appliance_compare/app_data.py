@@ -123,7 +123,7 @@ def offer_table(rows: list[dict]) -> list[dict]:
 def _next_check_latest(root_text: str) -> dict[str, dict]:
     from scripts.train_next_check import build_dataset
 
-    db = Path(root_text) / "data/processed/catalog_expanded_run11.sqlite"
+    db = Path(root_text) / "data/processed/catalog_expanded_run13.sqlite"
     if not db.exists():
         return {}
     _, _, dataset = build_dataset(db)
