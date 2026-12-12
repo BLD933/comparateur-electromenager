@@ -413,6 +413,21 @@ L'explication SHAP a été calculée par \texttt{LinearExplainer} sur l'étape d
 \label{fig:shap}
 \end{figure}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{course/notebooks/Lab_05_Data_Modeling_TP2_Classification_c39_o0.png}
+\caption{Illustration méthodologique du cours : matrice de confusion normalisée par ligne (rappel par classe) sur le jeu CoverType (Lab\_05 TP2 Classification, cellule 39). La même lecture par ligne est appliquée à nos matrices de confusion binaires (§6) : diagonale = rappels par classe. Figure reproduite depuis le notebook de cours, sans lien avec nos résultats.}
+\label{fig:course_confusion}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{course/notebooks/Lab_05_Data_Modeling_TP3_Ensembles_Optimisation_c29_o1.png}
+\caption{Illustration méthodologique du cours : importance par permutation sur le jeu CoverType (Lab\_05 TP3 Ensembles, cellule 29 ; baisse du F1 macro après mélange de chaque variable sur le jeu de test). Notre analyse SHAP (figure~\ref{fig:shap}) suit la même logique d'interprétation ; la permutation y est rapportée en complément (\S6). Figure reproduite depuis le notebook de cours.}
+\label{fig:course_perm}
+\end{figure}
+
+
 La lecture de cette hiérarchie est double. D'un côté, \texttt{reference\_equal} est la première contribution, ce qui confirme quantitativement le raccourci de référence : sans égalité de référence, le modèle part avec un handicap de log-odds que seuls des conflits ou égalités de spécifications peuvent compenser. De l'autre, les conflits de finition et de capacité occupent les deuxième et quatrième rangs, devant la similarité textuelle TF-IDF (dixième, 0,23) : le modèle ne se contente pas de la référence, il lit les incompatibilités de variante — exactement le comportement observé sur les négatifs durs (168/170). L'écart entre importance SHAP et importance par permutation sur la perte (par exemple \texttt{reference\_equal} classée 2\textsuperscript{e} en permutation contre 1\textsuperscript{re} en SHAP, \texttt{finish\_conflict} 1\textsuperscript{re} en permutation) rappelle que ces deux mesures répondent à des questions différentes et ne doivent pas être fusionnées en un seul classement.
 
 \subsection{Prix exploratoire : métriques du jeu « clean », puis invalidation}
