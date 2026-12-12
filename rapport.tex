@@ -304,6 +304,14 @@ La figure 1 résume la chaîne complète, de la collecte à l'application. Chaqu
 \label{fig:flow}
 \end{figure}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{course/ch5_lifecycle_crop.png}
+\caption{Cycle de vie d'un projet ML selon le support de cours (Chapitre 5, « Data Modeling — Machine Learning », p.~38 : acquisition, nettoyage, séparation train/test, entraînement, test, déploiement). Notre chaîne (figure~\ref{fig:flow}) suit ce cycle ; la boucle test$\rightarrow$entraînement y est matérialisée par nos audits d'artefacts (§3.3) qui ont conduit à réentraîner après quarantaine.}
+\label{fig:course_lifecycle}
+\end{figure}
+
+
 \subsection{Normalisation et périmètre}
 La marque normalisée provient d'un dictionnaire conservateur de marques d'électroménager, avec repli sur la marque reconnaissable du titre lorsque la catégorie a été stockée à la place de la marque ; une marque non résolue ou contradictoire exclut le listing des candidates. La référence préparée est le modèle brut normalisé ou, à défaut, un token unique de type modèle détecté dans le titre, la provenance (\texttt{raw\_model} vs \texttt{title\_inferred}) étant conservée. La capacité est normalisée en valeur positive et unité (kg, l, ou places pour un lave-vaisselle), une capacité ambiguë restant vide. Les signaux de finition sont des indices textuels, non des attributs de variante vérifiés. Les garde-fous de prix (100–100\,000 MAD) ne servent qu'à signaler en revue, jamais à exclure automatiquement.
 
