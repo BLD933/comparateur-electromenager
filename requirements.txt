@@ -7,3 +7,4 @@ streamlit==1.39.0
 folium==0.17.0
 streamlit-folium==0.23.2
 numpy==2.5.5
+shap==0.54.1
