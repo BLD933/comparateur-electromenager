@@ -94,11 +94,11 @@ def main() -> None:
                 st.caption(f"Next-check model unavailable: {error}")
             if prediction is None:
                 st.warning(UNKNOWN_PREDICTION)
-                st.caption("No valid latest price record for the exploratory next-check model (269 labeled pairs, 34 positives).")
+                st.caption("No valid latest price record, or price model disabled pending clean positives (see report: parser-artefact quarantine).")
             else:
                 st.metric("P(drop ≥10% by next check within 3 days) — exploratory, not validated",
                           f"{prediction['probability']:.1%}")
-                st.caption(f"Baseline {prediction['baseline_date']} · rule {prediction['rule_version']} · full grouped-CV protocol (269 labeled pairs, 34 positives; selected family refit on all labeled rows). Exploratory only: no buy/wait recommendation. Not the original 15-day cross-retailer target.")
+                st.caption(f"Baseline {prediction['baseline_date']} · rule {prediction['rule_version']} · full grouped-CV protocol (clean labeled pairs after parser quarantine; see report). Exploratory only: no buy/wait recommendation. Not the original 15-day cross-retailer target.")
     with map_tab:
         st.subheader("Verified store locations")
         st.warning("Verified locations do not guarantee in-store price or stock availability. All comparison offers are online observations.")

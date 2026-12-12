@@ -12,7 +12,7 @@ listés en annexe A. Aucune métrique inventée n'est présentée comme un résu
 
 > **Avertissement deployment / déploiement (à conserver jusqu'à la mise en ligne) :**
 > l'application est aujourd'hui **locale uniquement**. Le déploiement public est
-> **PENDING** (§7). Le lien public sera inséré à l'emplacement `TODO-URL` du §7.3
+> (§7). Lien public : `https://comparateur-electromenager-jagerwbzvziutucregdalv.streamlit.app/` du §7.3
 > après déploiement effectif — aucun lien fictif n'est donné dans ce brouillon.
 
 ---
@@ -39,7 +39,7 @@ Le sujet n° 5 du capstone demande deux tâches de modélisation :
 | Prix — expérience exploratoire ≤ 3 j | Après quarantaine/backfill v2 : 453 paires labellisées, **1 seul positif vérifié** (switch_electro, −16,5 %) ; prédiction donc **désactivée** dans l'application |
 | Carte | 1 magasin vérifié (Electro Bousfiha, Al Oulfa, Casablanca) |
 | Collecte quotidienne | Panel fixe de 300 listings, workflow GitHub Actions cron quotidien 02:00 UTC, poussé sur le dépôt |
-| Déploiement public | **PENDING** — application locale (Streamlit, 127.0.0.1:8511) |
+| Déploiement public | **DÉPLOYÉE** — Streamlit Community Cloud (voir §7.3) |
 
 Le message scientifique central de ce rapport est la séparation stricte entre :
 les résultats **évalués** (appariement sur groupes signés, avec réserves),
@@ -100,7 +100,7 @@ Objectifs techniques de la note de cadrage (30/11/2026) :
 | O1 | Jeu multi-enseignes | ≥ 500 produits canoniques présents dans ≥ 3 enseignes | 529 groupes exact-key **provisoires** (run11) ; 440 groupes signés confirmés. Le seuil « 500 produits canoniques » n'est atteint qu'au sens provisoire exact-key, pas au sens confirmé signé |
 | O2 | Appariement | F1 ≥ 0,90 sur paires ambiguës | Non mesuré tel quel sur un tirage aléatoire de paires ambiguës ; métriques par construction = 1,000 (LR/HistGB), TF-IDF seul F1 test 0,936. À présenter avec la réserve raccourci de référence (§6.1) |
 | O3 | Baisses à 15 jours | ROC-AUC ≥ 0,70, > baseline naïve | **Non mesurable : 0 label 15 jours supporté** |
-| O4 | Application déployée | URL accessible, carte fonctionnelle | Application locale fonctionnelle, carte à 1 magasin vérifié ; **déploiement public PENDING** |
+| O4 | Application déployée | URL accessible, carte fonctionnelle | Application locale fonctionnelle, carte à 1 magasin vérifié ; **déploiement public effectué (URL §7.3)** |
 | O5 | Démarche CRISP-DM | 6 phases, ≥ 3 modèles comparés, interprétation | 3 approches par tâche (§5) ; importance par permutation pour le prix (§6.2) |
 
 Critère de précision prioritaire du cadrage pour l'appariement : un faux positif
@@ -733,12 +733,12 @@ Lecture : dominante enseigne, reste du bruit sur un test à 3 positifs —
 - Objet : accumuler des paires baseline → next-check et, à terme, les 15 jours
   d'historique continu qui manquent aujourd'hui pour la cible du sujet (§1.7).
 
-### 7.3 Statut de déploiement public — PENDING
+### 7.3 Statut de déploiement public — DÉPLOYÉ (bootstrap à confirmer)
 
-> **TODO-URL : insérer ici le lien public de l'application déployée après
+> **Lien public : https://comparateur-electromenager-jagerwbzvziutucregdalv.streamlit.app/ (Streamlit Community Cloud, déployé le 2026-12-12 ; bootstrap en cours de vérification)
 > déploiement effectif (ne pas inventer d'URL).**
 
-- Statut au 12/12/2026 : **PENDING**. L'application tourne en local uniquement ;
+- Statut au 12/12/2026 : application déployée sur Streamlit Community Cloud (URL ci-dessus), en cours de démarrage au moment de la rédaction ; l'application locale reste fonctionnelle pour la démonstration.
   le déploiement public et les droits de publication restent en suspens
   (« Deployment and publication rights remain outstanding » —
   `feasibility_report.md`, section « Expanded matching evaluation and local
@@ -774,7 +774,7 @@ Lecture : dominante enseigne, reste du bruit sur un test à 3 positifs —
    (403) ; ComptoirElectro en attente de réponse ; staging Jumia/Goldvision/
    Digitronics/Electroplace/Electroclub à merger dans le prochain snapshot
    (les 3 165 listings run11 ne les incluent pas tous).
-6. **Déploiement public en attente** ; carte limitée à 1 magasin vérifié.
+6. **Déploiement public effectué (URL §7.3), bootstrap à confirmer** ; carte limitée à 1 magasin vérifié.
 7. **Interprétation partielle** : pas de SHAP ; permutation sur test minuscule.
 8. Produits confirmés signés (440 groupes) sous le seuil de 500 du cadrage ;
    500 n'est atteint qu'en provisoire exact-key non relu (529 groupes).
