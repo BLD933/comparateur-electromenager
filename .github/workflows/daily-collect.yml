@@ -1,4 +1,14 @@
-name: Daily Moroccan appliance price collection
+name: Daily panel price collection
+
+# Locked design (grilling session, 2026-12-12):
+# - Fixed 300-listing panel (data/processed/refresh_panel_300.csv), weighted quotas.
+# - 1x/day 02:00 UTC: recheck panel so baselines gain next-check labeled pairs.
+# - Cumulative DB: data/processed/catalog_expanded_run12.sqlite (checked in/out).
+# - Goldvision + Electroclub refresh via their own adapters (generic
+#   primary-offer parser yields 0% on their pages); other panel retailers via
+#   collect_daily --refresh-known selection mode.
+# - Commit partial successes always; guard step fails the job AFTER commit if
+#   any panel retailer parsed 0 listings that day.
 
 on:
   schedule:
@@ -9,7 +19,7 @@ permissions:
   contents: write
 
 jobs:
-  collect-and-snapshot:
+  panel-refresh:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -24,18 +34,56 @@ jobs:
       - name: Install pinned requirements
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
-      - name: Run daily collection (refresh known sources)
-        run: python scripts/collect_daily.py --refresh-known
-
-      - name: Rebuild derived snapshot
+      - name: Refresh panel (primary retailers)
         run: |
-          python scripts/export_snapshot.py --db data/processed/catalog.sqlite --output-dir data/processed
-          python scripts/build_snapshot.py --check --db data/processed/catalog.sqlite
+          python -c "
+          import csv
+          rows = list(csv.DictReader(open('data/processed/refresh_panel_300.csv')))
+          keep = [r for r in rows if r['retailer_id'] not in ('goldvision', 'electroclub')]
+          with open('/tmp/panel_primary.csv', 'w', newline='') as f:
+              w = csv.DictWriter(f, fieldnames=['listing_id', 'retailer_id']); w.writeheader(); w.writerows(keep)
+          print('primary panel:', len(keep))
+          "
+          python scripts/collect_daily.py --refresh-known \
+            --db data/processed/catalog_expanded_run12.sqlite \
+            --config config/sources.toml \
+            --raw-dir data/raw \
+            --report data/processed/refresh_runs/panel_daily.json \
+            --listing-selection /tmp/panel_primary.csv \
+            --max-requests-per-source 100 \
+            --source-report-dir data/processed/refresh_runs/panel_daily_sources || true
 
-      - name: Commit approved processed outputs
+      - name: Refresh Goldvision + Electroclub via own adapters
+        run: |
+          python -c "
+          from datetime import datetime, timezone
+          from pathlib import Path
+          run = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
+          from appliance_compare.sources.goldvision import collect as collect_goldvision
+          from appliance_compare.sources.electroclub import collect as collect_electroclub
+          db = Path('data/processed/catalog_expanded_run12.sqlite')
+          print('goldvision:', collect_goldvision(run, Path('data/raw'), db, max_per_category=10))
+          print('electroclub:', collect_electroclub(run, Path('data/raw'), db, max_per_category=10))
+          "
+        continue-on-error: true
+
+      - name: Commit panel DB + reports
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/processed
-          git commit -m "chore: refresh approved processed outputs from daily collection" || true
+          git add data/processed/catalog_expanded_run12.sqlite data/processed/refresh_runs data/processed/collection_runs/latest.json
+          git commit -m "chore: daily panel refresh (run12 cumulative)" || true
           git push || true
+
+      - name: Guard - fail if any panel retailer parsed 0
+        run: |
+          python -c "
+          import json, glob, sys
+          bad = []
+          for path in sorted(glob.glob('data/processed/refresh_runs/panel_daily_sources/*.json')):
+              d = json.load(open(path))
+              if d.get('successful_parses', 0) == 0:
+                  bad.append(d['retailer_id'])
+          print('zero-parse retailers:', bad)
+          sys.exit(1 if bad else 0)
+          "

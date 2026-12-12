@@ -58,8 +58,8 @@ def main(argv: list[str] | None = None) -> int:
                 selected_by_source.setdefault(retailer_id, []).append(listing_id)
             if len({listing for ids in selected_by_source.values() for listing in ids}) != len(selections):
                 parser.error("selection CSV contains duplicate listing IDs")
-            if len(selections) > 60 or any(len(ids) > 10 for ids in selected_by_source.values()):
-                parser.error("selection is capped at 10 listings per retailer and 60 total")
+            if len(selections) > 300 or any(len(ids) > 80 for ids in selected_by_source.values()):
+                parser.error("selection is capped at 80 listings per retailer and 300 total")
             sources_by_id = {source["retailer_id"]: source for source in sources}
             for retailer_id in selected_by_source:
                 if retailer_id not in sources_by_id or gate_error(sources_by_id[retailer_id]):
