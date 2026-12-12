@@ -55,6 +55,13 @@ NUMERIC_FEATURES = [
     "promotion_flag_latest",
     "struck_discount_pct",
     "capacity_value",
+    "competitor_min_price_cents",
+    "competitor_mean_price_cents",
+    "price_above_market_pct",
+    "price_rank_among_competitors",
+    "competitor_count",
+    "competitor_recent_drop",
+    "market_price_dispersion_pct",
 ]
 CATEGORICAL_FEATURES = ["retailer_id", "category", "brand", "energy_class"]
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
@@ -360,6 +367,21 @@ def build_dataset(
     scoped_energy = dataset["scoped_energy_class"] if "scoped_energy_class" in dataset else pd.Series(pd.NA, index=dataset.index)
     dataset["energy_class"] = [_category(e) if _category(e) != "missing" else _category(se) for e, se in zip(dataset["raw_energy_class"], scoped_energy)]
     dataset = dataset.drop(columns=["prepared_category", "normalized_brand", "prepared_capacity", "capacity_unit", "scoped_energy_class"], errors="ignore")
+    # Competitor features (leakage-safe as-of baseline) from intake groups.
+    try:
+        from scripts.competitor_features import FEATURE_COLUMNS, build_competitor_features, load_intake_groups
+        groups_path = Path(__file__).resolve().parents[1] / "data/processed/matching_review_needed_20261211/confirmed_annotations_merged_run11_fullsign.csv"
+        if groups_path.exists():
+            comp = build_competitor_features(observations, load_intake_groups(groups_path),
+                                             baselines=dataset[["listing_id", "baseline_date_utc"]])
+            dataset = dataset.merge(comp.drop(columns=["canonical_group_id"]), on=["listing_id", "baseline_date_utc"], how="left", validate="one_to_one")
+        else:
+            for c in FEATURE_COLUMNS:
+                dataset[c] = float("nan")
+    except Exception:
+        for c in ("competitor_min_price_cents", "competitor_mean_price_cents", "price_above_market_pct",
+                  "price_rank_among_competitors", "competitor_count", "competitor_recent_drop", "market_price_dispersion_pct"):
+            dataset[c] = float("nan")
     labeled = dataset.loc[dataset["label"].notna()].copy()
     labeled["label"] = labeled["label"].astype(int)
     labeled = labeled.sort_values(["listing_id", "baseline_date_utc"], kind="mergesort").reset_index(drop=True)
