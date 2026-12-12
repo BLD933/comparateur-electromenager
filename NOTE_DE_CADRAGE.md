@@ -132,7 +132,7 @@ Le projet est considéré réussi si, à la remise :
 3. **Prédiction** — ROC-AUC ≥ 0,70 et gain mesurable par rapport à la baseline « pas de baisse », sur un découpage temporel sans fuite.
 4. **Interprétation** — importance des variables ou SHAP présentés pour les deux tâches.
 5. **Application** — recherche, comparaison appariée, prédiction affichée séparément des prix observés, carte géospatiale, URL publique fonctionnelle.
-6. **Conformité** — 6 phases CRISP-DM dans le rapport, ≥ 3 modèles comparés, dépôt GitHub complet avant le 12/12/2026.
+6. **Conformité** — 6 phases CRISP-DM dans le rapport, ≥ 3 modèles comparés, dépôt GitHub complet pour le 18/12/2026 (prolongation de l'enseignant communiquée par Mohammed le 07/12/2026).
 
 ## 9. Contraintes et risques
 

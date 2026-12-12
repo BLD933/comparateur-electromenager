@@ -88,3 +88,33 @@ Use Python standard-library `unittest`; no CI or coverage target exists yet. Dat
 - **Application:** verify comparison results and map behavior on the deployed interface; distinguish observed prices/availability from predictions.
 
 Run the narrowest relevant checks after changes and report the exact commands and results. Add verified build/test/lint/run commands here when they become available.
+
+## Session Context — December 11, 2026
+
+### Data collection scaling
+- 2,024 listings across 7 retailers (electromall 899, tangerois 397, switch_electro 260, electroplus 211, leprix 129, electro_bousfiha 101, electrokoban 27)
+- 23,519 candidate pairs for matching review (data/processed/collection_scaling_review2/)
+- 652 exact_reference pairs ready for human review (data/processed/exact_reference_review_sheet.csv)
+- 23,519 assistant proposals generated (data/processed/assistant_proposals_batch2.csv) — NOT human-confirmed, cannot be used for training/evaluation
+
+### Matching labels (verified human review)
+- 125 confirmed cross-retailer products across 4 categories (dishwasher 40, washing machine 44, refrigerator 27, oven 13 + 1 uncategorized)
+- 170 confirmed positives (Maryam EL HAJJY, independent_human_review, 2026-12-05)
+- 207 hard negatives (assistant-generated, NOT human-confirmed)
+- 377 total labeled pairs (train 236 / validation 79 / test 62)
+
+### Price modeling — BLOCKED
+- 0 supported 15-day outcomes (data/processed/history_audit.json: decision "insufficient_history")
+- scripts/train.py created — fail-closed trainer, reports insufficient_data, saves no artifacts
+- data/processed/PRICE_LABEL_BLOCKER.md documents blocker
+- External drop websites cannot substitute for 15-day labels per plan
+
+### New scripts
+- scripts/train.py — leakage-safe matching trainer from audit-gated human labels
+- scripts/generate_assistant_proposals.py — deterministic proposal generator for review queue
+- .github/workflows/daily-collect.yml — scheduled daily collection + snapshot + commit
+
+### Verification (all pass)
+- .venv/bin/python -m compileall -q appliance_compare app.py scripts → COMPILE OK
+- .venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v → 136 passed, 0 failed
+- Git commit c7d8438: "feat: data collection scaling progress - 2024 listings, 23.5K candidate pairs, 652 exact_reference review sheet, train.py, daily-collect workflow"

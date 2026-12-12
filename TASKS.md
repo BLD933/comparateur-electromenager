@@ -66,7 +66,7 @@ Historical data removes the need to wait for new 15-day outcomes, but no histori
 - [ ] Provide the documented deployed application.
 - [ ] Put deliverables on GitHub and include the deployed application URL.
 - [ ] Prepare a 15-minute presentation.
-- [ ] Have the team leader send the repository link through Teams to fadil@ehtp.ac.ma before December 12, 2026.
+- [ ] Have the team leader send the repository link through Teams to fadil@ehtp.ac.ma by December 18, 2026 (professor's extension reported by Mohammed on December 7; supersedes the original December 12 deadline).
 - [ ] Prepare for the project presentation and course assessment on December 14, 2026.
 
 ## First Priority
