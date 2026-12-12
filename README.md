@@ -1,5 +1,7 @@
 # Comparateur intelligent des prix d’électroménager
 
+**Déploiement :** https://comparateur-electromenager-jagerwbzvziutucregdalv.streamlit.app/ (Streamlit Community Cloud, branche `main`, fichier `app.py`)
+
 Projet de fin de module **Data Science — 2ᵉ année GIS, EHTP**.
 
 **Équipe :** Mohammed Bouloud et Maryam EL HAJJY.
