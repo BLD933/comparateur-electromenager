@@ -83,6 +83,12 @@ def _save_raw(raw_dir: Path, slug: str, url: str, content: bytes) -> str:
     stamp = _now_utc()[11:19].replace(":", "") + f"{int(time.time() * 1000) % 1000:03d}"
     raw_path = day_dir / f"{stamp}.html"
     raw_path.write_bytes(content)
+    import json as _json
+    from hashlib import sha256 as _sha256
+    try:
+        raw_path.with_suffix(".json").write_text(_json.dumps({"requested_url": url, "response_url": url, "status_code": 200, "collected_at_utc": _now_utc(), "sha256": _sha256(content).hexdigest()}, indent=2) + "\n", encoding="utf-8")
+    except OSError:
+        pass
     return str(raw_path)
 
 

@@ -27,9 +27,12 @@ from scripts.prepare_review import QUEUE_FIELDS, apply_scope_decisions
 
 
 CATEGORIES = ("refrigerator", "dishwasher", "oven", "washing_machine")
-RETAILERS = ("electromall", "electroplus", "switch_electro", "electrokoban", "electro_bousfiha", "tangerois")
+RETAILERS = ("electromall", "electroplus", "switch_electro", "electrokoban", "electro_bousfiha", "tangerois",
+             "digitronics", "electroclub", "electroplace", "electromax", "goldvision", "daiko", "oceanmaroc")
 RETAILER_HOSTS = dict(zip(RETAILERS, ("electromall.ma", "electroplus.ma", "switchelectro.ma",
-                                     "electrokoban.ma", "electrobousfiha.com", "tangerois.ma")))
+                                     "electrokoban.ma", "electrobousfiha.com", "tangerois.ma",
+                                     "digitronics.ma", "electroclub.ma", "electroplace.ma",
+                                     "electromax.ma", "goldvision.store", "daiko.ma", "oceanmaroc.com")))
 DEFAULT_SCOPE_DECISIONS = Path("data/processed/matching_review/scope_decisions.csv")
 EXPORT_VERSION = "primary_offer_export_v1"
 
@@ -211,7 +214,7 @@ def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGOR
     if len(categories) != len(CATEGORIES) or set(categories) != set(CATEGORIES):
         raise ValueError("categories must be exactly the four permitted categories (no cooker)")
     if len(retailers) != len(RETAILERS) or set(retailers) != set(RETAILERS):
-        raise ValueError("retailers must be exactly the six permitted retailers")
+        raise ValueError("retailers must be exactly the permitted retailer set")
     if output_dir.exists():
         raise FileExistsError(f"choose a NEW output directory: {output_dir}")
     if not db_path.is_file():

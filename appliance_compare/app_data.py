@@ -29,10 +29,10 @@ def read_rows(path: Path) -> list[dict[str, str]]:
 def load_catalog(root: Path, annotations: Path | None = None) -> dict:
     """Validate clean offers against scoped identity and optional human declarations."""
     processed = root / "data/processed"
-    scoped = read_rows(processed / "overlap_catalog/scoped_listings.csv")
+    scoped = read_rows(processed / "run13_catalog/scoped_listings.csv")
     eligible = {row["listing_id"]: row for row in scoped
                 if row["scope_status"] == "in_scope" and row["source_type"] == "retailer"}
-    offers = read_rows(processed / "overlap_catalog/primary_offer_listings.csv")
+    offers = read_rows(processed / "run13_catalog/primary_offer_listings.csv")
     seen = set()
     for row in offers:
         listing_id = row["listing_id"]
@@ -57,8 +57,8 @@ def load_catalog(root: Path, annotations: Path | None = None) -> dict:
             raise ValueError(f"Non-HTTPS product source: {listing_id}")
     confirmed = {}
     if annotations is not None:
-        _, checked_eligible, _, _ = load_inputs(processed / "catalog_overlap.sqlite",
-                                               processed / "overlap_catalog/scoped_listings.csv")
+        _, checked_eligible, _, _ = load_inputs(processed / "catalog_expanded_run13.sqlite",
+                                               processed / "run13_catalog/scoped_listings.csv")
         _, audit = confirmed_counts(annotations, checked_eligible)
         confirmed = {listing_id: group["canonical_group_id"]
                      for group in audit["groups"] for listing_id in group["listing_ids"]}

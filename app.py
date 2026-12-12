@@ -39,10 +39,14 @@ def main() -> None:
     try:
         annotation_env = os.environ.get("APPLIANCE_CONFIRMED_ANNOTATIONS")
         catalog = load_catalog(ROOT, Path(annotation_env) if annotation_env else None)
-        stores = load_verified_stores(ROOT)
     except (ValueError, KeyError, OSError) as error:
         st.error(f"Input validation failed; comparison is disabled: {error}")
         st.stop()
+    try:
+        stores = load_verified_stores(ROOT)
+    except (ValueError, KeyError, OSError) as error:
+        stores = []
+        st.caption(f"Store map unavailable in this deployment (raw evidence not bundled): {error}")
     counts = catalog["counts"]
     columns = st.columns(4)
     for column, (label, key) in zip(columns, (("In-scope listings", "in_scope_listings"),

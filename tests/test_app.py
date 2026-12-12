@@ -66,8 +66,8 @@ class InputValidationTests(unittest.TestCase):
     def write_catalog(self, root, offer, scope_status="in_scope"):
         processed = root / "data/processed"
         scoped = dict(offer, scope_status=scope_status, source_type="retailer")
-        write_csv(processed / "overlap_catalog/scoped_listings.csv", [scoped])
-        write_csv(processed / "overlap_catalog/primary_offer_listings.csv", [offer])
+        write_csv(processed / "run13_catalog/scoped_listings.csv", [scoped])
+        write_csv(processed / "run13_catalog/primary_offer_listings.csv", [offer])
 
     def test_tax_quarantine_and_scope_exclusions_cannot_enter_clean_offers(self):
         for changes, scope in [({"primary_offer_status": "quarantined"}, "in_scope"), ({}, "excluded")]:
