@@ -298,3 +298,33 @@ selected = true
 access_evidence_url = "https://electromax.ma/robots.txt"
 robots_url = "https://electromax.ma/robots.txt"
 notes = "Robots verified 2026-12-12 identified bot UA (disallows wp-admin/cart/checkout/account/filter params only). Adapter appliance_compare.sources.electromax collects gros-electromenager subcategories (refrigirateur site spelling, lave-linge, lave-vaisselle, four) via JSON-LD/Woo meta at 12 RPM, stops on 403/429. Retention per user-reported school permission; written authorization not independently reviewed."
+
+[sources.daiko]
+retailer_id = "daiko"
+name = "Daiko"
+source_url = "https://www.daiko.ma/"
+source_type = "retailer"
+allowed_requests_per_minute = 12
+parser_module = "appliance_compare.sources.daiko"
+has_traceable_history_endpoint = false
+access_status = "verified_accessible"
+retention_status = "user_reported_granted"
+selected = false
+access_evidence_url = "https://www.daiko.ma/robots.txt"
+robots_url = "https://www.daiko.ma/robots.txt"
+notes = "Shopify, robots Allow / verified 2026-12-12 identified bot UA. Adapter appliance_compare.sources.daiko (lavage/refrigerateur-congelateur/lave-vaisselle/four collections, JSON-LD priceSpecification-aware). Live smoke 2026-12-12 blocked by Shopify HTTP 429 on requests (curl 200 same UA) - selected=false until smoke passes after cooldown. Retention per user-reported school permission; written authorization not independently reviewed."
+
+[sources.oceanmaroc]
+retailer_id = "oceanmaroc"
+name = "OceanMaroc"
+source_url = "https://oceanmaroc.com/"
+source_type = "retailer"
+allowed_requests_per_minute = 12
+parser_module = "appliance_compare.sources.oceanmaroc"
+has_traceable_history_endpoint = false
+access_status = "verified_accessible"
+retention_status = "user_reported_granted"
+selected = false
+access_evidence_url = "https://oceanmaroc.com/robots.txt"
+robots_url = "https://oceanmaroc.com/robots.txt"
+notes = "Shopify, robots Allow / verified 2026-12-12 identified bot UA. Adapter appliance_compare.sources.oceanmaroc (refrigeration/refrigerateurs/machines-a-laver/lave-vaisselle collections). Live smoke 2026-12-12 blocked by Shopify HTTP 429 IP throttle after probes - selected=false until smoke passes after cooldown. Retention per user-reported school permission; written authorization not independently reviewed."
