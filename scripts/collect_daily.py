@@ -25,6 +25,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--listing-selection", type=Path, help="CSV with listing_id and retailer_id columns")
     parser.add_argument("--max-requests-per-source", type=int, help="hard HTTP request ceiling per source, including redirects")
+    parser.add_argument("--max-selection-per-source", type=int, default=80, help="selection cap: max listings per retailer (default 80)")
+    parser.add_argument("--max-selection-total", type=int, default=300, help="selection cap: max listings total (default 300)")
     parser.add_argument("--source-report-dir", type=Path, help="write one detailed JSON report per source")
     parser.add_argument("--refresh-known", action="store_true", help="refresh known URLs; resume completed daily primary-offer checks")
     args = parser.parse_args(argv)
@@ -41,8 +43,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.refresh_known:
         if args.listing_selection and not args.max_requests_per_source:
             parser.error("--listing-selection requires a positive --max-requests-per-source")
-        if args.max_requests_per_source is not None and args.max_requests_per_source < 1:
+        if args.max_requests_per_source is not None and 1 > args.max_requests_per_source:
             parser.error("--max-requests-per-source must be positive")
+        if 1 > args.max_selection_per_source:
+            parser.error("--max-selection-per-source must be positive")
+        if 1 > args.max_selection_total:
+            parser.error("--max-selection-total must be positive")
         listing_ids = None
         selected_by_source = {}
         selected_sources = sources
@@ -58,8 +64,8 @@ def main(argv: list[str] | None = None) -> int:
                 selected_by_source.setdefault(retailer_id, []).append(listing_id)
             if len({listing for ids in selected_by_source.values() for listing in ids}) != len(selections):
                 parser.error("selection CSV contains duplicate listing IDs")
-            if len(selections) > 300 or any(len(ids) > 80 for ids in selected_by_source.values()):
-                parser.error("selection is capped at 80 listings per retailer and 300 total")
+            if len(selections) > args.max_selection_total or any(len(ids) > args.max_selection_per_source for ids in selected_by_source.values()):
+                parser.error(f"selection is capped at {args.max_selection_per_source} listings per retailer and {args.max_selection_total} total")
             sources_by_id = {source["retailer_id"]: source for source in sources}
             for retailer_id in selected_by_source:
                 if retailer_id not in sources_by_id or gate_error(sources_by_id[retailer_id]):

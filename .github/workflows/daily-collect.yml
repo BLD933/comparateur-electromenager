@@ -39,6 +39,9 @@ jobs:
       - name: Install pinned requirements
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
+      - name: Clear stale source reports
+        run: rm -rf data/processed/refresh_runs/panel_daily_sources && mkdir -p data/processed/refresh_runs/panel_daily_sources
+
       - name: Refresh panel (primary retailers)
         run: |
           python -c "
@@ -56,6 +59,8 @@ jobs:
             --report data/processed/refresh_runs/panel_daily.json \
             --listing-selection /tmp/panel_primary.csv \
             --max-requests-per-source 400 \
+            --max-selection-per-source 300 \
+            --max-selection-total 1000 \
             --source-report-dir data/processed/refresh_runs/panel_daily_sources || true
 
       - name: Refresh Goldvision + Electroclub via own adapters
@@ -84,8 +89,12 @@ jobs:
         run: |
           python -c "
           import json, glob, sys
+          paths = sorted(glob.glob('data/processed/refresh_runs/panel_daily_sources/*.json'))
+          if not paths:
+              print('no source reports found (collection step produced no reports)')
+              sys.exit(1)
           bad = []
-          for path in sorted(glob.glob('data/processed/refresh_runs/panel_daily_sources/*.json')):
+          for path in paths:
               d = json.load(open(path))
               if d.get('successful_parses', 0) == 0:
                   bad.append(d['retailer_id'])

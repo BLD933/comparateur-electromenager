@@ -1,9 +1,12 @@
 import hashlib
+import io
 import json
+from contextlib import redirect_stderr
 from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import requests
@@ -178,6 +181,29 @@ class RefreshPersistenceTests(unittest.TestCase):
         self.assertEqual(fetch.call_count, 1)
         self.assertEqual(counts, {"retailer": 1})
         self.assertEqual(reports[0].observation_count, 1)
+    def test_selection_caps_default_reject_and_raised_caps_accept(self):
+        ids = [f"sel-{index}" for index in range(81)]
+        selection = self.root / "selection.csv"
+        selection.write_text("listing_id,retailer_id\n" + "".join(f"{listing_id},retailer\n" for listing_id in ids), encoding="utf-8")
+        with sqlite3.connect(self.db) as db:
+            db.executemany("INSERT INTO listings (listing_id,retailer_id,source_product_id,product_url,first_seen_at_utc,last_seen_at_utc) VALUES (?,?,?,?,?,?)",
+                           [(listing_id, "retailer", listing_id, f"https://example.test/products/{listing_id}", "2020-01-01T00:00:00Z", "2020-01-01T00:00:00Z") for listing_id in ids])
+        base = ["--refresh-known", "--db", str(self.db), "--raw-dir", str(self.raw), "--report", str(self.report),
+                "--listing-selection", str(selection), "--max-requests-per-source", "400"]
+        with patch("scripts.collect_daily.load_sources", return_value=[self.source]):
+            stderr = io.StringIO()
+            with redirect_stderr(stderr), self.assertRaises(SystemExit) as raised:
+                main(base)
+            self.assertEqual(raised.exception.code, 2)
+            self.assertIn("selection is capped at 80 listings per retailer and 300 total", stderr.getvalue())
+            with patch("scripts.collect_daily.refresh_known_sources", return_value=[SimpleNamespace(request_status="success")]) as refresh:
+                self.assertEqual(main(base + ["--max-selection-per-source", "300", "--max-selection-total", "1000"]), 0)
+            refresh.assert_called_once()
+            stderr = io.StringIO()
+            with redirect_stderr(stderr), self.assertRaises(SystemExit) as raised:
+                main(base + ["--max-selection-per-source", "0"])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertIn("--max-selection-per-source must be positive", stderr.getvalue())
     def test_cli_dry_run_does_not_create_backup_or_fetch(self):
         with patch("scripts.collect_daily.load_sources", return_value=[self.source]), patch("requests.Session.get") as fetch:
             self.assertEqual(main(["--refresh-known", "--dry-run", "--db", str(self.db), "--raw-dir", str(self.raw)]), 0)

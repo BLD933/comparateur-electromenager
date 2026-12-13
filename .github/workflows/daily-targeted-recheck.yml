@@ -43,6 +43,9 @@ jobs:
       - name: Install pinned requirements
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
+      - name: Clear stale source reports
+        run: rm -rf data/processed/refresh_runs/panel_targeted_sources && mkdir -p data/processed/refresh_runs/panel_targeted_sources
+
       - name: Refresh targeted panel (primary retailers)
         run: |
           python -c "
@@ -74,8 +77,12 @@ jobs:
         run: |
           python -c "
           import json, glob, sys
+          paths = sorted(glob.glob('data/processed/refresh_runs/panel_targeted_sources/*.json'))
+          if not paths:
+              print('no source reports found (collection step produced no reports)')
+              sys.exit(1)
           bad = []
-          for path in sorted(glob.glob('data/processed/refresh_runs/panel_targeted_sources/*.json')):
+          for path in paths:
               d = json.load(open(path))
               if d.get('successful_parses', 0) == 0:
                   bad.append(d['retailer_id'])
