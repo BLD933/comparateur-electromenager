@@ -1,7 +1,9 @@
 name: Daily panel price collection
 
-# Locked design (grilling session, 2026-12-12):
-# - Fixed 300-listing panel (data/processed/refresh_panel_300.csv), weighted quotas.
+# Locked design (grilling session, 2026-12-12; panel expanded 2026-12-13):
+# - Fixed 808-listing panel: every distinct listing_id with a price
+#   observation on 2026-12-12 UTC (file name refresh_panel_300.csv retained
+#   for path stability), weighted quotas.
 # - 1x/day 02:00 UTC: recheck panel so baselines gain next-check labeled pairs.
 # - Cumulative DB: data/processed/catalog_expanded_run14.sqlite (checked in/out).
 # - Goldvision + Electroclub refresh via their own adapters (generic
@@ -9,6 +11,9 @@ name: Daily panel price collection
 #   collect_daily --refresh-known selection mode.
 # - Commit partial successes always; guard step fails the job AFTER commit if
 #   any panel retailer parsed 0 listings that day.
+# - --max-requests-per-source 400 covers the largest primary retailer
+#   (digitronics, 270 listings) plus redirect headroom; per-minute rate
+#   limits remain those in config/sources.toml (unchanged).
 
 on:
   schedule:
@@ -50,7 +55,7 @@ jobs:
             --raw-dir data/raw \
             --report data/processed/refresh_runs/panel_daily.json \
             --listing-selection /tmp/panel_primary.csv \
-            --max-requests-per-source 100 \
+            --max-requests-per-source 400 \
             --source-report-dir data/processed/refresh_runs/panel_daily_sources || true
 
       - name: Refresh Goldvision + Electroclub via own adapters
