@@ -54,7 +54,12 @@ def main() -> None:
                                             ("Provisional exact-key groups", "provisional_exact_groups"),
                                             ("Human-confirmed products", "confirmed_products"))):
         column.metric(label, counts[key])
-    st.caption("Listings, provisional groups and independently confirmed products are different counts. CSV reviewer declarations are not identity authentication.")
+    st.caption("How to read these numbers: listings are individual offers found on retailer sites; "
+               "provisional exact-key groups are automatic matches (same brand, category and full reference) "
+               "that no human has confirmed — they are not confirmed identical products; "
+               "human-confirmed products are the much smaller set independently checked by reviewers. "
+               "Listings, provisional groups and independently confirmed products are different counts. "
+               "CSV reviewer declarations are not identity authentication.")
     comparison_tab, map_tab, evidence_tab = st.tabs(["Search & comparison", "Store map", "Evidence & evaluation"])
     with comparison_tab:
         st.subheader("Search observed offers")
@@ -76,7 +81,9 @@ def main() -> None:
             selected = by_id[selected_id]
             compatible, conflicts = comparable_offers(selected, catalog)
             st.subheader("Offer comparison")
-            st.info("Exact-key candidates are not confirmed equivalent products. Unknown capacities, finishes or other variant specifications remain unknown. No automatic best-buy recommendation is made.")
+            st.info("Exact-key groups shown here are provisional automatic matches (same brand, category and full reference), "
+                    "not human-confirmed products. Candidates are not confirmed equivalent products. Unknown capacities, "
+                    "finishes or other variant specifications remain unknown. No automatic best-buy recommendation is made.")
             show_candidates = st.checkbox("Show unconfirmed exact-key candidates", value=True)
             visible = compatible if show_candidates else [row for row in compatible if row["match_status"] != "Provisional — not confirmed"]
             show_offers(visible)
@@ -94,7 +101,11 @@ def main() -> None:
                 st.caption(f"Next-check model unavailable: {error}")
             if prediction is None:
                 st.warning(UNKNOWN_PREDICTION)
-                st.caption("No valid latest price record, or price model disabled pending clean positives (see report: parser-artefact quarantine).")
+                st.caption("Price-drop prediction is unavailable: after auditing the data, only 1 verified price drop "
+                           "survives — far too few to train a model (at least 20 verified drops would be needed). "
+                           "The model stays disabled pending clean verified positives, so no probability and no "
+                           "buy/wait recommendation is shown. (The exploratory model would only have predicted a drop "
+                           "of at least 10% by the next recorded check, within 3 days — not the original 15-day target.)")
             else:
                 st.metric("P(drop ≥10% by next check within 3 days) — exploratory, not validated",
                           f"{prediction['probability']:.1%}")
