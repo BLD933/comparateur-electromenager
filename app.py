@@ -34,8 +34,8 @@ def show_offers(rows: list[dict]) -> None:
 def main() -> None:
     st.set_page_config(page_title="Appliance comparison", layout="wide")
     st.title("Appliance comparison — Morocco")
-    st.caption("Local research snapshot · observed online offers, not live stock or verified in-store prices.")
-    st.warning("Research preview: unconfirmed matches are explicitly provisional. Dataset publication rights and deployment are not established.")
+    st.caption("Research preview · snapshot run13 (December 2026) · observed online offers, not live stock or verified in-store prices.")
+    st.warning("Research preview: unconfirmed matches are explicitly provisional. Dataset publication rights are not established.")
     try:
         annotation_env = os.environ.get("APPLIANCE_CONFIRMED_ANNOTATIONS")
         catalog = load_catalog(ROOT, Path(annotation_env) if annotation_env else None)
@@ -54,11 +54,12 @@ def main() -> None:
                                             ("Provisional exact-key groups", "provisional_exact_groups"),
                                             ("Human-confirmed products", "confirmed_products"))):
         column.metric(label, counts[key])
-    st.caption("How to read these numbers: listings are individual offers found on retailer sites; "
-               "provisional exact-key groups are automatic matches (same brand, category and full reference) "
-               "that no human has confirmed — they are not confirmed identical products; "
-               "human-confirmed products are the much smaller set independently checked by reviewers. "
-               "Listings, provisional groups and independently confirmed products are different counts. "
+    st.caption("How to read these numbers: they are nested, not additive — listings → available priced offers → "
+               "provisional exact-key groups → human-confirmed products, each a smaller subset of the previous. "
+               "Provisional groups are automatic matches (same brand, category and full reference) that no human "
+               "has confirmed — they are not confirmed identical products. Human-confirmed products shows 0 in "
+               "this deployment because no confirmed-annotations file is bundled here; confirmed-product counts "
+               "from the training work are reported in the report, not in this app. "
                "CSV reviewer declarations are not identity authentication.")
     comparison_tab, map_tab, evidence_tab = st.tabs(["Search & comparison", "Store map", "Evidence & evaluation"])
     with comparison_tab:
@@ -101,11 +102,12 @@ def main() -> None:
                 st.caption(f"Next-check model unavailable: {error}")
             if prediction is None:
                 st.warning(UNKNOWN_PREDICTION)
-                st.caption("Price-drop prediction is unavailable: after auditing the data, only 1 verified price drop "
-                           "survives — far too few to train a model (at least 20 verified drops would be needed). "
-                           "The model stays disabled pending clean verified positives, so no probability and no "
-                           "buy/wait recommendation is shown. (The exploratory model would only have predicted a drop "
-                           "of at least 10% by the next recorded check, within 3 days — not the original 15-day target.)")
+                st.caption("The model is intentionally disabled pending clean verified positives: after the parser "
+                           "audit, only 1 verified price drop remains — far too few to train a model (at least 20 "
+                           "verified drops would be needed). Unknown is not a prediction and not a buy/wait "
+                           "recommendation; no probability is shown. (The exploratory task would only predict a drop "
+                           "of at least 10% by the next recorded check, within 3 days — not the brief's original "
+                           "15-day target.)")
             else:
                 st.metric("P(drop ≥10% by next check within 3 days) — exploratory, not validated",
                           f"{prediction['probability']:.1%}")
@@ -115,7 +117,9 @@ def main() -> None:
         st.warning("Verified locations do not guarantee in-store price or stock availability. All comparison offers are online observations.")
         st.caption("Verification means the named branch's official locator publishes this exact place-marker coordinate. It is not an on-site survey, a city-centre estimate or a map viewport centre.")
         if not stores:
-            st.info("No store has passed the coordinate-evidence gate. Unverified candidate addresses are not plotted.")
+            st.info("In this cloud deployment the raw evidence is not bundled, so the coordinate-evidence gate fails "
+                    "closed and no marker is plotted. Locally, 1 branch passes the gate (Electro Bousfiha, Al Oulfa — "
+                    "see report §7). Unverified candidate addresses are never plotted, here or locally.")
         else:
             cities = sorted({row["city"] for row in stores})
             city = st.selectbox("Store city", [""] + cities, format_func=lambda value: value or "All verified cities")
