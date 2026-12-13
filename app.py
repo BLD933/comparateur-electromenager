@@ -16,7 +16,7 @@ from appliance_compare.app_data import (
     filter_offers,
     load_catalog,
     load_verified_stores,
-    next_check_prediction,
+    promotion_depth_display,
     offer_table,
 )
 
@@ -32,6 +32,7 @@ def show_offers(rows: list[dict]) -> None:
                      "Title": st.column_config.TextColumn("Title", width=240),
                      "Reference": st.column_config.TextColumn("Reference", width=110),
                      "Price (MAD)": st.column_config.NumberColumn("Price (MAD)", format="%.2f MAD", width=105),
+                     "Promotion vs prix barré": st.column_config.TextColumn("Promotion vs prix barré", width=130),
                      "Availability": st.column_config.TextColumn("Availability", width=95),
                      "Observed (UTC)": st.column_config.TextColumn("Observed (UTC)", width=150),
                      "Match status": st.column_config.TextColumn("Match status", width=190),
@@ -127,6 +128,13 @@ def main() -> None:
                 visible = compatible if show_candidates else [row for row in compatible if row["match_status"] != "Provisional — not confirmed"]
                 show_offers(visible)
                 st.caption("Prices in MAD. Shipping and coupons are not normalized; tax treatment is not independently established for silent sources. Source timestamps are retained. Primary-parser acceptance is not independent price validation.")
+                depth = promotion_depth_display(selected)
+                if depth["present"]:
+                    st.info(depth["text"])
+                    if depth["badge"]:
+                        st.markdown("**Badge : promotion ≥ 10 % sous le prix barré affichée**")
+                else:
+                    st.caption(depth["text"])
                 if conflicts:
                     with st.expander(f"{len(conflicts)} conflicting variant candidates — excluded from comparison"):
                         show_offers(conflicts)

@@ -5,6 +5,7 @@ import csv
 from functools import lru_cache
 from hashlib import sha256
 import math
+import sqlite3
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
@@ -19,6 +20,41 @@ from scripts.audit_matching import comparison, confirmed_counts, exact_key, load
 CATEGORIES = {"refrigerator", "washing_machine", "dishwasher", "oven", "cooker"}
 UNKNOWN_PREDICTION = "Unknown / Insufficient History"
 NEXT_CHECK_RULE_VERSION = "listing_next_check_10pct_3d_v1"
+PROMOTION_DEPTH_RULE_VERSION = "promotion_depth_now_10pct_vs_struck_v1"
+PROMOTION_DEPTH_ABSENT_TEXT = ("Aucun prix barré affiché sur cette fiche — profondeur de remise "
+                               "non mesurable (ne signifie pas sans promotion).")
+
+
+def _positive_cents(value) -> int | None:
+    if isinstance(value, bool) or value is None or value == "":
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return int(number) if number > 0 and number == int(number) else None
+
+
+def promotion_depth_display(row: dict) -> dict:
+    """Deterministic observed discount vs the retailer-displayed barred price.
+
+    Describes the promotion displayed at observation time only; never a
+    future-drop prediction and never an ML probability.
+    """
+    price = _positive_cents(row.get("price_mad_cents"))
+    struck = _positive_cents(row.get("struck_price_mad_cents"))
+    if price is None or struck is None or not (struck > price):
+        return {"present": False, "badge": False, "discount_pct": None,
+                "rule_version": PROMOTION_DEPTH_RULE_VERSION, "text": PROMOTION_DEPTH_ABSENT_TEXT}
+    discount_pct = 100.0 * (1.0 - price / struck)
+    date_text = str(row.get("observed_at_utc") or "")[:10]
+    z_text = f"{discount_pct:.1f}".replace(".", ",")
+    text = (f"Prix barré affiché par l'enseigne : {struck / 100:.2f} MAD — "
+            f"prix actuel : {price / 100:.2f} MAD (−{z_text} % sous le prix barré, "
+            f"relevé le {date_text}). Promotion affichée en cours ; "
+            "ceci ne prédit pas une baisse future.")
+    return {"present": True, "badge": bool(struck * 9 >= price * 10), "discount_pct": discount_pct,
+            "rule_version": PROMOTION_DEPTH_RULE_VERSION, "text": text}
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
@@ -62,6 +98,11 @@ def load_catalog(root: Path, annotations: Path | None = None) -> dict:
         _, audit = confirmed_counts(annotations, checked_eligible)
         confirmed = {listing_id: group["canonical_group_id"]
                      for group in audit["groups"] for listing_id in group["listing_ids"]}
+    struck_by_listing = _latest_struck_by_listing(processed / "catalog_expanded_run13.sqlite")
+    for row in offers:
+        row.setdefault("struck_price_mad_cents", "")
+        if not row["struck_price_mad_cents"]:
+            row["struck_price_mad_cents"] = struck_by_listing.get(row["listing_id"], "")
     buckets = {}
     for listing_id, row in eligible.items():
         key = exact_key(row)
@@ -113,10 +154,33 @@ def offer_table(rows: list[dict]) -> list[dict]:
     return [{"Retailer": row["retailer_id"], "Title": row["raw_title"],
              "Reference": row["prepared_reference"] or "Unknown",
              "Price (MAD)": int(row["price_mad_cents"]) / 100 if row["price_mad_cents"] else None,
+             "Promotion vs prix barré": (f"−{promotion_depth_display(row)['discount_pct']:.1f} %" if promotion_depth_display(row)["present"] else "Non mesurable"),
              "Availability": row["availability_status"], "Observed (UTC)": row["observed_at_utc"],
              "Match status": row.get("match_status", "Unreviewed listing"),
              "Evidence flags": row.get("match_flags", row["review_flags"]), "Source": row["product_url"]}
             for row in rows]
+
+
+def _latest_struck_by_listing(db_path: Path) -> dict[str, str]:
+    """Latest barred price per listing from the app snapshot DB; {} if absent."""
+    if not db_path.exists():
+        return {}
+    try:
+        con = sqlite3.connect(f"file:{db_path.resolve().as_posix()}?mode=ro", uri=True)
+        try:
+            rows = con.execute(
+                "SELECT listing_id, struck_price_mad_cents FROM price_observations "
+                "WHERE struck_price_mad_cents IS NOT NULL "
+                "ORDER BY listing_id, observed_at_utc DESC, observation_id DESC"
+            ).fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return {}
+    latest: dict[str, str] = {}
+    for listing_id, struck in rows:
+        latest.setdefault(str(listing_id), str(struck))
+    return latest
 
 # ponytail: process-lifetime caches; restart app to pick up a new snapshot or model.
 @lru_cache(maxsize=1)

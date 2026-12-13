@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from appliance_compare.app_data import (
-    comparable_offers, filter_offers, load_catalog, load_verified_stores, next_check_prediction, offer_table,
+    comparable_offers, filter_offers, load_catalog, load_verified_stores, next_check_prediction, offer_table, promotion_depth_display,
 )
 
 
@@ -116,6 +116,36 @@ class InputValidationTests(unittest.TestCase):
             self.assertEqual(load_verified_stores(root)[0]["latitude"], 33.5377206)
 
 
+class PromotionDepthTests(unittest.TestCase):
+    def test_present_at_least_10pct_shows_badge_text_without_prediction_claim(self):
+        row = listing("a", "one", price_mad_cents="90000", struck_price_mad_cents="100000")
+        depth = promotion_depth_display(row)
+        self.assertTrue(depth["present"])
+        self.assertTrue(depth["badge"])  # exact boundary: 90000*10 == 100000*9
+        self.assertAlmostEqual(depth["discount_pct"], 10.0)
+        self.assertIn("Prix barré affiché par l'enseigne : 1000.00 MAD", depth["text"])
+        self.assertIn("prix actuel : 900.00 MAD", depth["text"])
+        self.assertIn("relevé le 2026-12-04", depth["text"])
+        self.assertIn("ne prédit pas une baisse future", depth["text"])
+        self.assertEqual(offer_table([row])[0]["Promotion vs prix barré"], "−10.0 %")
+
+    def test_present_below_10pct_has_no_badge(self):
+        row = listing("a", "one", price_mad_cents="95000", struck_price_mad_cents="100000")
+        depth = promotion_depth_display(row)
+        self.assertTrue(depth["present"])
+        self.assertFalse(depth["badge"])
+
+    def test_absent_or_invalid_struck_is_not_measurable_never_zero_discount(self):
+        for changes in ({}, {"struck_price_mad_cents": ""}, {"struck_price_mad_cents": "1000"},
+                        {"struck_price_mad_cents": "123450"}, {"price_mad_cents": ""}):
+            with self.subTest(changes=changes):
+                row = listing("a", "one", **changes)
+                depth = promotion_depth_display(row)
+                self.assertFalse(depth["present"])
+                self.assertIsNone(depth["discount_pct"])
+                self.assertIn("ne signifie pas sans promotion", depth["text"])
+                self.assertEqual(offer_table([row])[0]["Promotion vs prix barré"], "Non mesurable")
+
 class AppSurfaceTests(unittest.TestCase):
     def test_search_and_exploratory_prediction_on_real_read_only_snapshot(self):
         root = Path(__file__).resolve().parents[1]
@@ -135,6 +165,8 @@ class AppSurfaceTests(unittest.TestCase):
         app.text_input(key="search_query").set_value("SMS46NI20V").run()
         self.assertFalse(app.exception)
         self.assertTrue(any("BOSCH" in option.upper() for option in app.selectbox[2].options))
+        surfaces = [getattr(el, "value", "") or "" for el in (*app.caption, *app.info, *app.markdown)]
+        self.assertTrue(any("prix barré" in text for text in surfaces))
 
 
 if __name__ == "__main__":
