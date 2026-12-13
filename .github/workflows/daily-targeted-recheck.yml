@@ -33,6 +33,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -71,7 +73,19 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/processed/catalog_expanded_run14.sqlite data/processed/refresh_runs data/processed/collection_runs/latest.json
           git commit -m "chore: evening targeted panel recheck (run14 cumulative)" || true
-          git push || true
+          # Panel DB is cumulative: if origin/main moved during the run the
+          # push is rejected; fetch + rebase onto origin/main and retry.
+          # On binary conflict the runner DB wins (--theirs during a rebase
+          # is the incoming runner commit being replayed onto origin/main).
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git checkout --theirs data/processed/catalog_expanded_run14.sqlite; git add data/processed/catalog_expanded_run14.sqlite data/processed/refresh_runs; GIT_EDITOR=true git rebase --continue; }
+            if git push origin main; then pushed=1; break; fi
+            echo "push attempt $attempt rejected; rebase-retrying in 10s"
+            sleep 10
+          done
+          if test "$pushed" != 1; then echo "push failed after 3 attempts"; exit 1; fi
 
       - name: Guard - fail if any targeted retailer parsed 0
         run: |
