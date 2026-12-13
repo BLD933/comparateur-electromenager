@@ -16,6 +16,10 @@ from appliance_compare.app_data import (
     filter_offers,
     load_catalog,
     load_verified_stores,
+    FUTURE_ABOVE_MARKET_FENCE_TEXT,
+    FUTURE_ABOVE_MARKET_NOT_CALCULABLE,
+    future_above_market_display,
+    future_above_market_prediction,
     promotion_depth_display,
     offer_table,
 )
@@ -39,6 +43,21 @@ def show_offers(rows: list[dict]) -> None:
                      "Evidence flags": st.column_config.TextColumn("Evidence flags", width=120),
                      "Source": st.column_config.LinkColumn("Retailer page", display_text="Open", width=110)})
 
+
+def show_future_above_market(listing_id: str) -> None:
+    with st.container(border=True, key="future_above_market"):
+        st.subheader("Position marché à venir (exploratoire)")
+        try:
+            prediction = future_above_market_prediction(ROOT, listing_id)
+        except Exception:
+            prediction = None
+        display = future_above_market_display(prediction)
+        if display["available"]:
+            st.caption(display["text"])
+            st.caption(f"Baseline {prediction['baseline_date']} · rule {prediction['rule_version']}")
+        else:
+            st.caption(display["text"])
+            st.caption(FUTURE_ABOVE_MARKET_FENCE_TEXT)
 
 def main() -> None:
     st.set_page_config(page_title="Appliance comparison", layout="wide")
@@ -160,6 +179,7 @@ def main() -> None:
                     st.metric("P(drop ≥10% by next check within 3 days) — exploratory, not validated",
                               f"{prediction['probability']:.1%}")
                     st.caption(f"Baseline {prediction['baseline_date']} · rule {prediction['rule_version']} · full grouped-CV protocol (clean labeled pairs after parser quarantine; see report). Exploratory only: no buy/wait recommendation. Not the original 15-day cross-retailer target.")
+            show_future_above_market(selected["listing_id"])
     with map_tab:
         st.subheader("Verified store locations")
         st.warning("Verified locations do not guarantee in-store price or stock availability. All comparison offers are online observations.")

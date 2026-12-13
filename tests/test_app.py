@@ -7,7 +7,9 @@ import tempfile
 import unittest
 
 from appliance_compare.app_data import (
-    comparable_offers, filter_offers, load_catalog, load_verified_stores, next_check_prediction, offer_table, promotion_depth_display,
+    FUTURE_ABOVE_MARKET_FENCE_TEXT,
+    comparable_offers, filter_offers, future_above_market_display, future_above_market_prediction,
+    load_catalog, load_verified_stores, next_check_prediction, offer_table, promotion_depth_display,
 )
 
 
@@ -145,6 +147,30 @@ class PromotionDepthTests(unittest.TestCase):
                 self.assertIsNone(depth["discount_pct"])
                 self.assertIn("ne signifie pas sans promotion", depth["text"])
                 self.assertEqual(offer_table([row])[0]["Promotion vs prix barré"], "Non mesurable")
+
+class FutureAboveMarketDisplayTests(unittest.TestCase):
+    def test_no_probability_without_fence_and_non_calculable_when_unavailable(self):
+        for prediction in (None, {}, {"probability": None}):
+            with self.subTest(prediction=prediction):
+                display = future_above_market_display(prediction)
+                self.assertFalse(display["available"])
+                self.assertIsNone(display["probability"])
+                self.assertEqual(display["text"], "Non calculable")
+                self.assertEqual(display["fence_text"], FUTURE_ABOVE_MARKET_FENCE_TEXT)
+
+    def test_probability_always_carries_verbatim_fence(self):
+        display = future_above_market_display({"probability": 0.123, "baseline_date": "2026-12-12",
+                                                 "rule_version": "future_above_market_10pct_next_check_v1"})
+        self.assertTrue(display["available"])
+        self.assertIn("12.3%", display["text"])
+        self.assertIn(FUTURE_ABOVE_MARKET_FENCE_TEXT, display["text"])
+        self.assertIn("pas une prédiction de baisse", display["text"])
+        self.assertIn("données concurrentes", display["text"])
+
+    def test_missing_model_is_non_calculable_not_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(future_above_market_prediction(Path(tmp), "no-such-listing"))
+
 
 class AppSurfaceTests(unittest.TestCase):
     def test_search_and_exploratory_prediction_on_real_read_only_snapshot(self):

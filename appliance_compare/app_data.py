@@ -23,6 +23,11 @@ NEXT_CHECK_RULE_VERSION = "listing_next_check_10pct_3d_v1"
 PROMOTION_DEPTH_RULE_VERSION = "promotion_depth_now_10pct_vs_struck_v1"
 PROMOTION_DEPTH_ABSENT_TEXT = ("Aucun prix barré affiché sur cette fiche — profondeur de remise "
                                "non mesurable (ne signifie pas sans promotion).")
+FUTURE_ABOVE_MARKET_RULE_VERSION = "future_above_market_10pct_next_check_v1"
+FUTURE_ABOVE_MARKET_NOT_CALCULABLE = "Non calculable"
+FUTURE_ABOVE_MARKET_FENCE_TEXT = ("Probabilité que cette fiche soit ≥ 10 % au-dessus du prix le plus bas du marché "
+                                  "à son prochain contrôle (1–3 jours) — modèle exploratoire, pas une prédiction de "
+                                  "baisse ; ne vaut que pour les fiches avec données concurrentes.")
 
 
 def _positive_cents(value) -> int | None:
@@ -223,6 +228,66 @@ def next_check_prediction(root: Path, listing_id: str) -> dict | None:
     return {"probability": float(probabilities[positive]),
             "baseline_date": str(row["baseline_date_utc"]),
             "rule_version": NEXT_CHECK_RULE_VERSION}
+
+@lru_cache(maxsize=1)
+def _future_above_market_model(root_text: str):
+    """Lazily load the future above-market model; None on any failure (never breaks app)."""
+    path = Path(root_text) / "models/future_above_market_v1.joblib"
+    if not path.exists():
+        return None
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            return joblib.load(path)
+    except Exception:
+        return None
+
+
+def future_above_market_prediction(root: Path, listing_id: str) -> dict | None:
+    """Fenced exploratory P(future >=10% above market min at next check) at latest record.
+
+    Returns None (caller shows "Non calculable") when the model/features are
+    unavailable, the listing is absent, its latest price is invalid, or it has
+    no competitor data at baseline (the fenced intake-restricted population).
+    Never raises.
+    """
+    try:
+        model = _future_above_market_model(str(root))
+        if model is None:
+            return None
+        from scripts.train_future_above_market import FEATURES
+        row = _next_check_latest(str(root)).get(listing_id)
+        if row is None or pd.isna(row.get("log_price")):
+            return None
+        comp_count = row.get("competitor_count")
+        comp_min = row.get("competitor_min_price_cents")
+        if comp_count is None or comp_min is None or pd.isna(comp_count) or pd.isna(comp_min):
+            return None
+        if 1 > float(comp_count):
+            return None
+        features = pd.DataFrame([{name: row.get(name) for name in FEATURES}], columns=FEATURES)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            probabilities = model.predict_proba(features)[0]
+        positive = list(model.classes_).index(1)
+        return {"probability": float(probabilities[positive]),
+                "baseline_date": str(row["baseline_date_utc"]),
+                "rule_version": FUTURE_ABOVE_MARKET_RULE_VERSION,
+                "fence_text": FUTURE_ABOVE_MARKET_FENCE_TEXT}
+    except Exception:
+        return None
+
+
+def future_above_market_display(prediction: dict | None) -> dict:
+    """Display contract: a probability is never emitted without the fence text."""
+    if prediction is None or prediction.get("probability") is None:
+        return {"available": False, "probability": None,
+                "text": FUTURE_ABOVE_MARKET_NOT_CALCULABLE,
+                "fence_text": FUTURE_ABOVE_MARKET_FENCE_TEXT}
+    probability = float(prediction["probability"])
+    return {"available": True, "probability": probability,
+            "text": f"{probability:.1%} — {FUTURE_ABOVE_MARKET_FENCE_TEXT}",
+            "fence_text": FUTURE_ABOVE_MARKET_FENCE_TEXT}
 
 
 def load_verified_stores(root: Path) -> list[dict]:
