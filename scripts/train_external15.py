@@ -1,11 +1,11 @@
-"""Train the international 15-day price-drop model (external15 v2).
+"""Train the international 15-day price-drop model (external15 v3).
 
 Reconstruction note: the original v1 trainer was never committed to this
 repository, so its exact feature definitions are lost (reverse-engineering
 them from the stored replay scores only reaches corr ~0.5). This script
 therefore defines the features explicitly, here, once — the same
 ``features_from_daily_series`` function is used for training baselines
-and for scoring Moroccan listings in the app, which makes the v2 model
+and for scoring Moroccan listings in the app, which makes the v3 model
 self-consistent by construction. v1 artifacts stay untouched as the
 historical record; nothing here overwrites them.
 
@@ -16,9 +16,9 @@ observations up to t.
 
 Protocol: chronological fit/calibration-pool/holdout split (40/30/30 by
 baseline day) with 15-day embargoes between segments; candidate
-selection by grouped (product) CV average precision inside the pool;
-winner refit as isotonic-calibrated CV ensemble on the pool; threshold
-by grouped out-of-fold accuracy inside the pool; holdout evaluated once.
+selection by grouped (product) CV average precision inside the fit segment;
+winner fitted on the fit segment then isotonic-calibrated (prefit) on the calibration segment; threshold
+by F1 on the calibration slice; holdout evaluated once.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier, VotingClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
@@ -46,7 +46,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-FAMILY = "international_15d_drop_ge10pct_v2"
+FAMILY = "international_15d_drop_ge10pct_v3"
 NUMERIC_FEATURES = [
     "price_vs_mean7", "price_vs_min7", "price_vs_max7", "price_vs_mean14",
     "volatility7", "momentum_1d", "momentum_7d", "days_since_last_change",
@@ -161,6 +161,14 @@ def make_pipelines() -> dict:
         "hist_gradient_boosting": Pipeline([("pre", pre),
                                             ("model", HistGradientBoostingClassifier(max_iter=300, learning_rate=0.06,
                                                                                        random_state=42))]),
+        "rf_lr_soft_vote": VotingClassifier(
+            estimators=[("rf", Pipeline([("pre", pre),
+                                         ("model", RandomForestClassifier(n_estimators=400, min_samples_leaf=2,
+                                                                        class_weight="balanced_subsample",
+                                                                        n_jobs=-1, random_state=42))])),
+                        ("lr", Pipeline([("pre", scaled),
+                                         ("model", LogisticRegression(max_iter=1000, class_weight="balanced"))]))],
+            voting="soft", weights=[1, 1]),
     }
 
 
@@ -206,9 +214,9 @@ FEATURE_DEFINITIONS = {
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--panel", type=Path, default=Path("data/processed/external15/panel.csv"))
-    parser.add_argument("--model-path", type=Path, default=Path("models/external15_price_drop_v2.joblib"))
-    parser.add_argument("--manifest-path", type=Path, default=Path("models/external15_price_drop_v2_manifest.json"))
-    parser.add_argument("--report-path", type=Path, default=Path("data/processed/external15_v2/report.json"))
+    parser.add_argument("--model-path", type=Path, default=Path("models/external15_price_drop_v3.joblib"))
+    parser.add_argument("--manifest-path", type=Path, default=Path("models/external15_price_drop_v3_manifest.json"))
+    parser.add_argument("--report-path", type=Path, default=Path("data/processed/external15_v3/report.json"))
     args = parser.parse_args(argv)
     for path in (args.model_path, args.manifest_path, args.report_path):
         if path.exists():
@@ -271,10 +279,10 @@ def main(argv=None) -> int:
         "holdout_dummy_metrics": metrics_block(holdout["label"], dummy_proba, threshold),
         "calibration_metrics_selected": metrics_block(calibration_segment["label"], calibration_proba, threshold),
         "sklearn_version": __import__("sklearn").__version__,
-        "protocol_note": "Reconstructed trainer (original v1 trainer absent from repo). Definitions above are normative for v2: training and application share features_from_daily_series. Two superseded pre-application runs: accuracy-max threshold (0.89, all-negative) and pool-OOF threshold on uncalibrated probabilities (0.59, recall 0.028); final protocol calibrates on a held-out slice and thresholds by calibration-slice F1, chosen before holdout evaluation of this artifact.",
+        "protocol_note": "Reconstructed trainer (original v1 trainer absent from repo). Definitions above are normative for v3: training and application share features_from_daily_series. v3 selection by grouped-CV AP on the fit segment only (soft-voting RF1200+LR blend beat single models and extra-feature variants in CV; see AUDIT_72_FINDINGS.md). Superseded: v2 artifact (single RF, holdout AP 0.319) and two pre-application v2 threshold runs (accuracy-max 0.89 all-negative; pool-OOF 0.59 recall 0.028), both replaced by calibration-slice F1 thresholding before any holdout evaluation of the shipped artifact.",
     }
     args.model_path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(calibrated, args.model_path)
+    joblib.dump(calibrated, args.model_path, compress=3)
     text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     args.manifest_path.write_text(text, encoding="utf-8")
     args.report_path.parent.mkdir(parents=True, exist_ok=True)

@@ -8,7 +8,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from appliance_compare.app_data import external15_v2_display
+from appliance_compare.app_data import external15_v3_display
 from scripts.train_external15 import features_from_daily_series, main
 
 
@@ -60,12 +60,12 @@ class External15FeatureTests(unittest.TestCase):
 
 class External15DisplayTests(unittest.TestCase):
     def test_non_calculable_text_mentions_minimum_history(self):
-        display = external15_v2_display(None)
+        display = external15_v3_display(None)
         self.assertFalse(display["available"])
         self.assertIn("4 relevés minimum", display["text"])
 
     def test_foreign_score_is_labelled_exploratory(self):
-        display = external15_v2_display({"probability": 0.42, "threshold": 0.2,
+        display = external15_v3_display({"probability": 0.42, "threshold": 0.2,
                                          "baseline_date": "2026-12-04", "n_days": 9})
         self.assertTrue(display["available"])
         self.assertIn("42.0 %", display["text"])

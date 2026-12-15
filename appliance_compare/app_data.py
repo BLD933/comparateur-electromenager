@@ -488,25 +488,25 @@ def market_position_display(position: dict | None) -> dict:
 
 
 @lru_cache(maxsize=1)
-def _external15_v2_bundle(root_text: str):
+def _external15_v3_bundle(root_text: str):
     try:
         import joblib
         root = Path(root_text)
-        model = joblib.load(root / "models/external15_price_drop_v2.joblib")
-        manifest = json.loads((root / "models/external15_price_drop_v2_manifest.json").read_text(encoding="utf-8"))
+        model = joblib.load(root / "models/external15_price_drop_v3.joblib")
+        manifest = json.loads((root / "models/external15_price_drop_v3_manifest.json").read_text(encoding="utf-8"))
         return model, float(manifest["threshold"])
     except Exception:
         return None
 
 
-def external15_v2_score(root: Path, row: dict, snapshot: str | None = None) -> dict | None:
-    """International 15-day drop model (v2) applied to this listing's history.
+def external15_v3_score(root: Path, row: dict, snapshot: str | None = None) -> dict | None:
+    """International 15-day drop model (v3) applied to this listing's history.
 
     Foreign-trained and uncalibrated for Morocco — display must say so.
     Returns None when history is under the trainer minimum or model absent.
     """
     try:
-        bundle = _external15_v2_bundle(str(root))
+        bundle = _external15_v3_bundle(str(root))
         if bundle is None:
             return None
         model, threshold = bundle
@@ -525,7 +525,7 @@ def external15_v2_score(root: Path, row: dict, snapshot: str | None = None) -> d
         return None
 
 
-def external15_v2_display(score: dict | None) -> dict:
+def external15_v3_display(score: dict | None) -> dict:
     """Display contract: foreign exploratory score, never a Moroccan probability."""
     if not score:
         return {"available": False,
@@ -534,7 +534,7 @@ def external15_v2_display(score: dict | None) -> dict:
     threshold = float(score["threshold"])
     sense = "au-dessus" if probability >= threshold else "en dessous"
     return {"available": True,
-            "text": (f"Score modèle international v2 : {100 * probability:.1f} % "
+            "text": (f"Score modèle international v3 : {100 * probability:.1f} % "
                      f"({sense} du seuil {100 * threshold:.0f} %) — exploratoire, hors Maroc.")}
 
 
