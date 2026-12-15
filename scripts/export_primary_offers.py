@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from contextlib import closing
 import csv
 from datetime import datetime, timezone
@@ -21,18 +23,20 @@ from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from appliance_compare.preparation import build_review_candidates, prepare_listing
+from appliance_compare.preparation import CORE_CATEGORIES, EXPANDED_CATEGORIES, build_review_candidates, prepare_listing
 from scripts.collect_seed_urls import identity, parse_seed_product, require_allowed_url
 from scripts.prepare_review import QUEUE_FIELDS, apply_scope_decisions
 
 
-CATEGORIES = ("refrigerator", "dishwasher", "oven", "washing_machine")
+CATEGORIES = CORE_CATEGORIES
 RETAILERS = ("electromall", "electroplus", "switch_electro", "electrokoban", "electro_bousfiha", "tangerois",
-             "digitronics", "electroclub", "electroplace", "electromax", "goldvision", "daiko", "oceanmaroc")
+             "digitronics", "electroclub", "electroplace", "electromax", "goldvision", "daiko", "oceanmaroc",
+             "electroexpert", "electrobayti", "enandn")
 RETAILER_HOSTS = dict(zip(RETAILERS, ("electromall.ma", "electroplus.ma", "switchelectro.ma",
                                      "electrokoban.ma", "electrobousfiha.com", "tangerois.ma",
                                      "digitronics.ma", "electroclub.ma", "electroplace.ma",
-                                     "electromax.ma", "goldvision.store", "daiko.ma", "oceanmaroc.com")))
+                                     "electromax.ma", "goldvision.store", "daiko.ma", "oceanmaroc.com",
+                                     "electroexpert.ma", "electrobayti.ma", "enandn.com")))
 DEFAULT_SCOPE_DECISIONS = Path("data/processed/matching_review/scope_decisions.csv")
 EXPORT_VERSION = "primary_offer_export_v1"
 
@@ -100,7 +104,7 @@ def apply_relevant_scope_decisions(prepared: list[dict], path: Path | None) -> i
         return apply_scope_decisions(prepared, filtered)
 
 
-def validate_evidence(row: dict) -> None:
+def validate_evidence(row: dict, *, expanded=False) -> None:
     """Validate the actual seed/refresh sidecar schema, then reparse its bytes.
 
     Both collectors write requested_url, response_url, status_code,
@@ -164,7 +168,7 @@ def validate_evidence(row: dict) -> None:
         raise ValueError("reparsed/stored latest price mismatch")
     if parsed["availability_status"] != row["availability_status"]:
         raise ValueError("reparsed/stored latest availability mismatch")
-    primary_scope = prepare_listing(dict(parsed, source_type="retailer"))
+    primary_scope = prepare_listing(dict(parsed, source_type="retailer"), expanded=expanded)
     for field in ("raw_title", "raw_brand", "raw_model"):
         expected, observed = row.get(field), parsed.get(field)
         if expected and observed and str(expected).strip().casefold() != str(observed).strip().casefold():
@@ -179,6 +183,16 @@ def validate_evidence(row: dict) -> None:
     row["vat_treatment"] = "not_independently_verified"
     row["usable_available_offer"] = int(row["availability_status"] == "available"
                                        and type(stored_price) is int and stored_price > 0)
+
+
+def check_primary_row(row, *, expanded):
+    try:
+        validate_evidence(row, expanded=expanded)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        row.update(primary_offer_status="quarantined", scope_status="excluded",
+                   scope_reason="latest_primary_evidence_quarantined",
+                   quarantine_reason=f"{type(exc).__name__}: {exc}", usable_available_offer=0)
+    return row
 
 
 def row_counts(rows: list[dict]) -> dict:
@@ -211,8 +225,9 @@ def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGOR
     latest-state counts also report the quarantined/scoped population separately.
     """
     db_path, output_dir = Path(db_path), Path(output_dir)
-    if len(categories) != len(CATEGORIES) or set(categories) != set(CATEGORIES):
-        raise ValueError("categories must be exactly the four permitted categories (no cooker)")
+    if tuple(sorted(categories)) not in (tuple(sorted(CATEGORIES)), tuple(sorted(EXPANDED_CATEGORIES))):
+        raise ValueError("categories must be exactly the core or expanded permitted set (no cooker)")
+    expanded = set(categories) == set(EXPANDED_CATEGORIES)
     if len(retailers) != len(RETAILERS) or set(retailers) != set(RETAILERS):
         raise ValueError("retailers must be exactly the permitted retailer set")
     if output_dir.exists():
@@ -232,7 +247,7 @@ def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGOR
         row.update(latest_price_mad_cents=row["price_mad_cents"],
                    latest_availability_status=row["availability_status"],
                    latest_observed_at_utc=row["observed_at_utc"])
-        prepared.append(prepare_listing(row))
+        prepared.append(prepare_listing(row, expanded=expanded))
     reviewed = apply_relevant_scope_decisions(prepared, Path(scope_decisions) if scope_decisions is not None else None)
     for row in prepared:
         row.update(prepared_scope_status=row["scope_status"], prepared_scope_reason=row["scope_reason"],
@@ -253,14 +268,17 @@ def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGOR
             row["scope_status"] = "excluded"
         else:
             row["eligible_scoped_listing"] = 1
-            try:
-                validate_evidence(row)
-            except (OSError, ValueError, TypeError, KeyError) as exc:
-                row.update(primary_offer_status="quarantined", scope_status="excluded",
-                           scope_reason="latest_primary_evidence_quarantined",
-                           quarantine_reason=f"{type(exc).__name__}: {exc}", usable_available_offer=0)
-    accepted = [row for row in prepared if row["primary_offer_status"] == "primary_parser_accepted"]
+    # Only retained files are processed in parallel; SQLite was closed above.
     quality = [row for row in prepared if row["eligible_scoped_listing"]]
+    check = partial(check_primary_row, expanded=expanded)
+    if len(quality) >= 100:
+        with ProcessPoolExecutor(max_workers=4) as pool:
+            for target, checked in zip(quality, pool.map(check, quality, chunksize=12)):
+                target.update(checked)
+    else:
+        for row in quality:
+            check(row)
+    accepted = [row for row in prepared if row["primary_offer_status"] == "primary_parser_accepted"]
     candidates = build_review_candidates(accepted)
     fields = list(PRIMARY_FIELDS) + sorted(set().union(*(row.keys() for row in prepared)) - set(PRIMARY_FIELDS))
     if not prepared:
@@ -271,11 +289,11 @@ def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGOR
         export_version=EXPORT_VERSION, input_db=str(db_path), input_db_sha256_before=before,
         database_open_mode="SQLite URI mode=ro; one BEGIN snapshot; no writes",
         latest_order=["observed_at_utc DESC", "collected_at_utc DESC", "observation_id DESC"],
-        categories=list(CATEGORIES), retailers=list(RETAILERS), counts=row_counts(prepared),
+        categories=list(categories), retailers=list(RETAILERS), counts=row_counts(prepared),
         by_retailer={key: row_counts([row for row in prepared if row["retailer_id"] == key])
                      for key in sorted(set(RETAILERS) | {row["retailer_id"] for row in prepared})},
         by_category={key: row_counts([row for row in prepared if (row["prepared_category"] or "unresolved") == key])
-                     for key in sorted(set(CATEGORIES) | {row["prepared_category"] or "unresolved" for row in prepared})},
+                     for key in sorted(set(categories) | {row["prepared_category"] or "unresolved" for row in prepared})},
         quarantine_reasons=dict(sorted(Counter(row["quarantine_reason"] for row in quality
                                                if row["primary_offer_status"] == "quarantined").items())),
         scope_reasons=dict(sorted(Counter(row["scope_reason"] for row in prepared).items())),
@@ -310,11 +328,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True, help="NEW output directory; never overwritten")
+    parser.add_argument("--expanded", action="store_true", help="include the nine additional appliance categories")
     parser.add_argument("--scope-decisions", default=str(DEFAULT_SCOPE_DECISIONS),
                         help="reviewed scope exclusion CSV; use 'none' only when intentionally not applying a ledger")
     args = parser.parse_args(argv)
     decisions = None if args.scope_decisions.lower() == "none" else Path(args.scope_decisions)
-    summary = export_primary_offers(args.db, args.output_dir, scope_decisions=decisions)
+    summary = export_primary_offers(args.db, args.output_dir, scope_decisions=decisions,
+                                    categories=EXPANDED_CATEGORIES if args.expanded else CATEGORIES)
     print(json.dumps(summary["counts"], sort_keys=True))
     return 0
 

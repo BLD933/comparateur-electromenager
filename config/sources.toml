@@ -328,3 +328,48 @@ selected = false
 access_evidence_url = "https://oceanmaroc.com/robots.txt"
 robots_url = "https://oceanmaroc.com/robots.txt"
 notes = "Shopify, robots Allow / verified 2026-12-12 identified bot UA. Adapter appliance_compare.sources.oceanmaroc (refrigeration/refrigerateurs/machines-a-laver/lave-vaisselle collections). Live smoke 2026-12-12 blocked by Shopify HTTP 429 IP throttle after probes - selected=false until smoke passes after cooldown. Retention per user-reported school permission; written authorization not independently reviewed."
+
+[sources.electroexpert]
+retailer_id = "electroexpert"
+name = "ElectroExpert"
+source_url = "https://electroexpert.ma/"
+source_type = "retailer"
+allowed_requests_per_minute = 12
+parser_module = "appliance_compare.sources.electroexpert"
+has_traceable_history_endpoint = false
+access_status = "verified_accessible"
+retention_status = "user_reported_granted"
+selected = true
+access_evidence_url = "https://electroexpert.ma/robots.txt"
+robots_url = "https://electroexpert.ma/robots.txt"
+notes = "Shopify. Robots HTTP 200 and homepage HTTP 200 for the identified bot UA on 2026-12-15; product paths allowed, no crawl-delay. Retention per user-reported permission granted 2026-12-15; written authorization not independently reviewed. Seed-onboarding phase 1 (explicit canonical product seeds via collect_seed_urls.py); category panel adapter pending. Stops host on 403/429 at 12 RPM."
+
+[sources.electrobayti]
+retailer_id = "electrobayti"
+name = "Electrobayti"
+source_url = "https://electrobayti.ma/"
+source_type = "retailer"
+allowed_requests_per_minute = 12
+parser_module = "appliance_compare.sources.electrobayti"
+has_traceable_history_endpoint = false
+access_status = "verified_accessible"
+retention_status = "user_reported_granted"
+selected = true
+access_evidence_url = "https://electrobayti.ma/robots.txt"
+robots_url = "https://electrobayti.ma/robots.txt"
+notes = "WooCommerce. Robots HTTP 200 and homepage HTTP 200 for the identified bot UA on 2026-12-15; product paths allowed, no crawl-delay. Retention per user-reported permission granted 2026-12-15; written authorization not independently reviewed. Seed-onboarding phase 1 (explicit canonical product seeds via collect_seed_urls.py); category panel adapter pending. Stops host on 403/429 at 12 RPM."
+
+[sources.enandn]
+retailer_id = "enandn"
+name = "N&N Electro"
+source_url = "https://enandn.com/"
+source_type = "retailer"
+allowed_requests_per_minute = 12
+parser_module = "appliance_compare.sources.enandn"
+has_traceable_history_endpoint = false
+access_status = "verified_accessible"
+retention_status = "user_reported_granted"
+selected = true
+access_evidence_url = "https://enandn.com/robots.txt"
+robots_url = "https://enandn.com/robots.txt"
+notes = "PrestaShop. Robots HTTP 200 and homepage HTTP 200 for the identified bot UA on 2026-12-15; product paths allowed, no crawl-delay. Retention per user-reported permission granted 2026-12-15; written authorization not independently reviewed. Seed-onboarding phase 1 (explicit canonical product seeds via collect_seed_urls.py); category panel adapter pending. Stops host on 403/429 at 12 RPM."

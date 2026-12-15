@@ -25,7 +25,7 @@ class DataFeasibilityTests(unittest.TestCase):
 
     def test_sources_load_and_blocked_source_never_fetches_or_writes(self):
         sources = load_sources(ROOT / "config" / "sources.toml")
-        self.assertEqual(len(sources), 16)
+        self.assertEqual(len(sources), 25)
         slugs = {s["retailer_id"] for s in sources}
         self.assertIn("electroplanet", slugs)
         self.assertIn("electro_bousfiha", slugs)
@@ -33,6 +33,10 @@ class DataFeasibilityTests(unittest.TestCase):
         blocked = [s for s in sources if s["retailer_id"] == "electroplanet"][0]
         self.assertEqual(blocked["access_status"], "blocked_http_403")
         self.assertEqual(blocked["allowed_requests_per_minute"], 0)
+        digitronics = [s for s in sources if s["retailer_id"] == "digitronics"][0]
+        self.assertEqual(digitronics["access_status"], "blocked_http_403")
+        self.assertFalse(digitronics["selected"])
+        self.assertEqual(digitronics["allowed_requests_per_minute"], 0)
         with tempfile.TemporaryDirectory() as directory:
             report = collect_source(blocked, "2026-12-01T00:00:00Z", Path(directory) / "raw", Path(directory) / "db.sqlite")
             self.assertEqual(report.request_status, "blocked")
