@@ -132,6 +132,9 @@ def resolved_showrooms(root: Path):
         try:
             lat, lon = float(row['latitude']), float(row['longitude'])
             candidate = candidates.get(row['store_id'])
+            _src = urlsplit(str(row.get('source_url') or ''))
+            if _src.scheme != 'https' or not _src.hostname or _src.username or _src.password:
+                continue
             if (candidate is None or row['store_id'] in seen or not math.isfinite(lat) or not math.isfinite(lon)
                     or not 20 <= lat <= 37 or not -18 <= lon <= 0):
                 continue

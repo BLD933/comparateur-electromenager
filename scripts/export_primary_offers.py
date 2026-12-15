@@ -104,7 +104,14 @@ def apply_relevant_scope_decisions(prepared: list[dict], path: Path | None) -> i
         return apply_scope_decisions(prepared, filtered)
 
 
-def validate_evidence(row: dict, *, expanded=False) -> None:
+def _csv_safe(value):
+    """Neutralize spreadsheet formula injection in retailer-controlled text."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
+def validate_evidence(row: dict, *, expanded=False, raw_root=None) -> None:
     """Validate the actual seed/refresh sidecar schema, then reparse its bytes.
 
     Both collectors write requested_url, response_url, status_code,
@@ -122,7 +129,9 @@ def validate_evidence(row: dict, *, expanded=False) -> None:
         raise ValueError("latest source URL identity differs from listing product URL")
     if not row["raw_path"] or row["raw_path"] == "None":
         raise ValueError("latest observation has no retained raw_path")
-    path = Path(row["raw_path"])
+    path = Path(row["raw_path"]).resolve()
+    if raw_root is not None and not path.is_relative_to(Path(raw_root).resolve()):
+        raise ValueError("retained raw_path escapes the raw evidence root")
     metadata_path = path.with_suffix(".json")
     row["evidence_metadata_path"] = str(metadata_path)
     raw = path.read_bytes()
@@ -185,9 +194,9 @@ def validate_evidence(row: dict, *, expanded=False) -> None:
                                        and type(stored_price) is int and stored_price > 0)
 
 
-def check_primary_row(row, *, expanded):
+def check_primary_row(row, *, expanded, raw_root=None):
     try:
-        validate_evidence(row, expanded=expanded)
+        validate_evidence(row, expanded=expanded, raw_root=raw_root)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         row.update(primary_offer_status="quarantined", scope_status="excluded",
                    scope_reason="latest_primary_evidence_quarantined",
@@ -211,11 +220,12 @@ def write_csv(path: Path, rows: list[dict], fields: tuple | list) -> None:
     with path.open("x", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows([{key: _csv_safe(value) for key, value in row.items()} for row in rows])
 
 
 def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGORIES,
-                          retailers=RETAILERS, scope_decisions: Path | None = DEFAULT_SCOPE_DECISIONS) -> dict:
+                          retailers=RETAILERS, scope_decisions: Path | None = DEFAULT_SCOPE_DECISIONS,
+                          raw_root: Path | None = None) -> dict:
     """Export one read-only snapshot, retaining all rows in the scope audit.
 
     Only accepted rows are in_scope for downstream audit_matching.load_inputs.
@@ -234,6 +244,9 @@ def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGOR
         raise FileExistsError(f"choose a NEW output directory: {output_dir}")
     if not db_path.is_file():
         raise FileNotFoundError(db_path)
+    if raw_root is None:
+        _db = db_path.resolve()
+        raw_root = _db.parent.parent / "raw" if _db.parent.name == "processed" else _db.parent
     before = file_hash(db_path)
     with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
@@ -270,7 +283,7 @@ def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGOR
             row["eligible_scoped_listing"] = 1
     # Only retained files are processed in parallel; SQLite was closed above.
     quality = [row for row in prepared if row["eligible_scoped_listing"]]
-    check = partial(check_primary_row, expanded=expanded)
+    check = partial(check_primary_row, expanded=expanded, raw_root=raw_root)
     if len(quality) >= 100:
         with ProcessPoolExecutor(max_workers=4) as pool:
             for target, checked in zip(quality, pool.map(check, quality, chunksize=12)):
@@ -329,11 +342,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True, help="NEW output directory; never overwritten")
     parser.add_argument("--expanded", action="store_true", help="include the nine additional appliance categories")
+    parser.add_argument("--raw-root", type=Path, default=None,
+                        help="confine retained evidence to this root (default: sibling data/raw of the DB's data dir)")
     parser.add_argument("--scope-decisions", default=str(DEFAULT_SCOPE_DECISIONS),
                         help="reviewed scope exclusion CSV; use 'none' only when intentionally not applying a ledger")
     args = parser.parse_args(argv)
     decisions = None if args.scope_decisions.lower() == "none" else Path(args.scope_decisions)
-    summary = export_primary_offers(args.db, args.output_dir, scope_decisions=decisions,
+    summary = export_primary_offers(args.db, args.output_dir, scope_decisions=decisions, raw_root=args.raw_root,
                                     categories=EXPANDED_CATEGORIES if args.expanded else CATEGORIES)
     print(json.dumps(summary["counts"], sort_keys=True))
     return 0

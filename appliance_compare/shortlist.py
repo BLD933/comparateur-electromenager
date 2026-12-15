@@ -147,7 +147,7 @@ _SPECS = [
     ("Capacité", _capacity),
     ("Classe d’énergie", _energy),
     ("Enseigne", _retailer),
-    ("Prix observé", lambda row: format_price(cents(row))),
+    ("Prix observé", lambda row: format_price(cents(row) if row.get("usable_available_offer") == "1" else None)),
     ("Disponibilité", _availability),
 ]
 
@@ -183,7 +183,7 @@ def _show_card(row, prefix, remove, open_listing):
     listing_id = row["listing_id"]
     with st.container(key=f"shortlist_{prefix}_card_{listing_id}"):
         st.markdown("**" + _md(identity(row)) + "**")
-        st.markdown("**" + format_price(cents(row)) + "**")
+        st.markdown("**" + format_price(cents(row) if row.get("usable_available_offer") == "1" else None) + "**")
         st.caption(f"{_retailer(row)} · {_availability(row)}")
         st.button("Voir les offres", key=f"shortlist_open_{prefix}_{listing_id}", type="primary",
                   on_click=open_listing, args=(listing_id,), use_container_width=True)

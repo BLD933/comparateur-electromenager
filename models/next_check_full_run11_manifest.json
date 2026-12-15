@@ -1,4 +1,6 @@
 {
+  "invalidated": true,
+  "invalidation_reason": "Pre-quarantine artifact: 16/34 apparent drops were electrokoban_v1/electromall_v1 parser artefacts (x10000). Do not quote these metrics; see scripts/train_next_check.py quarantine.",
   "status": "exploratory_not_validated",
   "protocol_version": "course_tp2_tp3_grouped_v1",
   "rule_version": "listing_next_check_10pct_3d_v1",

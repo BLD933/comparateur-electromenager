@@ -92,9 +92,10 @@ def _train_and_save(args, listings, pairs, evaluation, report):
     from appliance_compare.matching_evaluation import FEATURE_NAMES, PairFeatures, learn_cosine_threshold
 
     model_names = ("tfidf_cosine", "logistic_regression", "hist_gradient_boosting")
+    # Selection by grouped-CV F1 only (never test labels); refit below includes test.
     selected = max(model_names, key=lambda name: (
-        evaluation["models"][name]["test"]["metrics"]["f1"],
-        evaluation["models"][name]["test"]["metrics"]["precision"],
+        evaluation["models"][name]["cv_mean_metrics"]["f1"],
+        evaluation["models"][name]["cv_mean_metrics"]["precision"],
         -model_names.index(name)))
     features = PairFeatures().fit(listings, pairs)
     x = features.transform(listings, pairs)
@@ -125,6 +126,9 @@ def _train_and_save(args, listings, pairs, evaluation, report):
         "data_version": "audit-gated-confirmed-annotations",
         "label_rule_version": evaluation["schema_version"], "selected_model": selected,
         "metrics": evaluation["models"][selected], "prediction_status": "evaluated",
+        "limitations": ("Selected by grouped-CV F1 (never test labels); final refit includes "
+                        "former test pairs, so reported test metrics describe the pre-refit "
+                        "evaluation, not the shipped refit artifact."),
     }
     with (model_dir / "model_manifest.json").open("x", encoding="utf-8") as stream:
         json.dump(manifest, stream, ensure_ascii=False, indent=2, allow_nan=False)

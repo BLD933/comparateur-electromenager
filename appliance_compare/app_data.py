@@ -70,7 +70,7 @@ def promotion_depth_display(row: dict) -> dict:
     """
     price = _positive_cents(row.get("price_mad_cents"))
     struck = _positive_cents(row.get("struck_price_mad_cents"))
-    if price is None or struck is None or not (struck > price):
+    if row.get("usable_available_offer") != "1" or price is None or struck is None or not (struck > price):
         return {"present": False, "badge": False, "discount_pct": None,
                 "rule_version": PROMOTION_DEPTH_RULE_VERSION, "text": PROMOTION_DEPTH_ABSENT_TEXT}
     discount_pct = 100.0 * (1.0 - price / struck)
@@ -256,10 +256,6 @@ def filter_offers(offers: list[dict], query: str = "", category: str = "", brand
                          ("raw_title", "normalized_brand", "prepared_reference"))) or "") for term in terms)]
 
 
-def _variant_conflict(flags):
-    return any("conflict" in flag or "ambiguous" in flag or flag == "condition_or_bundle_risk" for flag in flags)
-
-
 @lru_cache(maxsize=2)
 def load_matching_advisor(root_text: str) -> dict | None:
     """Load the evaluated matcher as a display-only signal, failing closed."""
@@ -361,14 +357,17 @@ def provisional_prices(catalog: dict) -> dict[str, list[dict]]:
 
 
 def offer_table(rows: list[dict]) -> list[dict]:
-    return [{"Retailer": row["retailer_id"], "Title": row["raw_title"],
-             "Reference": row["prepared_reference"] or "Unknown",
-             "Price (MAD)": int(row["price_mad_cents"]) / 100 if row["price_mad_cents"] else None,
-             "Promotion vs prix barré": (f"−{promotion_depth_display(row)['discount_pct']:.1f} %" if promotion_depth_display(row)["present"] else "Non mesurable"),
-             "Availability": row["availability_status"], "Observed (UTC)": row["observed_at_utc"],
-             "Match status": row.get("match_status", "Unreviewed listing"),
-             "Evidence flags": row.get("match_flags", row["review_flags"]), "Source": row["product_url"]}
-            for row in rows]
+    table = []
+    for row in rows:
+        depth = promotion_depth_display(row)
+        table.append({"Retailer": row["retailer_id"], "Title": row["raw_title"],
+                      "Reference": row["prepared_reference"] or "Unknown",
+                      "Price (MAD)": int(row["price_mad_cents"]) / 100 if row["price_mad_cents"] else None,
+                      "Promotion vs prix barré": (f"−{depth['discount_pct']:.1f} %" if depth["present"] else "Non mesurable"),
+                      "Availability": row["availability_status"], "Observed (UTC)": row["observed_at_utc"],
+                      "Match status": row.get("match_status", "Unreviewed listing"),
+                      "Evidence flags": row.get("match_flags", row["review_flags"]), "Source": row["product_url"]})
+    return table
 
 
 def _latest_struck_by_listing(db_path: Path) -> dict[str, str]:

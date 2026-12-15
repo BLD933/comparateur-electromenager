@@ -179,9 +179,13 @@ def show_stores(root: Path, *, offers: list[dict] | None = None) -> None:
     if control_count:
         controls = iter(st.columns(control_count))
         if len(coverage) > 1:
+            if st.session_state.get("store_city") not in [""] + sorted(coverage):
+                st.session_state["store_city"] = ""
             city = next(controls).selectbox("Ville", [""] + sorted(coverage), key="store_city",
                                             format_func=lambda v: v or "Toutes les villes")
         if len(names) > 1:
+            if st.session_state.get("store_retailer") not in [""] + names:
+                st.session_state["store_retailer"] = ""
             retailer = next(controls).selectbox("Enseigne", [""] + names, key="store_retailer",
                                                 format_func=lambda v: v or "Toutes les enseignes")
         if show_sort:

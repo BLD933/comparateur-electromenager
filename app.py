@@ -115,6 +115,7 @@ def open_listing(identity, filters=None):
     state = st.session_state
     origin = state.get("store_origin")
     state.initial_possible = origin[1] if origin and origin[0] == identity else True
+    state.pop("show_provisional_offers", None)
     state.offer_filters = filters
     navigate("Produits")
     state.detail_id = identity
@@ -176,7 +177,7 @@ def show_filters(catalog):
             low, high = filters["bounds"] or (None, None)
             for col, key, label, value in ((left, "min_dh", "Prix minimum", low), (right, "max_dh", "Prix maximum", high)):
                 st.session_state[key] = value
-                col.number_input(label + " (DH)", value=None, min_value=0.0, step=1.0, format="%.2f",
+                col.number_input(label + " (DH)", min_value=0.0, step=1.0, format="%.2f",
                                  placeholder="Sans limite", key=key, on_change=change_filter, args=("bounds",))
         if st.session_state.get("last_search") and st.session_state.last_search != filters["query"]:
             st.caption("Recherche saisie : " + st.session_state.last_search)
@@ -255,7 +256,7 @@ def show_home(catalog: dict) -> None:
             st.html(showroom())
     with hero:
         st.html('<h1>Comparez les prix de l’électroménager au Maroc</h1>'
-                '<p>Recherchez un modèle pour voir les prix par enseigne, leur évolution et les magasins proches.</p>')
+                '<p>Recherchez un modèle pour voir les prix par enseigne, leur évolution et les magasins.</p>')
         with st.form("home_search", border=False):
             field, submit = st.columns([4, 1])
             field.text_input("Rechercher un appareil", key="home_query", label_visibility="collapsed",
@@ -294,7 +295,7 @@ def show_home(catalog: dict) -> None:
     with st.container(key="budgets"):
         for index, (label, bounds) in enumerate([("Moins de 2 000 DH", (None, 1999.99)),
                                                 ("2 000 à 4 000 DH", (2000., 4000.)),
-                                                ("4 000 à 7 000 DH", (4000., 7000.)),
+                                                ("4 000 à 7 000 DH", (4000.01, 7000.)),
                                                 ("Plus de 7 000 DH", (7000.01, None))]):
             st.button(label, key=f"budget_{index}", on_click=start_search, kwargs={"bounds": bounds},
                       use_container_width=True)
@@ -456,7 +457,7 @@ def show_detail(catalog: dict, selected: dict) -> None:
             st.caption("Offre sélectionnée : " + retailer_label(selected["retailer_id"]))
             show_actions(selected, "detail")
     st.caption(STORE_NOTICE + " Pour partager cette fiche, copiez l’adresse de la page.")
-    alternatives = list(recommended(catalog, selected, filters))[:3]
+    alternatives = list(recommended(catalog, selected))[:3]
     if alternatives:
         st.header("Autres modèles à comparer", anchor=False)
         st.caption("Même catégorie, avec priorité à la capacité et au prix proches. Ce ne sont pas des offres équivalentes.")
@@ -548,7 +549,7 @@ def show_price_outlook(listing_id: str, snapshot: str | None = None) -> None:
     try:
         result = next_check_prediction(ROOT, listing_id, snapshot=snapshot)
         if result is None:
-            st.warning("Inconnu : historique vérifié insuffisant pour estimer une baisse.")
+            st.warning("Inconnu : modèle ou historique vérifié insuffisant pour estimer une baisse.")
             return
         if not 0 <= result["probability"] <= 1:
             raise ValueError

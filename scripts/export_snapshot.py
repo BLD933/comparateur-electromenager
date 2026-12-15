@@ -20,6 +20,13 @@ TABLES = (
 )
 
 
+def _csv_safe(value):
+    """Neutralize spreadsheet formula injection in retailer-controlled text."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 def export_snapshot(db_path: Path, output_dir: Path) -> dict[str, int]:
     """Preserve integer cents and empty nulls; never create a missing database."""
     if not db_path.is_file():
@@ -37,7 +44,7 @@ def export_snapshot(db_path: Path, output_dir: Path) -> dict[str, int]:
                 writer = csv.writer(file)
                 writer.writerow([column[0] for column in cursor.description])
                 for row in cursor:
-                    writer.writerow(row)
+                    writer.writerow([_csv_safe(value) for value in row])
                     count += 1
             counts[table] = count
         # All reads succeed before any previous CSV snapshot is replaced.

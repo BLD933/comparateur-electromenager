@@ -135,7 +135,7 @@ def _upsert_listing(db: sqlite3.Connection, retailer_id: str, listing: dict[str,
             canonical_product_id, product_url, raw_title, raw_brand, raw_model,
             raw_category, raw_capacity, raw_energy_class,
             first_seen_at_utc, last_seen_at_utc
-        ) VALUES (?, ?, NULL, ?, NULL, ?, ?, ?, NULL, NULL, NULL, NULL, ?, ?)
+        ) VALUES (?, ?, NULL, ?, NULL, ?, ?, ?, ?, NULL, NULL, NULL, ?, ?)
         ON CONFLICT(listing_id) DO UPDATE SET
             last_seen_at_utc = excluded.last_seen_at_utc,
             raw_title = COALESCE(excluded.raw_title, listings.raw_title),
@@ -149,6 +149,7 @@ def _upsert_listing(db: sqlite3.Connection, retailer_id: str, listing: dict[str,
             listing["product_url"],
             listing.get("raw_title"),
             listing.get("raw_brand"),
+            listing.get("raw_model"),
             now,
             now,
         ),

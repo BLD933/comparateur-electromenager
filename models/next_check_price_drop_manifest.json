@@ -1,4 +1,6 @@
 {
+  "invalidated": true,
+  "invalidation_reason": "Pre-quarantine artifact: 16/34 apparent drops were electrokoban_v1/electromall_v1 parser artefacts (x10000). Do not quote these metrics; see scripts/train_next_check.py quarantine.",
   "status": "exploratory_not_validated",
   "rule_version": "listing_next_check_10pct_3d_v1",
   "target": "next recorded check price drop of at least 10% (next_price_cents * 10 denominator rule via drop_fraction=0.90) within max_gap_days=3",

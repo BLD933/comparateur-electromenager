@@ -30,6 +30,16 @@ def normalize_reference(value: str | None) -> str | None:
     return text.replace(" ", "")
 
 
+def normalize_energy_class(value: str | None) -> str | None:
+    """Preserve '+' distinctions (A vs A+ vs A++) that normalize_text erases."""
+    if value is None:
+        return None
+    text = unicodedata.normalize("NFKD", str(value))
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    text = _SPACE_RE.sub("", text.casefold())
+    return text or None
+
+
 def normalize_capacity(value: str | None) -> float | None:
     if value is None:
         return None
@@ -54,5 +64,5 @@ def normalize_listing(raw_listing: dict[str, Any]) -> dict[str, Any]:
     result["category"] = normalize_text(raw_listing.get("category"))
     result["title"] = normalize_text(raw_listing.get("title"))
     result["capacity"] = normalize_capacity(raw_listing.get("capacity"))
-    result["energy_class"] = normalize_text(raw_listing.get("energy_class"))
+    result["energy_class"] = normalize_energy_class(raw_listing.get("energy_class"))
     return result

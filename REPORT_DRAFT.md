@@ -576,6 +576,31 @@ LR et HistGB `[[30, 0], [0, 288]]`. Seuils : 0,5 pour LR/HistGB, 0,101 pour TF-I
 > pouvoir les ordonner) contre modèles à features explicites (parfaits **sur
 > ce jeu**, sous réserve ci-dessous).
 
+**Ablation chiffrée du raccourci (run14 v2, calcul du 15/12).** Depuis les
+prédictions de test stockées (`training_run14_v2_14/report.json`, test tenu
+n = 285 : 262 positifs / 23 négatifs) et les références préparées de
+`matching_review_run11` (2 914 éligibles), la règle `reference_equal` seule
+(prédire positif ssi les références normalisées sont égales) obtient sur le
+test F1 = 0,976 (précision 0,953, rappel 1,000, spécificité 10/23) et, sur
+l'intégralité des 1 218 paires déclarées, F1 = 0,964 (1 018 TP, 76 FP,
+124 TN). Les positifs sont égaux en référence dans 1 018/1 018 cas et les
+négatifs dans 76/200 cas : le raccourci est donc réel et quantifié, pas
+seulement qualitatif. En tranches du test : sur les 10 négatifs à référence
+différente, LR et HistGB les rejettent tous (10/10) contre 0/10 pour le
+cosinus TF-IDF seul ; sur les 13 négatifs à référence égale (même référence,
+produit différent — signaux de spécification et de titre), LR et HistGB les
+rejettent aussi tous (13/13), TF-IDF aucun (0/13, spécificité globale 0).
+Autrement dit, les modèles supervisés ne se contentent pas de recopier la
+règle d'identité sur ce jeu ; en revanche, le rappel sur des positifs à
+référence réellement différente (fautes de frappe, référence absente) reste
+**non mesuré** : aucun positif du test n'est à référence différente, par
+construction des groupes exacts. L'advisor déployé ne se déclenche que sur
+des paires provisoires exact-key, population cohérente avec cette limite.
+Artefact : `data/processed/matching_ablation_run14.json` ;
+reproductibilité : `scripts/ablation_matching_run14.py` (aucun réentraînement ;
+étiquettes des prédictions stockées vérifiées alignées sur le CSV de
+confirmation, 285/285).
+
 **Test du raccourci par l'évaluation extensive**
 (`matching_extensive_eval_20261212`, statut
 `extensive_eval_assistant_labels_disclosed`, modèle run11 v82) — tranches dures

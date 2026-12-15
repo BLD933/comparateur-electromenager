@@ -13,6 +13,7 @@ def listing(listing_id, retailer, price_cents, capacity="9", energy="A",
         prepared_reference="MODEL900X", prepared_capacity=capacity,
         capacity_unit="kg", raw_energy_class=energy,
         availability_status="available", price_mad_cents=str(price_cents),
+        usable_available_offer="1",
         observed_at_utc=observed,
     )
 
