@@ -1,13 +1,13 @@
 {
   "retailer_id": "electroplace",
   "source_url": "https://electroplace.ma/",
-  "run_at_utc": "2026-12-14T16:52:20Z",
+  "run_at_utc": "2026-12-15T21:12:49Z",
   "selected_listings": 30,
-  "http_requests": 24,
-  "attempted_listings": 24,
-  "successful_parses": 24,
+  "http_requests": 30,
+  "attempted_listings": 30,
+  "successful_parses": 30,
   "failed_listings": 0,
-  "skipped_listings": 6,
+  "skipped_listings": 0,
   "request_status": "success",
   "error": null,
   "observed_date_range_this_run": [
