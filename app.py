@@ -18,8 +18,8 @@ import streamlit as st
 
 from appliance_compare.app_data import (
     PROVISIONAL_STATUS, catalog_snapshot_paths, declared_group_coverage, load_matching_advisor,
-    provisional_prices, FUTURE_ABOVE_MARKET_FENCE_TEXT, capacity_label, catalog_cards, filter_offers, shopper_offers,
-    format_price, future_above_market_display, future_above_market_prediction, listing_history,
+    provisional_prices, capacity_label, catalog_cards, filter_offers, shopper_offers,
+    format_price, listing_history, market_position, market_position_display,
     load_catalog, next_check_prediction, offer_table, promotion_depth_display,
     resolve_catalog_snapshot, search_results,
 )
@@ -447,7 +447,7 @@ def show_detail(catalog: dict, selected: dict) -> None:
                     f'<div class="meta">Seuil calculé sur {format_price(cents(selected))}, pas une prévision.</div></div>')
         if st.checkbox("Indicateurs expérimentaux", key="show_experiments"):
             show_price_outlook(selected["listing_id"], snapshot)
-            show_future_above_market(selected["listing_id"], snapshot)
+            show_market_position(selected["listing_id"], snapshot)
             st.button("Explorer la démonstration internationale", on_click=navigate, args=("Prédictions",))
     with offers:
         if conflicts:
@@ -558,20 +558,16 @@ def show_price_outlook(listing_id: str, snapshot: str | None = None) -> None:
         st.warning("Impossible de charger le modèle de baisse au prochain contrôle.")
 
 
-def show_future_above_market(listing_id: str, snapshot: str | None = None) -> None:
-    st.subheader("Position marché à venir", anchor=False)
-    st.caption(FUTURE_ABOVE_MARKET_FENCE_TEXT)
+def show_market_position(listing_id: str, snapshot: str | None = None) -> None:
+    st.subheader("Position par rapport au marché", anchor=False)
     try:
-        result = future_above_market_prediction(ROOT, listing_id, snapshot=snapshot)
-        display = future_above_market_display(result)
-        if not display["available"]:
+        display = market_position_display(market_position(ROOT, listing_id, snapshot=snapshot))
+        if display["available"]:
+            st.write(display["text"])
+        else:
             st.caption(display["text"])
-            return
-        if not 0 <= display["probability"] <= 1:
-            raise ValueError
-        st.write(f"{percent(display['probability'])} · {model_note(result)}")
     except Exception:
-        st.warning("Impossible de charger le modèle de position marché.")
+        st.warning("Information de marché indisponible.")
 
 
 @st.cache_data(show_spinner=False, max_entries=128)

@@ -14,9 +14,9 @@ import unittest
 
 from unittest import mock
 from appliance_compare.app_data import (
-    FUTURE_ABOVE_MARKET_FENCE_TEXT, catalog_snapshot_paths, resolve_catalog_snapshot,
+    catalog_snapshot_paths, resolve_catalog_snapshot,
     catalog_cards, format_price, listing_history, load_replay, replay_window, search_results, shopper_offers,
-    comparable_offers, filter_offers, future_above_market_display, future_above_market_prediction, provisional_prices,
+    comparable_offers, filter_offers, market_position, market_position_display, provisional_prices,
     load_catalog, load_verified_stores, next_check_prediction, offer_table, promotion_depth_display,
 )
 
@@ -330,28 +330,28 @@ class PromotionDepthTests(unittest.TestCase):
                 self.assertIn("ne signifie pas sans promotion", depth["text"])
                 self.assertEqual(offer_table([row])[0]["Promotion vs prix barré"], "Non mesurable")
 
-class FutureAboveMarketDisplayTests(unittest.TestCase):
-    def test_no_probability_without_fence_and_non_calculable_when_unavailable(self):
-        for prediction in (None, {}, {"probability": None}):
-            with self.subTest(prediction=prediction):
-                display = future_above_market_display(prediction)
+class MarketPositionDisplayTests(unittest.TestCase):
+    def test_non_calculable_when_no_position(self):
+        for position in (None, {}, {"gap_pct": None}):
+            with self.subTest(position=position):
+                display = market_position_display(position)
                 self.assertFalse(display["available"])
-                self.assertIsNone(display["probability"])
+                self.assertIsNone(display["gap_pct"])
                 self.assertEqual(display["text"], "Non calculable")
-                self.assertEqual(display["fence_text"], FUTURE_ABOVE_MARKET_FENCE_TEXT)
 
-    def test_probability_always_carries_verbatim_fence(self):
-        display = future_above_market_display({"probability": 0.123, "baseline_date": "2026-12-12",
-                                                 "rule_version": "future_above_market_10pct_next_check_v1"})
+    def test_descriptive_gap_never_a_probability(self):
+        display = market_position_display({"gap_pct": 12.34, "competitor_count": 3,
+                                           "baseline_date": "2026-12-12"})
         self.assertTrue(display["available"])
-        self.assertIn("12.3%", display["text"])
-        self.assertIn(FUTURE_ABOVE_MARKET_FENCE_TEXT, display["text"])
-        self.assertIn("pas une prédiction de baisse", display["text"])
-        self.assertIn("données concurrentes", display["text"])
+        self.assertAlmostEqual(display["gap_pct"], 12.34)
+        self.assertIn("+12.3 %", display["text"])
+        self.assertIn("3 concurrent", display["text"])
+        self.assertIn("pas une prédiction", display["text"])
+        self.assertNotIn("Probabilité", display["text"])
 
-    def test_missing_model_is_non_calculable_not_an_error(self):
+    def test_missing_listing_is_non_calculable_not_an_error(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertIsNone(future_above_market_prediction(Path(tmp), "no-such-listing"))
+            self.assertIsNone(market_position(Path(tmp), "no-such-listing"))
 
 
 class ShopperTests(unittest.TestCase):
