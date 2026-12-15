@@ -487,6 +487,57 @@ def market_position_display(position: dict | None) -> dict:
                      "— constat au dernier relevé, pas une prédiction.")}
 
 
+@lru_cache(maxsize=1)
+def _external15_v2_bundle(root_text: str):
+    try:
+        import joblib
+        root = Path(root_text)
+        model = joblib.load(root / "models/external15_price_drop_v2.joblib")
+        manifest = json.loads((root / "models/external15_price_drop_v2_manifest.json").read_text(encoding="utf-8"))
+        return model, float(manifest["threshold"])
+    except Exception:
+        return None
+
+
+def external15_v2_score(root: Path, row: dict, snapshot: str | None = None) -> dict | None:
+    """International 15-day drop model (v2) applied to this listing's history.
+
+    Foreign-trained and uncalibrated for Morocco — display must say so.
+    Returns None when history is under the trainer minimum or model absent.
+    """
+    try:
+        bundle = _external15_v2_bundle(str(root))
+        if bundle is None:
+            return None
+        model, threshold = bundle
+        from scripts.train_external15 import features_from_daily_series
+        history = listing_history(root, row, snapshot=snapshot)
+        feats = features_from_daily_series([day for day, _ in history],
+                                           [cents / 100 for _, cents in history],
+                                           "Maroc", str(row.get("raw_category") or "unknown"))
+        if feats is None:
+            return None
+        frame = pd.DataFrame([feats], columns=list(model.feature_names_in_))
+        probability = float(model.predict_proba(frame)[0, list(model.classes_).index(1)])
+        return {"probability": probability, "threshold": threshold,
+                "baseline_date": history[-1][0], "n_days": len(history)}
+    except Exception:
+        return None
+
+
+def external15_v2_display(score: dict | None) -> dict:
+    """Display contract: foreign exploratory score, never a Moroccan probability."""
+    if not score:
+        return {"available": False,
+                "text": "Non calculable : historique insuffisant (4 relevés minimum) ou modèle indisponible."}
+    probability = float(score["probability"])
+    threshold = float(score["threshold"])
+    sense = "au-dessus" if probability >= threshold else "en dessous"
+    return {"available": True,
+            "text": (f"Score modèle international v2 : {100 * probability:.1f} % "
+                     f"({sense} du seuil {100 * threshold:.0f} %) — exploratoire, hors Maroc.")}
+
+
 def load_verified_stores(root: Path) -> list[dict]:
     """Accept retained official branch markers, never map-centre/geocoder guesses."""
     path = root / "data/processed/verified_store_locations.csv"
