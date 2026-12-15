@@ -1,9 +1,14 @@
 """Read-only presentation contracts; unreviewed identities never become products."""
 
 from __future__ import annotations
+from contextlib import closing
 import csv
+import os
+from decimal import Decimal
 from functools import lru_cache
 from hashlib import sha256
+from io import BytesIO
+import json
 import math
 import sqlite3
 from pathlib import Path
@@ -18,7 +23,24 @@ from appliance_compare.normalize import normalize_text
 from scripts.audit_matching import comparison, confirmed_counts, exact_key, load_inputs
 
 CATEGORIES = {"refrigerator", "washing_machine", "dishwasher", "oven", "cooker"}
+CATEGORIES_EXPANDED = ("refrigerator", "washing_machine", "dishwasher", "oven", "air_fryer",
+                       "coffee_machine", "vacuum_cleaner", "microwave", "blender", "iron",
+                       "cooktop", "air_conditioner", "freezer")
+CATALOG_SNAPSHOT_ENV = "APPLIANCE_CATALOG_SNAPSHOT"
+DEFAULT_CATALOG_SNAPSHOT = "run13"
+CATALOG_SNAPSHOTS = {
+    "run13": {"catalog_dir": "run13_catalog", "db_filename": "catalog_expanded_run13.sqlite",
+              "categories": frozenset(CATEGORIES)},
+    "smart16": {"catalog_dir": "smart16_catalog", "db_filename": "catalog_smart16.sqlite",
+                "categories": frozenset(CATEGORIES_EXPANDED)},
+    "smart17": {"catalog_dir": "smart17_catalog", "db_filename": "catalog_smart17.sqlite",
+                "categories": frozenset(CATEGORIES_EXPANDED)},
+}
 UNKNOWN_PREDICTION = "Unknown / Insufficient History"
+PROVISIONAL_STATUS = "Provisional — not confirmed"
+MATCHING_ARTIFACT_RELATIVE = Path("data/processed/training_run14_v2_14/models/matcher_pipeline.joblib")
+MATCHING_MANIFEST_RELATIVE = Path("data/processed/training_run14_v2_14/models/model_manifest.json")
+MATCHING_ADVISORY_RULE_VERSION = "evaluated_matching_signal_not_confirmation_v1"
 NEXT_CHECK_RULE_VERSION = "listing_next_check_10pct_3d_v1"
 PROMOTION_DEPTH_RULE_VERSION = "promotion_depth_now_10pct_vs_struck_v1"
 PROMOTION_DEPTH_ABSENT_TEXT = ("Aucun prix barré affiché sur cette fiche — profondeur de remise "
@@ -66,14 +88,100 @@ def read_rows(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))
 
+def resolve_catalog_snapshot(snapshot: str | None = None) -> str:
+    """Resolve the opt-in snapshot name; unset/empty env means run13, never smart.
 
-def load_catalog(root: Path, annotations: Path | None = None) -> dict:
-    """Validate clean offers against scoped identity and optional human declarations."""
-    processed = root / "data/processed"
-    scoped = read_rows(processed / "run13_catalog/scoped_listings.csv")
+    ``snapshot=None`` reads ``APPLIANCE_CATALOG_SNAPSHOT``. Unknown names raise
+    instead of silently falling back to another snapshot's data.
+    """
+    raw = os.environ.get(CATALOG_SNAPSHOT_ENV) if snapshot is None else snapshot
+    if raw is None:
+        return DEFAULT_CATALOG_SNAPSHOT
+    if not isinstance(raw, str):
+        raise ValueError(f"Unknown catalog snapshot: {raw!r}")
+    name = raw.strip().casefold()
+    if not name:
+        return DEFAULT_CATALOG_SNAPSHOT
+    if name not in CATALOG_SNAPSHOTS:
+        expected = ", ".join(sorted(CATALOG_SNAPSHOTS))
+        raise ValueError(f"Unknown catalog snapshot {raw!r}: expected one of {expected} or unset for {DEFAULT_CATALOG_SNAPSHOT}")
+    return name
+
+
+def catalog_snapshot_paths(root: Path, snapshot: str | None = None) -> dict:
+    """Single source for the DB/export pair belonging to one snapshot name."""
+    name = resolve_catalog_snapshot(snapshot)
+    spec = CATALOG_SNAPSHOTS[name]
+    processed = Path(root) / "data/processed"
+    catalog_dir = processed / spec["catalog_dir"]
+    return {"snapshot": name, "snapshot_label": name, "catalog_dir": catalog_dir,
+            "scoped_listings": catalog_dir / "scoped_listings.csv",
+            "primary_offer_listings": catalog_dir / "primary_offer_listings.csv",
+            "summary": catalog_dir / "summary.json",
+            "db": processed / spec["db_filename"], "db_filename": spec["db_filename"],
+            "categories": spec["categories"]}
+
+
+def _file_sha256(path: Path) -> str:
+    digest = sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _validate_export_summary(paths: dict) -> dict:
+    """Refuse a wrong/stale export summary; legacy run13 fixtures may omit it.
+
+    Non-default snapshots must carry the matching ``summary.json`` whose input
+    DB basename and hash describe the DB paired by name, so an export from
+    another snapshot (or a DB changed after export) is never presented.
+    """
+    summary_path = paths["summary"]
+    if not summary_path.is_file():
+        if paths["snapshot"] != DEFAULT_CATALOG_SNAPSHOT:
+            raise ValueError(f"Missing export summary for snapshot {paths['snapshot']}: {summary_path}")
+        return {}
+    try:
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"Unreadable export summary for snapshot {paths['snapshot']}: {summary_path}") from exc
+    if not isinstance(summary, dict):
+        raise ValueError(f"Invalid export summary for snapshot {paths['snapshot']}: {summary_path}")
+    if Path(str(summary.get("input_db") or "")).name != paths["db_filename"]:
+        raise ValueError(f"Export in {paths['catalog_dir'].name} was not produced from {paths['db_filename']}; refusing mismatched snapshot")
+    if paths["snapshot"] == DEFAULT_CATALOG_SNAPSHOT:
+        return summary
+    expected_hash = summary.get("input_db_sha256_after") or summary.get("input_db_sha256_before")
+    if not expected_hash:
+        raise ValueError(f"Export summary for snapshot {paths['snapshot']} carries no input DB hash")
+    if _file_sha256(paths["db"]) != expected_hash:
+        raise ValueError(f"Stale export for snapshot {paths['snapshot']}: {paths['db_filename']} changed after export")
+    return summary
+
+
+def load_catalog(root: Path, annotations: Path | None = None, snapshot: str | None = None) -> dict:
+    """Validate clean offers against scoped identity and optional human declarations.
+
+    ``snapshot=None`` resolves ``APPLIANCE_CATALOG_SNAPSHOT`` (default run13).
+    Non-default snapshots are fail-closed: the DB/export pair matched by name
+    and its ``summary.json`` must exist and describe that DB, never run13 data.
+    Unconfirmed exact-key matches stay provisional; annotations are validated
+    against the matched DB/scoped pair via ``load_inputs`` as before.
+    """
+    paths = catalog_snapshot_paths(root, snapshot)
+    snapshot_name = paths["snapshot"]
+    if snapshot_name != DEFAULT_CATALOG_SNAPSHOT and not paths["db"].is_file():
+        raise ValueError(f"Missing catalog database for snapshot {snapshot_name}: {paths['db']}")
+    summary = _validate_export_summary(paths)
+    scoped = read_rows(paths["scoped_listings"])
     eligible = {row["listing_id"]: row for row in scoped
                 if row["scope_status"] == "in_scope" and row["source_type"] == "retailer"}
-    offers = read_rows(processed / "run13_catalog/primary_offer_listings.csv")
+    offers = read_rows(paths["primary_offer_listings"])
+    if snapshot_name != DEFAULT_CATALOG_SNAPSHOT:
+        counts = summary.get("counts") if isinstance(summary.get("counts"), dict) else {}
+        if counts.get("accepted") != len(offers) or counts.get("raw") != len(scoped):
+            raise ValueError(f"Stale export for snapshot {snapshot_name}: summary counts disagree with {paths['catalog_dir'].name}")
     seen = set()
     for row in offers:
         listing_id = row["listing_id"]
@@ -84,7 +192,7 @@ def load_catalog(root: Path, annotations: Path | None = None) -> dict:
                       "normalized_brand", "prepared_category", "prepared_reference"):
             if row[field] != eligible[listing_id][field]:
                 raise ValueError(f"Offer identity disagrees with scope: {listing_id}.{field}")
-        if row["primary_offer_status"] != "primary_parser_accepted" or row["prepared_category"] not in CATEGORIES:
+        if row["primary_offer_status"] != "primary_parser_accepted" or row["prepared_category"] not in paths["categories"]:
             raise ValueError(f"Unaccepted offer in presentation export: {listing_id}")
         if row["availability_status"] not in {"available", "unavailable", "unknown", "collection_failed"}:
             raise ValueError(f"Invalid availability: {listing_id}")
@@ -98,12 +206,11 @@ def load_catalog(root: Path, annotations: Path | None = None) -> dict:
             raise ValueError(f"Non-HTTPS product source: {listing_id}")
     confirmed = {}
     if annotations is not None:
-        _, checked_eligible, _, _ = load_inputs(processed / "catalog_expanded_run13.sqlite",
-                                               processed / "run13_catalog/scoped_listings.csv")
+        _, checked_eligible, _, _ = load_inputs(paths["db"], paths["scoped_listings"])
         _, audit = confirmed_counts(annotations, checked_eligible)
         confirmed = {listing_id: group["canonical_group_id"]
                      for group in audit["groups"] for listing_id in group["listing_ids"]}
-    struck_by_listing = _latest_struck_by_listing(processed / "catalog_expanded_run13.sqlite")
+    struck_by_listing = _latest_struck_by_listing(paths["db"])
     for row in offers:
         row.setdefault("struck_price_mad_cents", "")
         if not row["struck_price_mad_cents"]:
@@ -114,10 +221,28 @@ def load_catalog(root: Path, annotations: Path | None = None) -> dict:
         if all(key):
             buckets.setdefault(key, set()).add(row["retailer_id"])
     return {"offers": offers, "eligible": eligible, "confirmed_memberships": confirmed,
+            "snapshot": snapshot_name, "snapshot_label": snapshot_name,
             "counts": {"in_scope_listings": len(eligible), "primary_parser_accepted": len(offers),
                        "available_priced_offers": sum(row["usable_available_offer"] == "1" for row in offers),
                        "provisional_exact_groups": sum(len(retailers) >= 2 for retailers in buckets.values()),
                        "confirmed_products": len(set(confirmed.values()))}}
+def declared_group_coverage(catalog: dict) -> dict:
+    """Count declarations only when at least two usable offers from distinct retailers remain."""
+    offers = {row["listing_id"]: row for row in catalog.get("offers") or []}
+    by_group: dict[str, list[dict]] = {}
+    for listing_id, group_id in (catalog.get("confirmed_memberships") or {}).items():
+        if listing_id in offers:
+            by_group.setdefault(str(group_id), []).append(offers[listing_id])
+    usable_sets = set()
+    for members in by_group.values():
+        usable = [row for row in members if row.get("usable_available_offer") == "1"]
+        if len({row["retailer_id"] for row in usable}) >= 2:
+            usable_sets.add(frozenset(row["listing_id"] for row in usable))
+    count = len(usable_sets)
+    return {
+        "usable_multi_retailer_sets": count,
+        "gap_to_500_multi_usable_products": max(0, 500 - count),
+    }
 
 
 def filter_offers(offers: list[dict], query: str = "", category: str = "", brand: str = "",
@@ -129,6 +254,60 @@ def filter_offers(offers: list[dict], query: str = "", category: str = "", brand
             and (not available_only or row["usable_available_offer"] == "1")
             and all(term in (normalize_text(" ".join(row.get(field, "") for field in
                          ("raw_title", "normalized_brand", "prepared_reference"))) or "") for term in terms)]
+
+
+def _variant_conflict(flags):
+    return any("conflict" in flag or "ambiguous" in flag or flag == "condition_or_bundle_risk" for flag in flags)
+
+
+@lru_cache(maxsize=2)
+def load_matching_advisor(root_text: str) -> dict | None:
+    """Load the evaluated matcher as a display-only signal, failing closed."""
+    root = Path(root_text)
+    artifact_path = root / MATCHING_ARTIFACT_RELATIVE
+    manifest_path = root / MATCHING_MANIFEST_RELATIVE
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if (manifest.get("prediction_status") != "evaluated"
+                or manifest.get("data_version") != "audit-gated-confirmed-annotations"
+                or manifest.get("selected_model") not in {"logistic_regression", "hist_gradient_boosting", "tfidf_cosine"}):
+            return None
+        artifact = joblib.load(artifact_path)
+        features = artifact.get("features") if isinstance(artifact, dict) else None
+        if features is None or not hasattr(features, "transform"):
+            return None
+        return {"artifact": artifact, "manifest": manifest,
+                "artifact_sha256": _file_sha256(artifact_path),
+                "rule_version": MATCHING_ADVISORY_RULE_VERSION}
+    except Exception:
+        return None
+
+
+def matching_model_score(advisor: dict | None, left: dict, right: dict) -> dict | None:
+    """Return a non-authoritative pair signal for a compatible provisional row."""
+    if not advisor or left.get("listing_id") == right.get("listing_id"):
+        return None
+    try:
+        artifact = advisor["artifact"]
+        pairs = [{"listing_id_a": left["listing_id"], "listing_id_b": right["listing_id"]}]
+        listings = {left["listing_id"]: left, right["listing_id"]: right}
+        matrix = artifact["features"].transform(listings, pairs)
+        classifier = artifact.get("classifier")
+        if classifier is None:
+            value, kind = float(matrix[0, 0]), "similarity"
+        else:
+            probabilities = classifier.predict_proba(matrix)[0]
+            positive = list(classifier.classes_).index(1)
+            value, kind = float(probabilities[positive]), "probability"
+        if not math.isfinite(value) or not 0 <= value <= 1:
+            return None
+        return {"value": value, "kind": kind, "rule_version": advisor["rule_version"]}
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError, RuntimeError):
+        return None
+
+
+def _variant_conflict(flags):
+    return any("conflict" in flag or "ambiguous" in flag or flag == "condition_or_bundle_risk" for flag in flags)
 
 
 def comparable_offers(selected: dict, catalog: dict) -> tuple[list[dict], list[dict]]:
@@ -147,12 +326,38 @@ def comparable_offers(selected: dict, catalog: dict) -> tuple[list[dict], list[d
         if row["retailer_id"] == selected["retailer_id"]:
             continue
         _, flags = comparison(selected, row)
-        conflict = any("conflict" in flag or "ambiguous" in flag or flag == "condition_or_bundle_risk" for flag in flags)
+        conflict = _variant_conflict(flags)
         status = ("Conflicting variant — do not compare" if conflict else
-                  "Human-confirmed declaration" if is_confirmed else "Provisional — not confirmed")
+                  "Human-confirmed declaration" if is_confirmed else PROVISIONAL_STATUS)
         item = dict(row, match_status=status, match_flags="|".join(flags))
+        if status == PROVISIONAL_STATUS:
+            advisory = matching_model_score(catalog.get("matching_advisor"), selected, row)
+            if advisory is not None:
+                item["matching_advisory"] = advisory
         (conflicts if conflict else compatible).append(item)
     return compatible, conflicts
+
+
+def provisional_prices(catalog: dict) -> dict[str, list[dict]]:
+    """Index priced leads for display only, never as card members or price minima."""
+    buckets = {}
+    for row in filter_offers(catalog["offers"]):
+        key = exact_key(row)
+        if all(key):
+            buckets.setdefault(key, []).append(row)
+
+    previews = {}
+    for rows in buckets.values():
+        if len({r["retailer_id"] for r in rows}) < 2:
+            continue
+        # Limit candidate scans to the exact key, keeping the detail page's variant checks.
+        subset = {"offers": rows, "confirmed_memberships": catalog["confirmed_memberships"]}
+        for row in rows:
+            matches, _ = comparable_offers(row, subset)
+            possible = [r for r in matches if r["match_status"] == PROVISIONAL_STATUS]
+            if possible:
+                previews[row["listing_id"]] = possible
+    return previews
 
 
 def offer_table(rows: list[dict]) -> list[dict]:
@@ -188,11 +393,11 @@ def _latest_struck_by_listing(db_path: Path) -> dict[str, str]:
     return latest
 
 # ponytail: process-lifetime caches; restart app to pick up a new snapshot or model.
-@lru_cache(maxsize=1)
-def _next_check_latest(root_text: str) -> dict[str, dict]:
+@lru_cache(maxsize=4)
+def _next_check_latest(root_text: str, snapshot_name: str) -> dict[str, dict]:
     from scripts.train_next_check import build_dataset
 
-    db = Path(root_text) / "data/processed/catalog_expanded_run13.sqlite"
+    db = catalog_snapshot_paths(Path(root_text), snapshot_name)["db"]
     if not db.exists():
         return {}
     _, _, dataset = build_dataset(db)
@@ -208,17 +413,21 @@ def _next_check_model(root_text: str):
     return joblib.load(path) if path.exists() else None
 
 
-def next_check_prediction(root: Path, listing_id: str) -> dict | None:
+def next_check_prediction(root: Path, listing_id: str, snapshot: str | None = None) -> dict | None:
     """Exploratory ≤3-day next-check drop probability at the listing's latest record.
 
     Returns None when the model, the listing, or a valid latest price is absent;
     callers must show UNKNOWN_PREDICTION, never an invented probability.
     """
+    root_text = str(root)
+    model = _next_check_model(root_text)
+    if model is None:
+        return None
+
     from scripts.train_next_check import FEATURES
 
-    row = _next_check_latest(str(root)).get(listing_id)
-    model = _next_check_model(str(root))
-    if row is None or model is None or pd.isna(row.get("log_price")):
+    row = _next_check_latest(root_text, resolve_catalog_snapshot(snapshot)).get(listing_id)
+    if row is None or pd.isna(row.get("log_price")):
         return None
     features = pd.DataFrame([{name: row[name] for name in FEATURES}], columns=FEATURES)
     with warnings.catch_warnings():
@@ -243,7 +452,7 @@ def _future_above_market_model(root_text: str):
         return None
 
 
-def future_above_market_prediction(root: Path, listing_id: str) -> dict | None:
+def future_above_market_prediction(root: Path, listing_id: str, snapshot: str | None = None) -> dict | None:
     """Fenced exploratory P(future >=10% above market min at next check) at latest record.
 
     Returns None (caller shows "Non calculable") when the model/features are
@@ -256,7 +465,7 @@ def future_above_market_prediction(root: Path, listing_id: str) -> dict | None:
         if model is None:
             return None
         from scripts.train_future_above_market import FEATURES
-        row = _next_check_latest(str(root)).get(listing_id)
+        row = _next_check_latest(str(root), resolve_catalog_snapshot(snapshot)).get(listing_id)
         if row is None or pd.isna(row.get("log_price")):
             return None
         comp_count = row.get("competitor_count")
@@ -320,3 +529,232 @@ def load_verified_stores(root: Path) -> list[dict]:
             raise ValueError("Invalid official branch-marker verification")
         accepted.append(dict(row, latitude=lat, longitude=lon))
     return accepted
+
+
+def format_price(cents: int | None, currency: str = "MAD") -> str:
+    if type(cents) is not int or cents <= 0:
+        return "Prix indisponible"
+    whole, fraction = divmod(cents, 100)
+    amount = f"{whole:,}".replace(",", " ")
+    if fraction:
+        amount += f",{fraction:02d}"
+    return f"{amount} {'DH' if currency == 'MAD' else currency}"
+
+
+def capacity_label(row: dict) -> str:
+    amount = row.get("prepared_capacity", "").removesuffix(".0")
+    unit = row.get("capacity_unit", "")
+    if not amount or not unit:
+        return ""
+    return amount + " " + ("couverts" if unit == "places" else unit)
+
+
+def _declared_group(rows, memberships):
+    if len({row["retailer_id"] for row in rows}) != len(rows):
+        return False
+    subset = {"offers": rows, "confirmed_memberships": memberships}
+    for row in rows:
+        compatible, _ = comparable_offers(row, subset)
+        if sum(r["match_status"] == "Human-confirmed declaration" for r in compatible) != len(rows) - 1:
+            return False
+    return True
+
+
+def _filtered_offers(offers, filters):
+    rows = filter_offers(offers, filters.get("query", ""), filters.get("category", ""),
+                         filters.get("brand", ""), filters.get("available_only", True))
+    bounds = filters.get("bounds")
+    low, high = (None if v is None else round(Decimal(str(v)) * 100) for v in bounds or (None, None))
+    for row in rows:
+        if filters.get("capacity") and capacity_label(row) != filters["capacity"]:
+            continue
+        if filters.get("energy") and row.get("raw_energy_class") != filters["energy"]:
+            continue
+        if bounds:
+            price = _positive_cents(row["price_mad_cents"])
+            if price is None or (low is not None and price < low) or (high is not None and price > high):
+                continue
+        yield row
+
+
+def catalog_cards(catalog: dict, filters: dict) -> list[dict]:
+    """Filter before grouping; declarations never override variant conflicts."""
+    memberships = catalog["confirmed_memberships"]
+    declared, groups = {}, []
+    for row in _filtered_offers(catalog["offers"], filters):
+        group = memberships.get(row["listing_id"])
+        if group:
+            declared.setdefault(group, []).append(row)
+        else:
+            groups.append([row])
+    for members in declared.values():
+        if _declared_group(members, memberships):
+            groups.append(members)
+        else:
+            groups.extend([r] for r in members)
+
+    cards = []
+    minimum = filters.get("min_retailers", 1)
+    for members in groups:
+        usable = [r for r in members if r["usable_available_offer"] == "1" and _positive_cents(r["price_mad_cents"])]
+        if minimum > 1 and len(usable) < minimum:
+            continue
+        if usable:
+            selected = min(usable, key=lambda r: (int(r["price_mad_cents"]), r["listing_id"]))
+        else:
+            selected = min(members, key=lambda r: r["listing_id"])
+        cards.append(dict(selected=selected, members=members, retailer_count=len(usable)))
+
+    def order(card):
+        row = card["selected"]
+        value = _positive_cents(row["price_mad_cents"])
+        sort = filters.get("sort")
+        retailers = -card["retailer_count"] if sort == "Plus d’enseignes" else 0
+        price = -(value or 0) if sort == "Prix décroissant" else value or 0
+        return value is None, retailers, price, row["listing_id"]
+
+    return sorted(cards, key=order)
+
+
+def search_results(catalog: dict, filters: dict) -> list[dict]:
+    """Fold repeated search hits for display, never into confirmed card members."""
+    cards = catalog_cards(catalog, filters)
+    # Filters apply to every displayed price. A missing attribute must not bridge
+    # two conflicting variants, so require all pairs, not just the first match.
+    singles = {c["selected"]["listing_id"] for c in cards if len(c["members"]) == 1
+               and c["selected"]["listing_id"] not in catalog["confirmed_memberships"]}
+    leads = {key: {r["listing_id"]: r for r in rows if r["listing_id"] in singles}
+             for key, rows in catalog["provisional_prices"].items() if key in singles}
+    displayed = []
+    seen = set()
+    for card in cards:
+        key = card["selected"]["listing_id"]
+        if key in seen:
+            continue
+        possible = []
+        for other, row in leads.get(key, {}).items():
+            if other not in seen and all(r["listing_id"] in leads.get(other, {}) for r in possible):
+                possible.append(row)
+                seen.add(other)
+        seen.add(key)
+        displayed.append(dict(card, possible=possible))
+    if filters.get("sort") == "Plusieurs prix d’abord":
+        displayed.sort(key=lambda card: (card["retailer_count"] < 2, not card["possible"]))
+    return displayed
+
+
+def shopper_offers(selected: dict, catalog: dict, filters: dict | None = None):
+    """Use the same price and variant scope for the detail view and its map."""
+    rows, conflicts = comparable_offers(selected, catalog)
+    total = len(rows) + len(conflicts)
+    if filters:
+        # Keep unavailable sources in their disclosure, never as priced offers.
+        scope = dict(filters, available_only=False)
+        rows = list(_filtered_offers(rows, scope))
+        conflicts = list(_filtered_offers(conflicts, scope))
+        if filters.get("min_retailers", 1) > 1:
+            rows = [r for r in rows if r["match_status"] != PROVISIONAL_STATUS]
+    filtered = len(rows) + len(conflicts) < total
+    primary = [r for r in rows if r["match_status"] != PROVISIONAL_STATUS]
+    if len(primary) > 2 and not _declared_group(primary, catalog["confirmed_memberships"]):
+        conflicts.extend(dict(r, match_status="Conflicting variant — do not compare")
+                         for r in primary if r["match_status"] != "Selected listing")
+        primary = [r for r in primary if r["match_status"] == "Selected listing"]
+    # Check priced leads first, in the same order as the card. An unavailable
+    # variant must not displace the price that led the shopper here.
+    possible = [r for r in rows if r["match_status"] == PROVISIONAL_STATUS]
+    possible.sort(key=lambda r: r["usable_available_offer"] != "1")
+    for row in possible:
+        for other in primary:
+            if other["match_status"] == "Selected listing":
+                continue  # Already checked by comparable_offers.
+            _, flags = comparison(row, other)
+            if _variant_conflict(flags):
+                conflicts.append(dict(row, match_status="Conflicting variant — do not compare",
+                                      match_flags="|".join(flags)))
+                break
+        else:
+            primary.append(row)
+    return primary, conflicts, filtered
+
+
+def listing_history(root: Path, selected: dict, snapshot: str | None = None) -> list[tuple[str, int]]:
+    from scripts.train_next_check import (
+        _daily_records, connect_read_only, load_observations, quarantine_observations,
+    )
+
+    try:
+        with closing(connect_read_only(catalog_snapshot_paths(root, snapshot)["db"])) as con:
+            rows = load_observations(con, listing_id=selected["listing_id"])
+        rows["parser_version"] = rows["parser_version"].fillna("").str.strip()
+        rows = quarantine_observations(rows.loc[rows.parser_version != ""])
+        cutoff = pd.to_datetime(selected["observed_at_utc"], utc=True, format="ISO8601")
+        observed = pd.to_datetime(rows.observed_at_utc, utc=True, format="ISO8601")
+        daily = _daily_records(rows.loc[observed <= cutoff])
+        result = []
+        for day, status, value in zip(daily["_day"], daily.availability_status, daily.price_mad_cents):
+            if status == "available" and pd.notna(value) and (amount := _positive_cents(value)):
+                result.append((day.date().isoformat(), amount))
+        return result
+    except (OSError, sqlite3.Error, pd.errors.DatabaseError, KeyError, ValueError, TypeError, OverflowError, AttributeError):
+        return []
+
+
+def load_replay(root: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """Validate the frozen external demo independently of Moroccan observations."""
+    folder = root / "data/processed/external15"
+    report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
+    cutoff = report["selected_threshold"]
+    expected_countries = {"France", "Germany", "Italy", "Spain", "United Kingdom", "United States"}
+    expected_currencies = {"EUR", "GBP", "USD"}
+    panel_meta = report.get("panel") if isinstance(report.get("panel"), dict) else {}
+    labels = report.get("labels") if isinstance(report.get("labels"), dict) else {}
+    artifacts = report.get("artifacts") if isinstance(report.get("artifacts"), dict) else {}
+    if (report["status"] != "trained" or report["selected_model"] != "random_forest"
+            or type(cutoff) not in (float, int) or not 0 <= cutoff <= 1
+            or report.get("target") != "any_daily_minimum_at_most_90pct_of_baseline_within_15_days"
+            or report.get("drop_fraction") != 0.1 or report.get("horizon_days") != 15):
+        raise ValueError("Invalid replay target")
+
+    def validated_csv(name, digest, prices):
+        raw = (folder / name).read_bytes()
+        if sha256(raw).hexdigest() != digest:
+            raise ValueError(f"Invalid hash: {name}")
+        frame = pd.read_csv(BytesIO(raw), dtype=str, keep_default_na=False)
+        keys = ["country", "product_id", "currency", "day"]
+        if (frame.empty or frame.duplicated(keys).any()
+                or any(frame[k].str.strip().eq("").any() for k in keys + ["name"])
+                or not frame.day.str.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}").all()):
+            raise ValueError("Invalid daily keys")
+        frame["day"] = pd.to_datetime(frame.day, format="%Y-%m-%d")
+        for column in prices:
+            if not frame[column].str.fullmatch("[0-9]+").all():
+                raise ValueError("Expected integer cents")
+            frame[column] = frame[column].astype("int64")
+            if not frame[column].between(1, 2**63 // 10).all():
+                raise ValueError("Invalid price")
+        return frame
+
+    cases = validated_csv("replay.csv", artifacts.get("replay_sha256"), ["price_cents", "min_future_cents"])
+    panel = validated_csv("panel.csv", panel_meta.get("sha256"), ["price_cents"])
+    # The hashed panel precedes the training run's removal of isolated glitches.
+    if (len(cases) != report["splits"]["test"]["n"] or len(panel) != panel_meta.get("rows")
+            or not len(cases) <= labels["complete_windows"] <= panel_meta["daily_minimum_rows"] <= len(panel)
+            or set(panel_meta["countries"]) != expected_countries or set(panel_meta["currencies"]) != expected_currencies
+            or any(set(frame.country) != expected_countries or set(frame.currency) != expected_currencies
+                   for frame in (cases, panel))):
+        raise ValueError("Invalid replay scope")
+    cases["probability"] = pd.to_numeric(cases.probability)
+    if not cases.probability.between(0, 1).all():
+        raise ValueError("Invalid replay score")
+    return cases.sort_values(["country", "name", "product_id", "day"]), panel, report
+
+
+def replay_window(panel: pd.DataFrame, row: pd.Series) -> pd.Series:
+    series = panel.loc[(panel.country == row.country) & (panel.product_id == row.product_id)
+                       & (panel.currency == row.currency)].set_index("day").price_cents
+    window = series.reindex(pd.date_range(row.day - pd.Timedelta(29, unit="D"), periods=45))
+    future = window.iloc[30:]
+    if window.iloc[29] != row.price_cents or future.isna().any() or future.min() != row.min_future_cents:
+        raise ValueError("Replay and observations disagree")
+    return window

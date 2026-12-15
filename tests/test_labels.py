@@ -58,6 +58,27 @@ class PriceDataPreparationTests(unittest.TestCase):
         self.assertFalse(bool(failed_minimum.iloc[0]["complete_coverage"]))
         self.assertTrue(pd.isna(failed_minimum.iloc[0]["minimum_price_cents"]))
 
+
+    def test_mixed_iso8601_timestamp_shapes_are_supported(self):
+        observations = []
+        for day in range(16):
+            stamp = f"2026-02-{day + 1:02d}T12:00:00"
+            if day % 3 == 0:
+                stamp += "Z"
+            elif day % 3 == 1:
+                stamp += ".500000Z"
+            else:
+                stamp += "+00:00"
+            for listing_id, status, price in (("available", "available", 10000),
+                                               ("unavailable", "unavailable", None)):
+                observations.append({"listing_id": listing_id, "observed_at_utc": stamp,
+                                     "price_mad_cents": price, "availability_status": status,
+                                     "promotion_flag": None})
+        daily = build_daily_minimum(observations, {"product": ["available", "unavailable"]},
+                                    "2026-02-01T00:00:00Z", "2026-02-16T23:59:59Z")
+        labels = build_price_labels(daily)
+        self.assertEqual(int(daily["complete_coverage"].sum()), 16)
+        self.assertEqual(int(labels["label"].notna().sum()), 1)
     def test_positive_survives_gaps_but_day_sixteen_is_excluded(self):
         rows = [
             {"canonical_product_id": "p", "date_utc": "2026-01-01", "complete_coverage": True, "minimum_price_cents": 10000},

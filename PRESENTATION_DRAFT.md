@@ -1,248 +1,200 @@
-# Presentation Draft — 15-Minute Talk Script
+# Soutenance EHTP — Notes de l'orateur (15 minutes, chronométrées)
 
-**Talk:** Appliance price comparison in Morocco — matching products across retailers, and an honest attempt at price-drop prediction
-**Duration:** 15 minutes spoken (≈45–60 s/slide, 14 slides) + Q&A
-**Deadline context:** 18 December 2026
-**Sources for every number below:** `README.md` (Data phase status), `data/processed/PROBLEMS_REGISTER_20261212.md`, `data/processed/training_run11_fullsign_v82/`, `data/processed/fresh_test_eval2_20261212.json`, `data/processed/amazon_model_test_20261212.json`, `app.py`. No number is invented; where a result was invalidated, the slide says so.
+**Projet :** SoumIQ — comparer les prix d'un même électroménager entre enseignes marocaines, et prédire une baisse d'au moins 10 % dans les 15 jours.
+**Équipe :** Mohammed Bouloud · Maryam EL HAJJY — Capstone Data Science, 2ᵉ année GIS, EHTP.
+**Deck associé :** `soutenance.tex` → compiler en `Soutenance_EHTP_2026.pdf` avec XeLaTeX (16:9, polices Liberation Sans/Serif). Les titres et les chiffres ci-dessous sont identiques à ceux du deck.
+**Durée :** 15:00 exactement, hors questions-réponses. Rythme cible : ~135 mots/min en français parlé.
 
-> CRISP-DM mapping used through the talk: **1** Business Understanding (S2) · **2** Data Understanding (S3) · **3** Data Preparation (S4–S5) · **4** Modelling (S6–S8 matching, S9–S11 price) · **5** Evaluation (S7–S8, S10) · **6** Deployment (S12–S13).
+> **Règle d'honnêteté à répéter si on vous pousse :** trois populations à ne jamais confondre — le catalogue marocain **run13** lu par l'app, l'étude d'appariement **run14 v2** sur paires déclarées, et l'expérience de prix **internationale** à 15 jours. Aucun chiffre ne migre d'une population à l'autre sans être renommé.
 
----
+## Plan de chronométrage
 
-## Slide 1 — Title (0:00–0:50)
+| Diapo | Contenu | De | À | Durée |
+|---|---|---|---|---|
+| 1 | Titre | 0:00 | 0:40 | 0:40 |
+| 2 | Cadrage CRISP-DM | 0:40 | 1:35 | 0:55 |
+| 3 | Catalogue run13 actuel | 1:35 | 2:35 | 1:00 |
+| 4 | Collecte gouvernée + HTML brut | 2:35 | 3:30 | 0:55 |
+| 5 | Préparation : normaliser sans inventer | 3:30 | 4:30 | 1:00 |
+| 6 | Appariement : protocole | 4:30 | 5:35 | 1:05 |
+| 7 | Appariement : 3 modèles, raccourci, SHAP | 5:35 | 6:50 | 1:15 |
+| 8 | Appariement : cas durs bornés | 6:50 | 7:40 | 0:50 |
+| 9 | Prix Maroc : 0 label à 15 jours | 7:40 | 8:40 | 1:00 |
+| 10 | Prix à 15 jours : expérience internationale | 8:40 | 10:00 | 1:20 |
+| 11 | Démonstration SoumIQ (en direct) | 10:00 | 12:00 | 2:00 |
+| 12 | Carte des magasins : provenance | 12:00 | 12:45 | 0:45 |
+| 13 | Limites, déploiement, suite | 12:45 | 13:45 | 1:00 |
+| 14 | Conclusion | 13:45 | 15:00 | 1:15 |
 
-**On slide:**
-- Appliance comparison — Morocco: *same product, twelve shops, twelve prices*
-- Two questions: (1) Which listings are the same product? (2) Will the price drop ≥10% soon?
-- Honest headline: matching works with a disclosed shortcut; price prediction is *not yet trainable* on clean data
-
-**Speaker notes (~50 s):** "A Moroccan shopper sees the same washing machine at very different prices — but only if the listings are actually the same product. We built a local comparison app over 3,165 listings from 12 retailers. Matching: we can do it, and I'll show you a perfect score that you should *not* trust at face value. Price drops: the honest answer is 'insufficient clean history' — and I'll show exactly why, including bugs we found in our own parsers."
-
-**Transition:** "First, why this problem is hard."
-
----
-
-## Slide 2 — Business Understanding: why matching is the whole problem (0:50–1:45) · CRISP-DM 1
-
-**On slide:**
-- Retailers title the same SKU differently (brand order, suffixes, capacity, finish, edition)
-- Without a canonical product, "cheapest" is meaningless — you compare different variants
-- Brief targets: 500–1,000 confirmed products; price task = ≥10% drop within 15 days
-- Our stance: provisional ≠ confirmed; no prediction shown without clean labels
-
-**Speaker notes (~55 s):** "The business question sounds simple — show the cheapest offer. But listings differ in capacity, finish, or edition under nearly identical titles, so naive title matching merges different products. The brief asks for 500–1,000 products and a 15-day, ≥10% drop prediction. We keep two counts separate all the way through: provisional exact-key groups are *candidates*; only signed, gate-checked pairs count as confirmed."
-
-**Transition:** "What data did we actually collect?"
+Si vous êtes en retard d'une diapo, coupez dans les transitions, jamais dans les encadrés « Ne pas conclure ».
 
 ---
 
-## Slide 3 — Data Understanding: 3,165 listings, 12 retailers, 4,723 observations (1:45–2:40) · CRISP-DM 2
+## Diapo 1 — Titre (0:00–0:40)
 
-**On slide:**
-- Run11 snapshot: **3,165 listings, 12 retailers** (incl. marketplace Jumia), **4,723 observations**
-- Categories in scope: refrigerators, washing machines, dishwashers, ovens/cookers
-- **529 provisional** cross-retailer exact-key groups (1,465 exact pairs, 1,429 listings in groups)
-- **440 signed confirmed** groups (1,033 positive pairs + 207 negatives = 1,240 rows)
-- Electroplanet & Marjane: **not** in the panel (403 / CGU — Slide 4)
+**À l'écran :** *SoumIQ — le même produit, plusieurs prix, un historique à prouver.* Les deux questions du sujet n° 5 : (1) deux fiches décrivent-elles le même produit ? (2) le prix baissera-t-il d'au moins 10 % sous 15 jours ? Bandeau : « Appariement évalué sous réserve · Prix Maroc à 15 jours : 0 label supporté ».
 
-**Speaker notes (~55 s):** "Run11 has 3,165 listings across 12 retailers. Exact-key grouping — brand + category + full reference — gives 529 provisional groups, inside the brief's 500–1,000 range *as provisional candidates*. After strict signed intake and gate checks, 440 groups survive as confirmed. Those are different claims, and the app labels them differently. Two famous retailers are absent for legal/technical reasons I'll explain next."
+**À dire :** « Bonjour. Nous avons construit SoumIQ, un comparateur d'électroménager pour le marché marocain. Le sujet pose deux questions. La première est un appariement : deux fiches de deux enseignes parlent-elles du même produit ? La seconde est temporelle : son prix va-t-il baisser d'au moins dix pour cent dans les quinze prochains jours ? Notre message tient en une phrase : la première tâche est évaluable, avec une réserve importante que nous allons montrer ; la seconde n'est pas encore entraînable au Maroc, faute d'historique propre — et nous préférons le prouver que le cacher. »
 
-**Transition:** "Collection was governed, not just scraped."
+**Transition :** « D'abord, le cadrage. »
 
----
+## Diapo 2 — Le cadrage : deux tâches, six phases CRISP-DM (0:40–1:35)
 
-## Slide 4 — Collection & governance: identified bot, robots-checked, hosts that say no (2:40–3:35) · CRISP-DM 3a
+**À l'écran :** CRISP-DM 1 Compréhension métier → 2 Données → 3 Préparation → 4 Modélisation → 5 Évaluation → 6 Déploiement. Cible prix : baisse ≥ 10 % dans `(t, t+15 jours]`. Cible catalogue du sujet : 500–1 000 produits multi-enseignes **avec prix**. Principe : une fenêtre incomplète = *inconnue*, jamais « pas de baisse ».
 
-**On slide:**
-- Identified user-agent, ≥5 s between requests, host stops on HTTP 403/429, robots.txt checked
-- New retailers added Dec 11–12 (staging DBs): Jumia 23 priced, Goldvision 20/20, Digitronics 33/33, Electroplace 35/35, Electroclub 40/40
-- **Electroplanet + Marjane blocked:** Cloudflare 403 to identified bot (re-probed 2026-12-11); Marjane CGU requires prior written authorisation — no bypass attempted
-- Raw HTML retained locally → enables parser backfill (Slide 10)
+**À dire :** « Le sujet demande de comparer au moins trois approches, avec validation croisée, métriques justifiées et interprétation — nous visons trois approches par tâche quand les données le permettent. Pour le prix, la définition est stricte : un minimum quotidien au plus égal à 90 % du prix de référence, dans les quinze jours qui suivent. Un négatif exige quinze minima quotidiens valides ; sinon, l'observation reste inconnue. Cette règle est notre garde-fou : elle nous empêchera, on va le voir, d'afficher une prédiction marocaine. »
 
-**Speaker notes (~55 s):** "Every adapter uses an identified bot, respects robots, and stops a host on 403 or 429 — we never rotate proxies or fake a browser. Electroplanet returned Cloudflare 403 even to our identified agent, and Marjane's terms require prior written authorisation, so both stay excluded; Jumia covers the marketplace slot instead. Retaining raw HTML turned out to be essential: it let us re-parse history later instead of trusting broken prices."
+**Transition :** « Voici d'abord le catalogue que l'application lit réellement aujourd'hui. »
 
-**Transition:** "Preparation is where we found our worst bugs."
+## Diapo 3 — Catalogue marocain actuel : run13, 2 292 acceptées, 1 480 utilisables (1:35–2:35)
 
----
+**À l'écran :** Run13 : 3 165 fiches brutes → 2 888 dans le périmètre → **2 292 acceptées** par l'analyseur principal → **1 480 offres utilisables** (disponible + prix positif). Catégories utilisables : réfrigérateurs 516, lave-linge 471, fours 282, lave-vaisselle 211. **Acceptée ≠ produit validé.**
 
-## Slide 5 — Preparation: normalisation, and the parser bug that poisoned price labels (3:35–4:35) · CRISP-DM 3b
+**À dire :** « État courant, pas état historique : le snapshot run13 contient trois mille cent soixante-cinq fiches brutes. Après périmètre, deux mille deux cent quatre-vingt-douze sont acceptées par l'analyseur principal, et mille quatre cent quatre-vingts sont *utilisables* au sens strict : disponibilité explicite et prix positif. Attention au vocabulaire : acceptée par un parseur ne signifie ni produit canonique, ni appariement validé. Et ces mille quatre cent quatre-vingts offres ne sont pas mille quatre cent quatre-vingts produits distincts — ce sont des fiches d'enseignes. »
 
-**On slide:**
-- Normalisation: brand dictionary, `prepared_reference` (raw_model vs title-inferred — not verified SKU), capacity/unit, finish tokens; unknown ≠ equal
-- Bug shared by `electrokoban_v1` + `electromall_v1`: (a) lower-median over *all* `.woocommerce-Price-amount` elements incl. related products; (b) comma-decimal `"235,00"` → ×10,000
-- Fix `*_v2`: JSON-LD `priceSpecification` first (skip ListPrice), summary-only fallback; verified on raw HTML (e.g. 198000¢ both days)
-- Backfill: all 235 v1 observations re-parsed from raw HTML into run13 (**212 prices changed**)
+**Transition :** « Comment ces pages sont-elles entrées, et pourquoi gardons-nous le HTML brut ? »
 
-**Speaker notes (~60 s):** "Preparation normalises brand, reference, capacity and finish — and treats unknown attributes as unknown, never as equal. But the WooCommerce adapters had two bugs: they took the median over every price element on the page, including related products, and mishandled comma decimals, inflating prices roughly ten-thousand-fold. We fixed both adapters to read JSON-LD first, verified against raw HTML, and backfilled 235 observations — 212 prices changed. That backfill is what revealed the true price-label count on Slide 10."
+## Diapo 4 — Collecte gouvernée, et le HTML brut qui nous a sauvés (2:35–3:30)
 
-**Transition:** "Now the modelling: first, matching listings into products."
+**À l'écran :** Bot identifié, `robots.txt` consulté, arrêt de l'hôte sur HTTP 403/429, aucune rotation de proxy. Electroplanet (403 Cloudflare) et Marjane (CGU : autorisation écrite préalable) : exclus, non contournés. HTML brut conservé → relecture (`backfill`) possible.
 
----
+**À dire :** « La collecte est gouvernée : agent identifié, robots respectés, arrêt d'un hôte dès un 403 ou un 429, pas de proxy tournant. Electroplanet répond 403 à notre bot identifié ; les conditions de Marjane exigent une autorisation écrite préalable : les deux restent exclus, et Jumia couvre le rôle de place de marché. Le point décisif est ailleurs : nous conservons le HTML brut horodaté. C'est ce qui nous a permis, plus tard, de reparsed — de relire — des observations anciennes avec des parseurs corrigés, au lieu de croire des prix déjà faux. »
 
-## Slide 6 — Modelling (matching): labels, and who actually labelled what (4:35–5:35) · CRISP-DM 4a
+**Transition :** « Préparer, c'est normaliser — sans jamais inventer une égalité. »
 
-**On slide:**
-- Maryam EL HAJJY independent gold (2026-12-05): **154 positive pairs kept** after excluding 16 pairs in 4 gate-conflicting groups (from 170 positives)
-- 207 hard negatives: assistant-generated proposals, **signed by Mohammed Bouloud at his instruction after spot-check**, assistant semantic review disclosed in-row — *not* independent manual review of all 207
-- Full-sign run11 intake: 1,295 reviewed pairs + Maryam gold + v1 negatives → **440 groups / 1,240 rows** (94 contradictory `DIFFERENT_VARIANT` pairs dropped, ~60 gate-incoherent groups excluded iteratively)
-- Artifact: `training_run11_fullsign_v82/` matcher (Logistic selected)
+## Diapo 5 — Préparation : normaliser sans inventer (3:30–4:30)
 
-**Speaker notes (~60 s):** "Label provenance matters, so we state it on the slide. Maryam's positives are independent human review. The 207 hard negatives were assistant proposals that Mohammed signed after a spot-check, with the assistant's semantic review disclosed row by row — we never call that independent gold. The full-sign v82 intake merges all reviewed run11 pairs, drops 94 contradictory variant pairs, and iteratively excludes gate-incoherent groups, leaving 440 confirmed groups. The strict training gate checks CSV coherence, not identity — declarations are not authentication."
+**À l'écran :** Marque (dictionnaire conservateur) · référence préparée (`raw_model` vs inférée du titre — provenance distincte) · capacité/unité · finition, dimensions, édition… **Inconnu ≠ égal.** Conflit de spécification → variante exclue de la comparaison. Groupes cross-enseignes dans l'app : uniquement sur **opt-in explicite** vers des déclarations compatibles (`APPLIANCE_CONFIRMED_ANNOTATIONS`), jamais par défaut.
 
-**Transition:** "That dataset produces a suspiciously perfect score. Here's why."
+**À dire :** « La préparation compare marque, référence, catégorie, capacité et signaux de finition, dimensions ou édition. Trois états possibles pour chaque attribut : égal, en conflit, inconnu — et inconnu ne vaut jamais égal. Une référence inférée du titre n'est pas un SKU vérifié : sa provenance reste affichée. Enfin, point d'interface crucial : dans SoumIQ, deux enseignes ne sont combinées dans un même groupe que si l'opérateur active *explicitement* des déclarations compatibles. Par défaut, aucune déclaration n'est active, et les offres possibles restent séparées, en « à vérifier ». Ces déclarations sont des déclarations — elles ne constituent pas un or indépendant. »
 
----
+**Transition :** « C'est sur cette préparation que nous avons évalué l'appariement. »
 
-## Slide 7 — Modelling (matching): F1 = 1.000 is a construction artefact (5:35–6:35) · CRISP-DM 4b/5a
+## Diapo 6 — Appariement : protocole d'évaluation (4:30–5:35)
 
-**On slide:**
-- LR / HistGB: CV and test **F1 1.000** — *do not quote as accuracy*
-- Cause: positives share the full reference by construction; negatives differ in reference by construction → `reference_equal` separates the classes
-- Permutation importance (v1): dropping `reference_equal` costs **0.285**; all other features ≈ 0
-- Ablation: removing explicit ref features still gives CV F1 **0.991** — titles leak the reference
-- Honest baselines: TF-IDF cosine test F1 **0.69** (v1 intake) / **0.936** (full-sign v82)
+**À l'écran :** Étude run14 v2 : **442 groupes déclarés · 1 218 paires** (1 018 positives / 200 négatives) · 29 traits de paire. Familles de produits disjointes entre plis et test tenu ; TF-IDF et seuils ajustés dans l'entraînement seulement. Deux lectures à ne pas mélanger : **529 groupes provisoires exact-key (run11, historique)** ≠ 442 groupes déclarés (run14 v2). **Ni l'un ni l'autre = 500 produits prouvés avec prix.**
 
-**Speaker notes (~60 s):** "Logistic regression and HistGradientBoosting both score F1 1.000. That is a dataset-construction artefact: we built positives to share a full reference and negatives to differ in reference, so `reference_equal` alone separates them — permutation importance shows a 0.285 drop for that one feature and roughly zero for everything else. Removing explicit reference features barely helps, CV F1 0.991, because the titles leak the reference. The TF-IDF cosine baseline — 0.69 on the early intake, 0.936 on full-sign — is the more meaningful signal."
+**À dire :** « Pour l'appariement, l'étude de référence est run14 version 2 : quatre cent quarante-deux groupes déclarés, mille deux cent dix-huit paires, vingt-neuf caractéristiques de paire. La validation est *groupée par familles de produits* : un même produit ne peut pas fuir entre entraînement et test, et le TF-IDF comme le seuil sont ajustés uniquement dans les plis d'entraînement. Gardez deux nombres séparés : les cinq cent vingt-neuf groupes provisoires du run11 sont un candidat historique par clé exacte ; les quatre cent quarante-deux groupes du run14 sont des déclarations relues. Aucun des deux ne prouve cinq cents produits multi-enseignes avec prix — nous le dirons en conclusion. »
 
-**Transition:** "So we tested the hard cases the shortcut can't see."
+**Transition :** « Trois modèles ont tourné. Leurs scores racontent une histoire — et un raccourci. »
 
----
+## Diapo 7 — Appariement : trois modèles, un raccourci, un SHAP à manier avec prudence (5:35–6:50)
 
-## Slide 8 — Evaluation (matching): unseen listings and same-reference conflicts (6:35–7:35) · CRISP-DM 5b
+**À l'écran (tableau) :** TF-IDF cosinus : CV F1 **0,945** (plis 0,924 / 0,958 / 0,954), test F1 0,952. Régression logistique : CV F1 **1,000** ×3, test 1,000. HistGradientBoosting : CV F1 **0,999** (1,000 / 0,998 / 1,000), test 1,000. Encadré : *F1 = 1,000 ≠ précision réelle* — les positives partagent la référence complète par construction, les négatives la diffèrent : `reference_equal` sépare les classes. SHAP (logistique) : `reference_equal` 1ᵉʳ en |SHAP| moyen (1,28 ; 18,1 %), puis `finish_conflict` (1,02), `reference_char_jaccard` (0,87), `capacity_conflict` (0,86) — **en échantillon**, sur les paires d'entraînement : explication du modèle, pas preuve de généralisation.
 
-**On slide:**
-- Fresh unseen-endpoint test (`fresh_test_eval2_20261212.json`, v82 model, threshold 0.5): **494 pairs, 492 correct** (FP 2, FN 0)
-- Set A — same exact key, ≥1 unseen listing: 200/200 correct
-- Set B — near-ref different (Levenshtein ≤2): 200/200 correct
-- Set C — *same* ref but spec conflict (capacity/finish/edition…): **92/94 correct** (2 FP at ~0.99)
-- Earlier hard-case probe: hard negatives 168/170 caught; edition conflicts 1/3; missing-ref recall ≈ 0
+**À dire :** « Résultats bruts : le cosinus TF-IDF atteint un F1 moyen de zéro virgule neuf quatre cinq en validation croisée. La régression logistique et le gradient boosting affichent un F1 de un virgule zéro partout. Ce score parfait est un artefact de *construction* : nous avons construit les positives pour partager la référence complète et les négatives pour la différer — l'égalité de référence sépare donc les classes presque à elle seule. Le SHAP, calculé sur la logistique, le confirme noir sur blanc : `reference_equal` domine, suivi des variables de conflit. Mais attention : ce SHAP est *en échantillon*, sur les paires mêmes qui ont entraîné le modèle. Il explique le modèle ; il ne prouve pas sa généralisation. La lecture honnête est donc : fort quand la référence est propre, et le TF-IDF — zéro virgule neuf quatre cinq — est notre signal de comparaison le moins contaminé. »
 
-**Speaker notes (~60 s):** "On listings never used as endpoints in training, the v82 model gets 492 of 494 right: perfect on same-key positives and near-reference negatives, and 92 of 94 on the genuinely hard set — same reference, conflicting specifications. But the earlier probe shows the limits: edition conflicts only 1 of 3 caught, and pairs with missing references are essentially never predicted same. So: strong on clean references, weak exactly where references are messy or variants conflict. That is the honest matching claim."
+**Ne pas conclure :** ne dites jamais « 100 % d'exactitude ».
 
-**Transition:** "Second task: predicting a ≥10% price drop."
+**Transition :** « Alors nous avons attaqué le raccourci là où il est le plus faible. »
 
----
+## Diapo 8 — Appariement : les cas durs bornent l'affirmation (6:50–7:40)
 
-## Slide 9 — Price task: the 15-day target, and why we deviated (7:35–8:35) · CRISP-DM 1/4c
+**À l'écran :** Test de cas durs run14 v2, étiquettes **provisoires par construction** (pas un or indépendant) : A — même référence, spécification en conflit : **92/94** corrects (2 faux positifs ~0,99). B — références proches (distance d'édition 1–2), produits différents : **2 249/2 256**. C — référence absente d'un côté : **0/2 822** prédit positif → rappel non mesurable, probablement ≈ 0. D — format de référence seulement différent : 9/9.
 
-**On slide:**
-- Brief target: P(price falls ≥10% within `(t, t+15 days]`) — labels need all 15 valid future daily minima for a negative
-- Reality: **0 supported 15-day outcomes** — observations Dec 1–4 and Dec 10–12, gap Dec 5–9; deadline Dec 18 makes a full fixed window still impossible
-- Deviation (documented everywhere): exploratory **next-check** (≤3 days, same listing) — *not* the brief target, never relabelled as such
-- `labels.py` / `price_features.py` are correct; history simply does not exist yet
+**À dire :** « Trois bornes. Même référence mais spécification contradictoire — capacité, finition, édition : quatre-vingt-douze sur quatre-vingt-quatorze, avec deux faux positifs très confiants, autour de zéro virgule quatre-vingt-dix-neuf. Références presque identiques mais différentes : deux mille deux cent quarante-neuf sur deux mille deux cent cinquante-six. Et surtout : quand la référence manque, le modèle ne prédit jamais « même produit » sur les deux mille huit cent vingt-deux paires testées — le rappel y est non mesurable, sans doute proche de zéro. Ces étiquettes de cas durs sont provisoires, construites par règles : elles bornent le modèle, elles ne le valident pas indépendamment. »
 
-**Speaker notes (~60 s):** "The brief's price target needs a verified 15-day future window per listing. Our history starts 1 December, has a gap on 5–9 December, and resumes 10–12 December — so zero listings have a supported 15-day outcome, and with submission on 18 December that cannot change retroactively. We therefore modelled a clearly-labelled exploratory substitute: will *this listing* drop at its next check, within about three days? The labelling code is correct; the history is what is missing. We never present the ≤3-day model as the 15-day target."
+**Transition :** « Deuxième tâche : et si, au Maroc, nous n'avions tout simplement pas le droit de prédire ? »
 
-**Transition:** "And then we discovered most of those 'drops' never happened."
+## Diapo 9 — Prix au Maroc : 0 label supporté, et une fenêtre courte invalidée (7:40–8:40)
 
----
+**À l'écran :** Cible 15 jours Maroc : **0 label supporté** (`supported_15_day_labels = 0`). La fenêtre courte exploratoire ≤ 3 jours est **invalidée** : 33 baisses apparentes sur 34 étaient des artefacts de parseurs (médiane sur *tous* les prix de la page, virgule décimale ×10 000) ; après correction v2 et relecture du HTML : 453 paires, **1 positif vérifié** (−16,5 %). Conséquence : l'app affiche **« Historique insuffisant »** — aucune probabilité, aucun conseil acheter/attendre.
 
-## Slide 10 — Evaluation (price): 33 of 34 apparent drops were parser artefacts (8:35–9:40) · CRISP-DM 5c
+**À dire :** « Côté prix marocain, le verdict est sec : zéro label à quinze jours supporté. Nous avions exploré une fenêtre courte, au prochain contrôle. Erreur révélatrice : deux parseurs prenaient la médiane de tous les prix affichés sur la page — y compris les produits liés — et maltraitaient la virgule décimale. Trente-trois des trente-quatre baisses apparentes étaient fabriquées. Après correction et relecture du HTML brut : quatre cent cinquante-trois paires, un seul positif vérifié, moins seize virgule cinq pour cent. Un positif ne s'entraîne pas. Donc l'application affiche « Historique insuffisant ». Ce n'est pas un aveu d'échec de code : les étiqueteurs sont corrects, c'est l'historique continu qui n'existe pas encore. »
 
-**On slide:**
-- Original labels: 34 positives. Verified fakes: **16 electrokoban_v1** (Dec 2–3, −96%…−99%; raw JSON price identical Dec 3 vs 4) + **11 electromall_v1** (JSON-LD identical both days)
-- After v2 backfill (Slide 5): **453 labeled pairs, exactly 1 verified positive** (switch_electro, −16.5%, JSON-LD confirmed) → 33/34 apparent positives did not survive verification
-- Consequence: earlier price metrics (run11 test AUC 0.954 etc.) are **invalid** — trained partly on artefacts; artifacts renamed `.POLLUTED_*.bak`, app prediction disabled
+**Transition :** « Pour entraîner *la méthode*, nous avons séparé un terrain d'expérience : l'international, à quinze jours exacts. »
 
-**Speaker notes (~65 s):** "This is the most important slide in the talk. Of 34 apparent price-drop positives, 16 came from the electrokoban parser bug and 11 from the identical electromall bug — in both cases the raw HTML price never changed; only our parsed value did. After fixing the parsers and backfilling from raw HTML, 453 labeled pairs contain exactly one verified positive, a real −16.5% at Switch Electro. So 33 of the 34 apparent drops were artefacts, every earlier price metric is invalid, and we quarantined those artifacts and disabled prediction in the app rather than ship a model trained on fake drops."
+## Diapo 10 — Prix à 15 jours : une expérience internationale distincte, pas une validation du Maroc (8:40–10:00)
 
-**Transition:** "So what is the plan instead of a fake model?"
+**À l'écran :** Panel international : 45 054 relevés, 60 produits, 6 pays (FR, DE, IT, ES, UK, US), fenêtres complètes 43 557, positives 7 409 (prévalence 17,0 % — fenêtres qui se chevauchent). Protocole : purge de 15 jours entre calibration et test chronologique (début de test 2025-02-07, n = 33 265). Holdout chronologique (précision moyenne / ROC-AUC) : Dummy 0,174 / 0,500 · Logistique 0,300 / 0,645 · HistGB 0,266 / 0,640 · **Forêt aléatoire 0,322 / 0,668**. Modèle final v1 (seuil 0,244) : précision 0,264, rappel 0,448, F1 0,333, Brier 0,136 — **7 211 fausses alertes**. Limites : minima quotidiens annoncés ≠ prix en stock sur un panier fixe ; produits non vus (sous-échantillon entraînement) : précision moyenne 0,084, sous la prévalence 0,091. **Zéro transfert validé au Maroc.**
 
----
+**À dire :** « Voici l'expérience exacte à quinze jours — mais hors Maroc, et nous la présentons comme telle. Quarante-cinq mille relevés, soixante produits, six pays, quarante-trois mille cinq cent cinquante-sept fenêtres complètes. Le protocole purge quinze jours entre calibration et test, puis évalue une fois, chronologiquement. La forêt aléatoire y affiche une précision moyenne de zéro virgule trois deux deux, contre zéro virgule un sept quatre pour le modèle naïf qui prédit la prévalence : il y a du signal, modeste. Au seuil retenu, le rappel est de quarante-cinq pour cent des baisses — mais au prix de sept mille deux cent onze fausses alertes sur le test. Et sur des produits jamais vus dans l'entraînement, un sous-test minuscule retombe sous la prévalence. Ajoutez que ces minima annoncés ne sont pas des prix en stock sur un panier fixe d'enseignes. Conclusion méthodologique : la *méthode* d'évaluation à quinze jours fonctionne ; aucune performance marocaine n'en découle. »
 
-## Slide 11 — Price plan: daily panel now, prediction only when clean positives exist (9:40–10:40) · CRISP-DM 4d/6a
+**Transition :** « Place à la démonstration — avec ce que l'app montre, et ce qu'elle refuse de montrer. »
 
-**On slide:**
-- Daily cron panel targets run13 clean (`*_v2` / `primary_offer`) observations; host-stop on 403/429 already proven locally (7/8 hosts parsed; switch_electro 429 → host stopped, as designed)
-- Gate before any retrain: both classes in every grouped fold, listing-grouped CV, one grouped holdout, chronological/purged windows for the 15-day label
-- Until then the app shows **Unknown / Insufficient History** — no probability, no buy/wait advice
-- Pre-quarantine numbers kept only as a cautionary record (e.g. run11 grouped test: precision 1.000, **recall 0.167 = 1/6**, F1 0.286) — explicitly invalid as evidence
+## Diapo 11 — Démonstration SoumIQ : la route actuelle, en direct (10:00–12:00)
 
-**Speaker notes (~60 s):** "The fix is boring and correct: a daily collection panel on the cleaned parsers, accumulating *real* pairs from now on, and a hard gate — grouped folds must contain both classes before we train anything. Even the polluted run11 model, for the record, had recall 1 of 6 drops, so its threshold was already useless; and those metrics are invalid anyway. Until clean positives accumulate, the app says 'Unknown'. A disabled prediction is better than a confident fabrication."
+**À l'écran :** Route : **Accueil → Produits → Fiche → Prédictions → Magasins → Méthodologie**. Commande locale (README) : `streamlit run app.py --server.address 127.0.0.1 --server.port 8511 --server.headless true`. Déploiement public **non vérifié** (contrôle du 14 décembre : « Error running app »).
 
-**Transition:** "Let me show you the app itself."
+**Plan de démo minute par minute (ne pas improviser un autre parcours) :**
+
+- **10:00–10:25 — Accueil.** Dites : « SoumIQ ouvre sur l'accueil. Je cherche par titre, marque ou référence complète — ou je navigue par catégorie. » Tapez une requête naturelle, par ex. `machine à laver 9kg moins de 4000 dh` : les termes reconnus deviennent des filtres retirables. *(À soft : n'affirmez aucune disponibilité en direct — « disponible » = statut au relevé, horodaté.)*
+- **10:25–10:50 — Produits.** Filtre par défaut : offres disponibles avec prix. Ouvrez une carte : « Par défaut, seules les offres utilisables du catalogue run13 sont listées ; les prix barrés en quarantaine n'apparaissent pas comme des offres. »
+- **10:50–11:25 — Fiche produit.** Montrez : prix observé et enseigne ; section « Toutes les offres, hors filtres » ; les **offres possibles à vérifier** sous leur propre en-tête (même marque/catégorie/référence, *non comptées* dans la comparaison) ; les **variantes exclues** en accordéon. Dites : « Sans opt-in explicite de l'opérateur vers des déclarations compatibles, aucun groupe cross-enseignes n'est activé : la comparaison multi-enseignes ne s'invente pas. » Si le temps manque, sautez l'historique de fiche.
+- **11:25–11:40 — Bloc prédiction Maroc.** Pointez le bandeau **« Historique insuffisant »** : « C'est le comportement correct aujourd'hui : pas de probabilité, pas de conseil acheter/attendre. Les indicateurs exploratoires sont relégués en sous-menu et la fenêtre ≤ 3 jours a été invalidée — je ne les présente pas comme des prédictions. »
+- **11:40–12:00 — Prédictions (international) puis Méthodologie.** Cliquez « Explorer la démonstration internationale » : rejouer un cas international v1, révéler jour par jour jusqu'au verdict à 15 jours — en rappelant : « C'est un replay pédagogique international, pas une validation marocaine. » Terminez sur **Méthodologie** : les compteurs run13 et le tableau run14 y sont affichés *par l'app*, avec l'avertissement raccourci. *(Plan B si l'app locale échoue : lire les mêmes chiffres depuis les diapos 3, 7 et 10 — aucune capture d'écran ancienne, aucun nombre hors sources.)*
+
+**Transition :** « Dernier élément visuel : la carte — où un pin n'est jamais un stock. »
+
+## Diapo 12 — Carte des magasins : la provenance avant le repère (12:00–12:45)
+
+**À l'écran :** Page **Magasins** : chaque repère porte sa base — *repère du localisateur* (`official_branch_marker`), *coordonnées du showroom publiées* (`official_store_geo`, entité Store JSON-LD vérifiée contre la capture épinglée : digest, hôte, adresse en pied de page), *coordonnées publiées par l'enseigne* (`retailer_data_coord`), *adresse géocodée — approximatif* (`address_geocode`, rue estimée, jamais un relevé sur place). Les candidats sans coordonnées vérifiables ne sont pas placés. **Avertissement de l'app : « Les prix et stocks en ligne ne sont pas garantis dans ce magasin. »** Le nombre de repères est calculé à l'exécution — **aucun total codé en dur**.
+Le paquet propre sans `data/raw` conserve pour chaque repère officiel l’URL source, l’empreinte et la date de contrôle ; les géocodages d’annuaire non vérifiés sont exclus, seuls les candidats officiels peuvent produire un pin approximatif.
+
+**À dire :** « La carte sépare quatre niveaux de preuve. Un repère de localisateur officiel ou des coordonnées de showroom publiées doivent correspondre au candidat, à la ville et à l’URL source ; si la capture locale est présente, son digest est aussi revérifié. Cela ne dit pas la même chose qu’une adresse géocodée, qui reste une estimation au niveau de la rue et n’est produite que pour un candidat officiel. Les adresses sans correspondance vérifiable restent hors carte. Et surtout : un repère localise un magasin, il ne prouve ni son prix ni son stock — l’avertissement est écrit dans l’application. Je ne cite aucun total comme une preuve : le nombre affiché dépend du paquet de données réellement lancé. »
+
+**Transition :** « Ce qui reste à faire, nous le listons sans détour. »
+
+## Diapo 13 — Limites, déploiement et suite : 808 programmés ≠ 808 collectés (12:45–13:45)
+
+**À l'écran :** • Cible prix Maroc à 15 jours : **non atteinte** (0 label) ; fenêtre courte ≤ 3 jours **invalidée**. • 500–1 000 produits multi-enseignes prouvés avec prix : **non atteints** (529 provisoires run11 / 442 déclarés run14 v2). • Déploiement public **non vérifié** (« Error running app », 14 décembre) ; l'UI locale fonctionne. • Panel quotidien : **808 programmés** (311 primaires, 227 découvertes dédiées, 270 Digitronics différés après HTTP 403 ; `refresh_panel_300.csv`, nom historique) — un calendrier ne prouve aucune collecte réussie. • Electroplanet/Marjane absents (403 / CGU).
+
+**À dire :** « Quatre limites assumées. La cible prix à quinze jours au Maroc n'est pas atteinte, et la fenêtre courte est invalidée. Le volume de cinq cents à mille produits prouvés avec prix n'est pas atteint non plus : cinq cent vingt-neuf candidats provisoires d'un côté, quatre cent quarante-deux groupes déclarés de l'autre. Le déploiement public est non vérifié : l'URL a renvoyé « Error running app » au contrôle du quatorze décembre ; seule l'interface locale est démontrée. Enfin, le workflow programme huit cent huit listings par jour — soit dit en passant, le fichier garde son ancien nom `refresh_panel_300` — mais programmer n'est pas collecter : la couverture réelle se lit dans les rapports d'exécution, pas dans le calendrier. La suite est donc : accumuler l'historique propre, re-reviewer les négatifs assistés, corriger et vérifier le déploiement, demander l'autorisation Marjane. »
+
+**Transition :** « Pour conclure, uniquement ce que nous pouvons affirmer. »
+
+## Diapo 14 — Conclusion : ce que nous affirmons, ce que nous refusons (13:45–15:00)
+
+**À l'écran :** **Nous affirmons :** un catalogue run13 audité (2 292 acceptées / 1 480 utilisables) ; un appariement évalué en CV groupée par familles (TF-IDF 0,945 ; modèles supervisés parfaits *par construction de référence*) ; un protocole international à 15 jours qui fonctionne méthodologiquement (forêt aléatoire, AP 0,322 contre 0,174 naïf) ; une app qui sait dire « inconnu ». **Nous refusons :** un F1 = 1,000 comme exactitude ; un or indépendant pour les déclarations ; une prédiction marocaine à 15 jours ; un stock déduit d'une carte.
+
+**À dire :** « Pour conclure. Nous affirmons trois choses. D'abord, un catalogue marocain audité dans son périmètre : deux mille deux cent quatre-vingt-douze fiches acceptées, mille quatre cent quatre-vingts offres utilisables, des groupes cross-enseignes seulement sur opt-in explicite. Ensuite, un appariement évalué honnêtement : validation croisée groupée par familles, un TF-IDF à zéro virgule neuf quatre cinq, et des scores parfaits que nous attribuons ouvertement au raccourci de référence — bornés par les cas durs et par un SHAP en échantillon. Enfin, une méthode d'évaluation à quinze jours éprouvée sur un panel international, avec ses fausses alertes comptées. Nous refusons quatre raccourcis : vendre un F1 de un comme une exactitude, appeler or indépendant des déclarations relues, prédire au Maroc sans historique, et lire un stock dans une carte. La leçon dépasse ce projet : garder la preuve brute, vérifier les étiquettes contre elle, et construire des systèmes capables de répondre « je ne sais pas ». Je vous remercie — vos questions sont les bienvenues. »
+
+*Finir à 14:50–15:00 au plus tard ; laisser la dernière diapo affichée pendant les questions.*
 
 ---
 
-## Slide 12 — Demo: search → comparison → prediction block → map (10:40–12:40) · CRISP-DM 6b
+# Annexe Q&R — réponses honnêtes (hors chronométrage)
 
-**On slide — live path (local app, `streamlit run app.py`):**
-1. **Search:** type a full reference (e.g. a Samsung/Bosch model) → offers table with retailer link, price (MAD), source timestamp
-2. **Comparison:** open a group → cross-retailer offers side by side; banner states *provisional vs confirmed* status; variant conflicts excluded, unavailable/quarantined offers never shown as usable
-3. **Prediction block:** shows **Unknown / Insufficient History** (Slide 11) — point at this deliberately
-4. **Store map tab:** verified locations only (currently **1 verified marker**: Electro Bousfiha, Al Oulfa); online offers uncoloured — no invented stock
+**Q1. « F1 = 1,000 : n'est-ce pas du leakage / un raccourci ? »**
+Oui, et c'est écrit sur la diapo 7. Les positives partagent la référence complète par construction, les négatives la diffèrent : `reference_equal` sépare les classes (1ᵉʳ en |SHAP| moyen en échantillon, 18,1 %). Le signal le moins contaminé est le TF-IDF cosinus : CV groupée F1 0,945, test 0,952 (run14 v2). Les cas durs bornent le reste : même référence + conflit de spécification 92/94, référence absente 0 prédiction positive sur 2 822.
 
-**Speaker notes (~120 s incl. clicking):** "Live demo, local app — deployment is still pending, which I'll flag on the next slide. Step 1: search a full reference; offers arrive with retailer links and source timestamps. Step 2: open the group — note the banner distinguishing provisional exact-key matches from confirmed ones, and that conflicting variants are excluded rather than silently merged. Step 3: the prediction block says Unknown — that is the correct behaviour today, not a bug. Step 4: the map plots only verified store locations — currently one — because we have no verified physical stock data, and we won't colour pins with invented prices. If the demo fails, fall back to the pre-recorded screenshots."
+**Q2. « Pourquoi aucune prédiction marocaine à 15 jours, comme demandé ? »**
+Parce qu'il y a **0 label supporté** au Maroc (`training_run14_v2_14/report.json`, `price.supported_15_day_labels = 0`) : les fenêtres `(t, t+15]` exigent 15 minima quotidiens valides pour un négatif. L'app affiche « Historique insuffisant ». Prédire serait fabriquer.
 
-**Transition:** "What remains unfinished, stated plainly."
+**Q3. « La fenêtre courte ≤ 3 jours, vous l'avez abandonnée pourquoi ? »**
+Parce qu'elle est **invalidée** : après correction des parseurs v2 et backfill depuis le HTML brut, 453 paires ne contiennent qu'**1 positif vérifié** (−16,5 %, Switch Electro) — 33 baisses apparentes sur 34 étaient des artefacts (médiane sur tous les prix de page + virgule décimale). Aucune métrique de cette fenêtre ne vaut comme preuve.
 
----
+**Q4. « Alors l'expérience internationale à 15 jours prouve quoi ? »**
+Elle prouve que le *protocole* tourne : panel 45 054 relevés / 60 produits / 6 pays, holdout chronologique purgé de 15 jours, forêt aléatoire AP 0,322 (test chronologique) contre 0,174 naïf, mais précision 0,264 et 7 211 fausses alertes au seuil v1 (`external15/report.json`). Elle ne prouve rien au Maroc : les minima annoncés ne sont pas des prix en stock sur panier fixe, et le transfert est explicitement non validé dans le rapport.
 
-## Slide 13 — Limitations & deployment status (12:40–13:40) · CRISP-DM 5d/6c
+**Q5. « Vos groupes confirmés sont-ils un or humain indépendant ? »**
+Non. Deux niveaux coexistent et sont déclarés en ligne : le gold indépendant de Maryam EL HAJJY, et des revues assistées signées par Mohammed Bouloud après contrôle partiel. Les 442 groupes / 1 218 paires du run14 v2 sont des **déclarations** passées aux contrôles de cohérence — les déclarations ne sont pas une authentification. Dans l'app run13, ils ne sont actifs qu'en opt-in explicite.
 
-**On slide:**
-- **Price target unmet:** 0 supported 15-day outcomes; clean trainable positives = **1** (Slide 10) — deviation + panel plan, not a claim
-- **Matching claim bounded:** F1 1.000 = shortcut (Slide 7); edition conflicts 1/3, missing-ref recall ≈ 0 (Slide 8)
-- **Labels:** 440-group intake mixes Maryam gold with Mohammed-signed assistant review (Slide 6) — wording separated in report
-- **Deployment:** app runs **locally only**; no public Streamlit URL yet; raw HTML evidence (3.3 GB) is local-only/gitignored
-- **Coverage:** Electroplanet/Marjane absent (403/CGU); Amazon: no legitimate live route (Slide 14/Q8)
+**Q6. « Electroplanet et Marjane, pourquoi absents ? Vous avez échoué à scraper ? »**
+Non : arrêt délibéré et documenté. Bot identifié, HTTP 403 Cloudflare pour Electroplanet (homepage + robots) ; CGU Marjane/Marjanemall : autorisation écrite préalable, collecte automatisée systématique interdite. Aucun contournement (pas de faux UA, pas de rotation de proxy). Jumia couvre la place de marché.
 
-**Speaker notes (~60 s):** "Four limitations, no varnish. The 15-day price target is unmet and currently untrainable on clean data. The perfect matching score is a shortcut, bounded by the hard-case results. Label provenance is mixed and we say so. And deployment: the app is local-only today — putting it on Streamlit Community Cloud from the GitHub repo is the remaining step, along with backing up the raw evidence that isn't in git."
+**Q7. « La carte montre-t-elle le stock en magasin ? »**
+Non — l'avertissement de l'app le dit mot pour mot : « Les prix et stocks en ligne ne sont pas garantis dans ce magasin. » Chaque repère indique sa base (localisateur officiel, coordonnées de showroom publiées vérifiées contre capture, coordonnées publiées par l'enseigne, ou adresse géocodée approximative). Aucun total de repères n'est codé en dur : il est calculé à l'exécution depuis les preuves présentes.
 
-**Transition:** "So what do we actually claim?"
+**Q8. « Le panel quotidien tourne-t-il ? 808, c'est collecté ? »**
+808 listings sont **programmés** (`data/processed/refresh_panel_300.csv`, nom hérité) : 311 primaires, 227 découvertes dédiées Goldvision/Electroclub et 270 Digitronics différés après HTTP 403 — ce n'est pas une preuve de collecte. La couverture dédiée n'est comptée que sur les identifiants du panel ; le recheck ciblé du soir réexamine explicitement 95 listings primaires le même jour. La complétude quotidienne se vérifie dans les rapports d'exécution du workflow ; un hôte en 403/429 est arrêté par conception. Ne confondez jamais le calendrier avec la couverture.
 
----
+**Q9. « L'application est-elle en ligne ? »**
+L'UI locale fonctionne et est démontrée. L'URL publique Streamlit a été contrôlée et a renvoyé « Error running app » (14 décembre) : déploiement **non vérifié**. Nous ne revendiquons aucune disponibilité en direct.
 
-## Slide 14 — Conclusions (13:40–14:40) · CRISP-DM recap
-
-**On slide:**
-- **Matching:** 3,165 listings / 12 retailers → 529 provisional groups, **440 confirmed groups**; v82 model strong on clean refs (492/494 unseen), weak on edition conflicts & missing refs
-- **Price:** parsers fixed + backfilled; **1 verified positive in 453 pairs**; daily panel running; prediction honestly disabled
-- **Method lesson:** retain raw evidence, verify labels against source HTML, and let the app say "Unknown"
-- Next: accumulate panel to Dec 18+, independent re-review of signed negatives, deploy app, request Marjane authorisation
-
-**Speaker notes (~60 s):** "To conclude: we collected 3,165 listings from 12 retailers, confirmed 440 product groups with disclosed label provenance, and shipped a matcher whose perfect headline score we openly attribute to a reference shortcut — its real strength is on clean references, its weakness on conflicting variants. On prices, our own parsers fabricated 33 apparent drops; after fixing and backfilling, one real drop remains, so the prediction is disabled while a daily panel accumulates clean history. The methodological lesson generalises: keep the raw evidence, check labels against it, and build systems that can say 'unknown'. Thank you — questions welcome."
+**Q10. « Que faudrait-il pour atteindre les cibles du sujet ? »**
+Trois choses, dans l'ordre : (1) un historique marocain continu — le panel de 808 listings doit produire des jours complets, puis des fenêtres à 15 jours étiquetables des deux classes dans chaque pli ; (2) une relecture indépendante, ligne par ligne, des paires déclarées pour constituer un vrai or ; (3) la correction et la vérification du déploiement public, plus l'autorisation écrite pour Marjane.
 
 ---
 
-# Q&A — 8 Hard Questions (honest answers, ≤5 lines each)
+# Sources locales citées (aucun chiffre inventé)
 
-### Q1. "Your matching F1 is 1.000 — isn't that just a shortcut? Did you overfit / trivialise the task?"
-Yes — disclosed on Slide 7: positives share the full reference and negatives differ in reference *by construction*, so `reference_equal` separates the classes (permutation drop 0.285; all else ≈0).
-Removing ref features still gives CV F1 0.991 because titles leak the reference; TF-IDF cosine (0.69 v1 / 0.936 full-sign) is the honest baseline.
-Hard cases bound the claim: edition conflicts 1/3 caught, missing-ref recall ≈0, unseen-endpoint test 492/494 (set C 92/94).
-
-### Q2. "Why didn't you do the 15-day prediction the brief asks for?"
-Zero supported 15-day outcomes exist: observations run Dec 1–4 and Dec 10–12 with a Dec 5–9 gap, and submission is Dec 18 — a full `(t, t+15d]` window never closes cleanly.
-`labels.py` correctly requires all 15 valid future minima for a negative; the history simply isn't there.
-We used a labelled exploratory ≤3-day next-check deviation instead, never presenting it as the 15-day target; the daily panel now accumulates toward real windows.
-
-### Q3. "Parser artefacts — you claim 33 fake drops. Walk me through the evidence."
-16 positives came from `electrokoban_v1` (Dec 2–3, −96%…−99%; raw JSON price identical Dec 3 vs 4 — one listing: DB 3,000,000¢ vs true 21,500¢).
-11 more came from the identical `electromall_v1` bug (JSON-LD price identical both days, mechanism replicated 11/11).
-After `*_v2` backfill of 235 observations (212 prices changed): 453 pairs, **1** verified positive (switch_electro −16.5%) — so 33/34 apparent positives didn't survive.
-
-### Q4. "Electroplanet and Marjane are in the brief's examples — why are they missing? Did you just fail to scrape them?"
-Both were probed with an identified bot and stopped by design: Cloudflare **HTTP 403** at homepage + robots for Electroplanet (re-probed 2026-12-11).
-Marjane/Marjanemall CGU requires prior written authorisation and forbids systematic automated collection; no public API route was found.
-We did not bypass either block (no fake UA, no proxy rotation); Jumia covers the marketplace slot, and authorisation requests are the documented fix path.
-
-### Q5. "Overfitting? Data leakage? Your ablations…"
-Yes, structurally: `reference_equal` alone carries the task (permutation drop 0.285, others ≈0), and no-ref ablation still hits CV F1 0.991 via title leakage — the 1.000 is a construction artefact, not generalisation.
-Mitigations reported, not hidden: TF-IDF baselines (0.69 / 0.936), hard-negative probe (168/170 caught), and a fresh unseen-endpoint test (492/494; same-ref spec-conflict set 92/94, 2 FP).
-Remaining weakness is exactly the leakage-free zone: edition conflicts 1/3, missing references ≈0 recall — stated as a limitation, not patched over.
-
-### Q6. "Isn't your price model useless anyway — recall was terrible?"
-On polluted data, yes: run11 grouped test caught **1/6** drops (precision 1.000, recall 0.167, F1 0.286, AP 0.648, AUC 0.954) — ranking signal, unusable threshold.
-Worse, those metrics are **invalid**: training positives included the fabricated parser drops (Slides 9–10).
-On clean data there is exactly 1 verified positive in 453 pairs, so no honest classifier exists yet — hence the app shows Unknown and the daily panel accumulates real pairs first.
-
-### Q7. "Who labelled your 'human gold'? Mohammed signed assistant labels — is that gold?"
-Split provenance, stated in-row and in the report: Maryam EL HAJJY's positives are independent human review (154 pairs kept, 4 conflict groups excluded).
-The 207 hard negatives were assistant-generated and signed by Mohammed Bouloud at his instruction after spot-check, with assistant semantic review disclosed per row — not independent manual review of all 207.
-Full-sign v82 (440 groups) mixes both; CSV declarations are coherence-checked, not authenticated. A row-by-row independent re-review is required before any 'human-validated' claim.
-
-### Q8. "Did you test on Amazon as an unseen retailer?"
-Live Amazon: no legitimate route — amazon.ma is NXDOMAIN, .eg/.fr/.es/.de returned HTTP 503 to our identified bot, and Amazon's Conditions of Use forbid collection without express written consent (PA-API deprecated, Creators API credential-gated).
-Offline test instead: Amazon Reviews 2023 Appliances sample (47 products, licence unspecified, US ≤2023) — **0 exact-ref overlap** with the Moroccan catalog (109 pairs tested, all scored ≈0, correctly rejected as different products).
-So: a valid negative control, not a same-product Amazon test; that would need credentials or an authorised European dataset (e.g. Bosch EU SKUs).
+- Catalogue run13 : `data/processed/run13_catalog/summary.json` (2 292 acceptées / 1 480 utilisables / 3 165 brutes) ; `data/processed/run13_catalog/primary_offer_listings.csv`, `scoped_listings.csv`.
+- Appariement run14 v2 (3 modèles, CV groupée, 442 groupes / 1 218 paires, 0 label prix) : `data/processed/training_run14_v2_14/report.json`.
+- SHAP en échantillon (avertissement inclus) : `data/processed/shap_analysis_v2_20261212.json`.
+- Cas durs run14 v2 (étiquettes provisoires) : `data/processed/hard_matching_test_v2_20261212.json`.
+- Expérience internationale exacte 15 jours : `data/processed/external15/report.json` (panel, splits, holdout chronologique, non-claims) ; variantes rétrospectives : `external15/challenger.json`, `policy_backtest.json` (réutilisent les mêmes fenêtres — pas une validation indépendante).
+- Artefacts de parseurs et fenêtre courte invalidée : `data/processed/PROBLEMS_REGISTER_20261212.md` (P0-1, P0-2, P0-4, P0-5, P0-6) ; état courant : `README.md` § « État des exigences — contrôle du 14 décembre 2026 ».
+- App et carte : `app.py`, `appliance_compare/app_data.py` (`load_catalog`, opt-in `APPLIANCE_CONFIRMED_ANNOTATIONS`), `appliance_compare/branches.py` (bases de coordonnées, `STORE_NOTICE`), `appliance_compare/showrooms.py` (preuve par capture épinglée), `data/processed/store_coordinates_resolved.json` (portée géocodage).
+- Panel programmé : `data/processed/refresh_panel_300.csv` (808 listings, nom historique conservé).
+- Run11 provisoire historique (529 groupes exact-key) : `README.md` § « Data phase status » — à citer comme historique, jamais comme état courant.

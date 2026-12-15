@@ -259,15 +259,15 @@ retailer_id = "digitronics"
 name = "Digitronics"
 source_url = "https://digitronics.ma/"
 source_type = "retailer"
-allowed_requests_per_minute = 12
+allowed_requests_per_minute = 0
 parser_module = "appliance_compare.sources.digitronics"
 has_traceable_history_endpoint = false
-access_status = "verified_accessible"
+access_status = "blocked_http_403"
 retention_status = "user_reported_granted"
-selected = true
+selected = false
 access_evidence_url = "https://digitronics.ma/robots.txt"
 robots_url = "https://digitronics.ma/robots.txt"
-notes = "Robots Allow / for identified bot (verified 2026-12-12). Adapter appliance_compare.sources.digitronics collects machines-a-laver/refrigerateurs/lave-vaisselle categories plus cuisine parent for ovens, JSON-LD Product extraction at 12 RPM, stops on 403/429. Retention per user-reported school permission; written authorization not independently reviewed."
+notes = "Robots Allow / for identified bot (verified 2026-12-12). Adapter appliance_compare.sources.digitronics collects machines-a-laver/refrigerateurs/lave-vaisselle categories plus cuisine parent for ovens, JSON-LD Product extraction at 12 RPM, stops on 403/429. Panel runs on 2026-12-13 returned HTTP 403, so this source is paused (selected=false, 0/min) and scheduled panel workflows list it as deferred until access is explicitly rechecked; no bypass or immediate retry. Retention per user-reported school permission; written authorization not independently reviewed."
 
 [sources.electroclub]
 retailer_id = "electroclub"

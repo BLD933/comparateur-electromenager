@@ -18,6 +18,20 @@ from appliance_compare.normalize import normalize_reference, normalize_text
 
 
 RULE_VERSION = "matching_review_v2"
+CORE_CATEGORIES = ("refrigerator", "dishwasher", "oven", "washing_machine")
+_ADDITIONAL = {
+    "air_fryer": r"air ?fr(?:y|ay)(?:ers?)?|friteuses? (?:a air|sans huile)|easy fry",
+    "coffee_machine": r"cafetieres?|machines? (?:a |de )?(?:cafe|expresso|espresso)|coffee makers?",
+    "vacuum_cleaner": r"aspirateurs?|vacuum cleaners?",
+    "microwave": r"micro ?ondes?|microwaves?",
+    "blender": r"blenders?|mixeurs?|mixers?",
+    "iron": r"fers? (?:a repasser|vapeur)|centrales? vapeur|steam irons?",
+    "cooktop": r"(?:plaques?|tables?) (?:de cuisson|a induction|a gaz|vitroceramique)|cooktops?|hobs?",
+    "air_conditioner": r"climatiseurs?|air conditioners?|climatisation|clim split",
+    "freezer": r"congelateurs?|freezers?",
+}
+EXPANDED_CATEGORIES = (*CORE_CATEGORIES, *_ADDITIONAL)
+_EXTRA_PATTERNS = [(name, re.compile(rf"\b(?:{pattern})\b")) for name, pattern in _ADDITIONAL.items()]
 _CATEGORIES = (
     ("refrigerator", r"\b(?:refrigerateurs?|frigos?|refrigerators?)\b"),
     ("washing_machine", r"\b(?:lave linges?|machines? a laver|washing machines?)\b"),
@@ -38,10 +52,17 @@ _BRANDS = (
     "teka", "fagor", "far", "ocean", "aeg", "tcl", "lg",
     "taurus", "kelon", "revolution", "active chef", "echolink", "royal", "general",
 )
+_EXTRA_BRANDS = (
+    "philips", "moulinex", "tefal", "braun", "delonghi", "franke", "kenwood", "dyson",
+    "rowenta", "krups", "nespresso", "russell hobbs", "ninja", "techwood", "solac", "lacor",
+    "sencor", "xiaomi", "hoover", "gree", "carrier", "daikin", "goldvision", "panasonic",
+)
 _OUT_OF_SCOPE = re.compile(r"\b(?:friteuses?|air fryers?|air frayers?|aspirateurs?|bouilloires?|cafeti[eè]res?|mixeurs?|blenders?|grille pains?|fers? a repasser|eviers?|hottes?|televiseurs?|tv|climatiseurs?|cameras?|cocottes?|poeles?|casques?|barbeques?|barbecues?|congelateurs?|seche linges?)\b")
-_BRAND_PATTERNS = [(brand, re.compile(r"\b" + (r"golden ?star" if brand == "golden star" else re.escape(brand)) + r"\b")) for brand in _BRANDS]
+_SPELLINGS = {"golden star": "golden ?star", "delonghi": "de ?longhi", "goldvision": "gold ?vision"}
+_BRAND_PATTERNS = [(brand, re.compile(r"\b" + _SPELLINGS.get(brand, re.escape(brand)) + r"\b"))
+                   for brand in (*_BRANDS, *_EXTRA_BRANDS)]
 _REFERENCE_TOKEN = re.compile(r"[a-z0-9]+(?:[-./][a-z0-9]+)*")
-_SPEC_TOKEN = re.compile(r"(?:\d+(?:[.,]\d+)?(?:kg|g|l|litres?|cm|mm|w|kw|btu|tr|trs|rpm|couverts?|programmes?|feux|portes?)|\d+(?:x\d+)+(?:cm|mm)?)")
+_SPEC_TOKEN = re.compile(r"(?:\d+(?:[.,]\d+)?(?:kg|g|ml|l|litres?|cm|mm|w|watts?|kw|btu|btuh|tr|trs|rpm|couverts?|programmes?|feux|portes?|bars?|vitesses?|pieces?|fonctions?|places?|volts?|hz|db|en\d+|in\d+)|\d+(?:x\d+)+(?:cm|mm)?|(?:serie|classe|ref|sku|model|modele)\d+)")
 _CAPACITY = re.compile(r"\b(\d+(?:[.,]\d+)?)\s*(kg|litres?|l|couverts?)\b")
 _FINISHES = {
     "blanc": "white", "blanche": "white", "white": "white",
@@ -51,22 +72,43 @@ _FINISHES = {
 }
 
 
-def prepare_listing(row: dict[str, Any]) -> dict[str, Any]:
+def valid_gtin(value: str) -> bool:
+    """Validate the full trade item number, including its GS1 check digit."""
+    return (len(value) in (8, 12, 13, 14) and value.isascii() and value.isdigit()
+            and len(set(value)) > 1
+            and sum(int(digit) * (3 if i % 2 else 1) for i, digit in enumerate(reversed(value))) % 10 == 0)
+
+
+def valid_model_reference(value: str | None) -> bool:
+    """Reject category names, dimensions, power ratings and unverified numeric SKUs."""
+    ref = normalize_reference(value) or ""
+    if ref.isdigit():
+        return valid_gtin(ref)
+    return (bool(re.fullmatch(r"[a-z0-9]{4,32}", ref)) and any(c.isdigit() for c in ref)
+            and not _SPEC_TOKEN.fullmatch(ref))
+
+
+def prepare_listing(row: dict[str, Any], *, expanded: bool = False) -> dict[str, Any]:
     """Keep raw evidence and distinguish exclusions from unresolved metadata."""
     result = dict(row)
     title = normalize_text(row.get("raw_title")) or ""
     raw_title = str(row.get("raw_title") or "").casefold()
     flags: list[str] = []
-    categories = [name for name, pattern in _CATEGORY_PATTERNS if pattern.search(title)]
+    # 'Four micro-ondes' is one appliance; 'four combiné et micro-ondes' is ambiguous.
+    category_text = re.sub(r"\bfours? (?=micro ?ondes?\b)", "", title) if expanded else title
+    categories = [name for name, pattern in _CATEGORY_PATTERNS if pattern.search(category_text)]
+    if expanded:
+        categories.extend(name for name, pattern in _EXTRA_PATTERNS if pattern.search(title))
     if row.get("source_type") != "retailer":
         status, reason = "excluded", "not_a_retailer_offer"
     elif _CONDITION.search(title):
         status, reason = "excluded", "used_refurbished_or_open_box"
     elif _BUNDLE.search(title) or _BUNDLE.search(raw_title):
         status, reason = "excluded", "bundle"
-    elif _ACCESSORY.search(title):
+    elif _ACCESSORY.search(title) or (expanded and re.search(
+            r"\b(?:pour (?:aspirateur|micro ondes|cafetiere|fer a repasser)|sacs? aspirateurs?|accessoires?|pieces detachees)\b", title)):
         status, reason = "excluded", "accessory"
-    elif _MICROWAVE.search(title):
+    elif not expanded and _MICROWAVE.search(title):
         # Combined microwave/oven titles require inspection, not silent inclusion.
         status, reason = ("review", "microwave_oven_ambiguous") if categories else ("excluded", "out_of_scope")
     elif len(categories) > 1:
@@ -82,10 +124,13 @@ def prepare_listing(row: dict[str, Any]) -> dict[str, Any]:
     raw_brand = normalize_text(row.get("raw_brand"))
     if raw_brand == "goldenstar":
         raw_brand = "golden star"
-    title_brands = {brand for brand, pattern in _BRAND_PATTERNS if pattern.search(title)}
+    elif raw_brand in {"de longhi", "gold vision"}:
+        raw_brand = raw_brand.replace(" ", "")
+    brands = (*_BRANDS, *_EXTRA_BRANDS) if expanded else _BRANDS
+    title_brands = {brand for brand, pattern in _BRAND_PATTERNS if brand in brands and pattern.search(title)}
     # A longer brand name subsumes its own shorter word (General Electric).
     title_brands = {brand for brand in title_brands if not any(brand != other and brand in other for other in title_brands)}
-    brand = raw_brand if raw_brand in _BRANDS else next(iter(title_brands)) if len(title_brands) == 1 else None
+    brand = raw_brand if raw_brand in brands else next(iter(title_brands)) if len(title_brands) == 1 else None
     if brand is None:
         flags.append("brand_unresolved")
     elif title_brands and title_brands != {brand}:
@@ -93,8 +138,7 @@ def prepare_listing(row: dict[str, Any]) -> dict[str, Any]:
     explicit_reference = normalize_reference(row.get("raw_model"))
     references = {
         normalize_reference(token) for token in _REFERENCE_TOKEN.findall(raw_title)
-        if len(token) >= 4 and any(c.isalpha() for c in token)
-        and any(c.isdigit() for c in token) and not _SPEC_TOKEN.fullmatch(normalize_reference(token) or "")
+        if valid_model_reference(token)
     }
     reference = explicit_reference or (next(iter(references)) if len(references) == 1 else None)
     reference_source = "raw_model" if explicit_reference else "title_inferred" if reference else None
@@ -102,6 +146,8 @@ def prepare_listing(row: dict[str, Any]) -> dict[str, Any]:
         flags.append("reference_unresolved")
     capacity_text = str(row.get("raw_capacity") or row.get("raw_title") or "").casefold()
     expected_unit = {"washing_machine": "kg", "dishwasher": "places", "refrigerator": "l", "oven": "l", "cooker": "l"}.get(category)
+    if category in {"microwave", "freezer", "blender", "air_fryer", "coffee_machine", "vacuum_cleaner"}:
+        expected_unit = "l"
     capacities = set()
     for amount, unit in _CAPACITY.findall(capacity_text):
         unit = "kg" if unit == "kg" else "places" if unit.startswith("couvert") else "l"
@@ -121,7 +167,7 @@ def prepare_listing(row: dict[str, Any]) -> dict[str, Any]:
         prepared_reference=reference, reference_source=reference_source,
         prepared_capacity=capacity, capacity_unit=expected_unit if capacity is not None else None,
         finish_tokens="|".join(finishes), scope_status=status, scope_reason=reason,
-        review_flags="|".join(flags), preparation_rule=RULE_VERSION,
+        review_flags="|".join(flags), preparation_rule="matching_review_expanded_v1" if expanded else RULE_VERSION,
     )
     return result
 

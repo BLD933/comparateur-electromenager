@@ -1,238 +1,853 @@
 """Local, read-only appliance comparison app. Run: streamlit run app.py."""
 
+import csv
+from datetime import date, timedelta
 from html import escape
+from io import StringIO
 import json
+import math
 import os
-from pathlib import Path
+import re
 
-import folium
+from pathlib import Path
+import sqlite3
+
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
-from streamlit_folium import st_folium
 
 from appliance_compare.app_data import (
-    UNKNOWN_PREDICTION,
-    comparable_offers,
-    filter_offers,
-    load_catalog,
-    load_verified_stores,
-    FUTURE_ABOVE_MARKET_FENCE_TEXT,
-    FUTURE_ABOVE_MARKET_NOT_CALCULABLE,
-    future_above_market_display,
-    future_above_market_prediction,
-    promotion_depth_display,
-    offer_table,
+    PROVISIONAL_STATUS, catalog_snapshot_paths, declared_group_coverage, load_matching_advisor,
+    provisional_prices, FUTURE_ABOVE_MARKET_FENCE_TEXT, capacity_label, catalog_cards, filter_offers, shopper_offers,
+    format_price, future_above_market_display, future_above_market_prediction, listing_history,
+    load_catalog, next_check_prediction, offer_table, promotion_depth_display,
+    resolve_catalog_snapshot, search_results,
 )
+from appliance_compare.presentation import (
+    CATEGORY_NAMES, add_prices, cents, draw, french_date, identity, observation, percent, retailer_label,
+)
+from appliance_compare.branches import STORE_NOTICE, show_stores
+from appliance_compare.laboratory import reset_lab_state, show_replay
+from appliance_compare.review_audit import discovery_score, show_review_audit
+from appliance_compare.shopping_search import parse_search, suggest_search
+from appliance_compare.shortlist import prepare_lists, show_actions, show_lists
+from appliance_compare.thresholds import show_thresholds
+from appliance_compare.storefront import illustration, showroom, vector
 
 ROOT = Path(__file__).resolve().parent
-CATEGORY_NAMES = {"refrigerator": "Refrigerators", "washing_machine": "Washing machines",
-                  "dishwasher": "Dishwashers", "oven": "Ovens", "cooker": "Cookers"}
+
+
+SORTS = ("Plusieurs prix d’abord", "Prix croissant", "Prix décroissant", "Plus d’enseignes")
+DEFAULTS = dict(query="", category="", brand="", capacity="", energy="", available_only=True,
+                bounds=None, min_retailers=1, sort=SORTS[0])
+
+
+def file_stamp(path):
+    try:
+        info = path.stat()
+        return info.st_mtime_ns, info.st_size
+    except FileNotFoundError:
+        return None
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def cached_catalog(root, annotations, stamps, snapshot, sorts):
+    catalog = load_catalog(root, annotations, snapshot=snapshot)
+    catalog["provisional_prices"] = provisional_prices(catalog)
+    catalog["facets"] = facets(catalog, sorts)
+    return catalog
+
+
+def safe_fiche_parameter(value):
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", value) is not None
+
+
+def current_catalog(annotations):
+    snapshot = resolve_catalog_snapshot()
+    paths = catalog_snapshot_paths(ROOT, snapshot)
+    files = [paths["primary_offer_listings"], paths["scoped_listings"], paths["summary"], paths["db"]]
+    if annotations:
+        files.append(annotations)
+    # Streamlit does not invalidate a cached function when a helper's UI options change.
+    catalog = cached_catalog(ROOT, annotations, tuple(file_stamp(p) for p in files), snapshot, SORTS)
+    catalog["matching_advisor"] = load_matching_advisor(str(ROOT))
+    return catalog
+
+
+def prepare_shopping(catalog):
+    state = st.session_state
+    state.setdefault("filters", DEFAULTS.copy())
+    state.setdefault("page", 0)
+    prepare_lists(catalog)
+    if "pending_search" in state:
+        raw = state.pop("pending_search").strip()
+        parsed = parse_search(raw, catalog["offers"])
+        if set(parsed) == {"query"} and raw.isascii():
+            parsed["query"] = raw
+        state.filters["query"] = ""
+        state.filters.update(parsed)
+        state.last_search = raw
+    ids = {r["listing_id"] for r in catalog["offers"]}
+    if state.get("detail_id") not in ids:
+        state.detail_id = None
+    state.recent_ids = [i for i in state.get("recent_ids", []) if i in ids][:3]
+    for name, choices in catalog["facets"].items():
+        if state.filters[name] not in choices:
+            state.filters[name] = DEFAULTS[name]
+            state.page = 0
+            state.detail_id = None
+
+
+def start_search(query="", category="", bounds=None):
+    navigate("Produits")
+    st.session_state.filters = dict(DEFAULTS, category=category, bounds=bounds)
+    st.session_state.last_search = query
+    if query:
+        st.session_state.pending_search = query
+    st.session_state.page = 0
+
+
+def submit_home():
+    start_search(st.session_state.home_query.strip())
+
+
+def open_listing(identity, filters=None):
+    state = st.session_state
+    origin = state.get("store_origin")
+    state.initial_possible = origin[1] if origin and origin[0] == identity else True
+    state.offer_filters = filters
+    navigate("Produits")
+    state.detail_id = identity
+    state.recent_ids = [identity] + [i for i in state.recent_ids if i != identity][:2]
+
+
+def change_filter(name):
+    state = st.session_state
+    if name == "bounds":
+        bounds = (state.min_dh, state.max_dh)
+        state.filters[name] = None if bounds == (None, None) else bounds
+    elif name == "query":
+        state.pending_search = state.search_query
+    else:
+        state.filters[name] = state["search_" + name]
+    state.page = 0
+    state.detail_id = None
+
+
+def facets(catalog, sorts=SORTS):
+    rows = catalog["offers"]
+    categories = {r["prepared_category"] for r in rows}
+    maximum = max((c["retailer_count"] for c in catalog_cards(catalog, {})), default=1)
+    return {
+        "category": [""] + [c for c in CATEGORY_NAMES if c in categories],
+        "brand": [""] + sorted({r["normalized_brand"] for r in rows} - {""}),
+        "capacity": [""] + sorted({capacity_label(r) for r in rows} - {""}),
+        "energy": [""] + sorted({r.get("raw_energy_class", "") for r in rows} - {""}),
+        "sort": sorts if maximum > 1 else sorts[:-1], "min_retailers": list(range(1, maximum + 1)),
+    }
+
+
+def show_filters(catalog):
+    filters = st.session_state.filters
+    options = catalog["facets"]
+
+    def widget(name):
+        key = "search_" + name
+        st.session_state[key] = filters[name]
+        return dict(key=key, on_change=change_filter, args=(name,))
+
+    def choose(column, name, label):
+        if len(options[name]) > 1:
+            column.selectbox(label, options[name], format_func=lambda x: str(CATEGORY_NAMES.get(x, x)) if x else "Toutes",
+                             **widget(name))
+
+    with st.container(key="filters"):
+        st.text_input("Recherche", placeholder="Marque, appareil ou référence", **widget("query"),
+                      label_visibility="collapsed")
+        with st.expander("Filtres et tri"):
+            left, right = st.columns(2)
+            choose(left, "category", "Catégorie")
+            choose(left, "sort", "Trier par")
+            choose(right, "brand", "Marque")
+            choose(left, "capacity", "Capacité")
+            choose(right, "energy", "Classe énergétique")
+            choose(left, "min_retailers", "Minimum d’enseignes pour un même modèle confirmé")
+            right.checkbox("Offres disponibles avec prix uniquement", **widget("available_only"))
+            low, high = filters["bounds"] or (None, None)
+            for col, key, label, value in ((left, "min_dh", "Prix minimum", low), (right, "max_dh", "Prix maximum", high)):
+                st.session_state[key] = value
+                col.number_input(label + " (DH)", value=None, min_value=0.0, step=1.0, format="%.2f",
+                                 placeholder="Sans limite", key=key, on_change=change_filter, args=("bounds",))
+        if st.session_state.get("last_search") and st.session_state.last_search != filters["query"]:
+            st.caption("Recherche saisie : " + st.session_state.last_search)
+        if filters != DEFAULTS:
+            with st.container(key="chips"):
+                for name, value in filters.items():
+                    if name != "query" and value != DEFAULTS[name]:
+                        st.button(filter_label(name, value) + " ×", key="remove_" + name,
+                                  on_click=remove_filter, args=(name,))
+                st.button("Réinitialiser", on_click=start_search, key="reset")
+    if low is not None and high is not None and high < low:
+        st.warning("Le prix minimum doit être inférieur ou égal au prix maximum.")
+        return False
+    return True
+
+
+def remove_filter(name):
+    st.session_state.filters[name] = DEFAULTS[name]
+    st.session_state.last_search = ""
+    st.session_state.page = 0
+
+
+def filter_label(name, value):
+    if name == "bounds":
+        low, high = value
+        return " · ".join(f"{prefix} {v:g} DH" for prefix, v in (("Min.", low), ("Max.", high)) if v is not None)
+    if name == "min_retailers":
+        return f"{value} enseignes ou plus"
+    if name == "available_only":
+        return "Indisponibles incluses"
+    return str(CATEGORY_NAMES.get(value, value))
+
+
+def recommended(catalog, selected=None, filters=None):
+    scope = dict(filters or {}, available_only=True)
+    if selected:
+        scope["category"] = selected["prepared_category"]
+    ranked = []
+    for card in search_results(catalog, scope):
+        row = card["selected"]
+        score = discovery_score(row)
+        if score < 65:
+            continue
+        if selected:
+            if any(r["listing_id"] == selected["listing_id"] for r in card["members"]):
+                continue
+            if not row["prepared_reference"] or row["prepared_reference"] == selected["prepared_reference"]:
+                continue
+            if capacity_label(selected) and capacity_label(selected) == capacity_label(row):
+                score += 25
+            if cents(selected):
+                score -= min(30, 30 * abs(cents(row) / cents(selected) - 1))
+        priority = (card["retailer_count"] > 1, bool(card["possible"])) if not selected else ()
+        ranked.append(((priority, score, row["observed_at_utc"]), card))
+    seen = set()
+    for _, card in sorted(ranked, key=lambda item: item[0], reverse=True):
+        row = card["selected"]
+        key = row["prepared_reference"] if selected else row["prepared_category"]
+        if key not in seen:
+            seen.add(key)
+            yield card
+
+
+def show_home(catalog: dict) -> None:
+    available = filter_offers(catalog["offers"])
+    picks = list(recommended(catalog))
+    example = None
+    if picks and (picks[0]["retailer_count"] > 1 or picks[0]["selected"]["listing_id"] in catalog["provisional_prices"]):
+        example = picks.pop(0)
+    with st.container(key="showcase"):
+        hero = st.container(key="hero")
+        if example:
+            with st.container(key="example"):
+                show_price_card(example, "example", catalog)
+        else:
+            st.html(showroom())
+    with hero:
+        st.html('<h1>Comparez les prix de l’électroménager au Maroc</h1>'
+                '<p>Recherchez un modèle pour voir les prix par enseigne, leur évolution et les magasins proches.</p>')
+        with st.form("home_search", border=False):
+            field, submit = st.columns([4, 1])
+            field.text_input("Rechercher un appareil", key="home_query", label_visibility="collapsed",
+                             placeholder="Marque, référence ou type d’appareil")
+            submit.form_submit_button("Rechercher", type="primary", on_click=submit_home,
+                                      use_container_width=True)
+        with st.container(key="suggestions"):
+            st.caption("Essayez")
+            for term in ("SMS46NI20V", "Four Bosch", "تلاجة"):
+                st.button(term, key=f"quick_{term}", on_click=start_search, args=(term,))
+    with st.container(key="browse"):
+        st.header("Catégories", anchor=False)
+        st.button("Tout le catalogue", key="all_products", on_click=start_search)
+    with st.container(key="categories"):
+        for category, name in CATEGORY_NAMES.items():
+            count = sum(r["prepared_category"] == category for r in available)
+            if not count:
+                continue
+            with st.container(key=f"tile_{category}"):
+                st.html(illustration(category))
+                st.button(name, key=f"category_{category}", use_container_width=True,
+                          on_click=start_search, kwargs={"category": category})
+                st.html(f'<div class="meta">{count} offre{"s" if count != 1 else ""}</div>')
+    if not catalog["offers"]:
+        st.info("Aucune offre disponible pour le moment.")
+        return
+    by_id = {row["listing_id"]: row for row in catalog["offers"]}
+    if st.session_state.recent_ids:
+        st.header("Consultés récemment", anchor=False)
+        recent = [by_id[i] for i in st.session_state.recent_ids]
+        show_cards([{"selected": r, "members": [r]} for r in recent], "recent", catalog)
+    if picks:
+        st.header("À découvrir", anchor=False)
+        show_cards(picks[:3], "discover", catalog)
+    st.header("Par budget", anchor=False)
+    with st.container(key="budgets"):
+        for index, (label, bounds) in enumerate([("Moins de 2 000 DH", (None, 1999.99)),
+                                                ("2 000 à 4 000 DH", (2000., 4000.)),
+                                                ("4 000 à 7 000 DH", (4000., 7000.)),
+                                                ("Plus de 7 000 DH", (7000.01, None))]):
+            st.button(label, key=f"budget_{index}", on_click=start_search, kwargs={"bounds": bounds},
+                      use_container_width=True)
+
+
+def priced_rows(rows):
+    return sorted((r for r in rows if r["usable_available_offer"] == "1" and cents(r)),
+                  key=lambda r: (cents(r), r["listing_id"]))
+
+
+def price_line(row, *, best=False):
+    amount = format_price(cents(row)) if row["usable_available_offer"] == "1" else "Prix indisponible"
+    return (f'<div class="price-line"><strong>{escape(retailer_label(row["retailer_id"]))}</strong>'
+            f'<strong class="amount{" good" if best else ""}">{amount}</strong>'
+            f'<div class="meta">{observation(row)}</div></div>')
+
+
+def price_gap(prices):
+    spread = cents(prices[-1]) - cents(prices[0])
+    return "Écart entre les offres : " + (format_price(spread) if spread else "prix identiques")
+
+
+def show_price_card(card, section, catalog):
+    row = card["selected"]
+    listing_id = row["listing_id"]
+    category = row["prepared_category"]
+    specs = [CATEGORY_NAMES.get(category, category), capacity_label(row)]
+    prices = priced_rows(card["members"])
+    possible = card.get("possible", catalog["provisional_prices"].get(listing_id, [])[:1])
+    heading = (f'<div class="model"><div class="picture {category}">{illustration(category)}</div>'
+               f'<div><div class="name">{escape(identity(row))}</div>'
+               f'<div class="meta">{escape(" · ".join(filter(None, specs)))}</div></div></div>')
+    if len(prices) > 1:
+        lines = f'<strong class="good">Meilleur prix observé sur {len(prices)} enseignes</strong>'
+        lines += "".join(price_line(r, best=cents(r) == cents(prices[0])) for r in prices)
+        lines += f'<div class="meta">{price_gap(prices)}</div>'
+    else:
+        lines = price_line(row)
+    if possible:
+        lines += '<div class="caution">Même référence · modèle à confirmer</div>'
+        lines += "".join(price_line(lead) for lead in possible)
+    st.html(heading + lines)
+    filters = None
+    if section == "results":
+        filters = st.session_state.filters
+    elif section == "similar":
+        filters = st.session_state.get("offer_filters")
+    st.button("Voir les offres", key=f"open_{section}_{listing_id}", on_click=open_listing,
+              args=(listing_id, filters), type="primary", use_container_width=True)
+    if section in ("results", "similar"):
+        if possible or len(prices) > 1:
+            st.caption("Offre sélectionnée : " + retailer_label(row["retailer_id"]))
+        show_actions(row, section)
+
+
+def show_cards(cards: list[dict], section: str, catalog: dict) -> None:
+    with st.container(key=f"grid_{section}"):
+        for card in cards:
+            with st.container(key=f'card_{section}_{card["selected"]["listing_id"]}'):
+                show_price_card(card, section, catalog)
+
+
+def turn_page(page):
+    st.session_state.page = page
+
+
+def show_products(catalog: dict) -> None:
+    state = st.session_state
+    if state.detail_id:
+        selected = next(r for r in catalog["offers"] if r["listing_id"] == state.detail_id)
+        show_detail(catalog, selected)
+        return
+    st.title("Comparer les prix", anchor=False)
+    show_lists(catalog, open_listing)
+    if not show_filters(catalog):
+        return
+    results = search_results(catalog, state.filters)
+    last = max(0, (len(results) - 1) // 12)
+    state.page = page = max(0, min(last, state.page))
+    if not results:
+        st.info("Aucune fiche ne correspond à ces filtres.")
+        query = state.get("last_search") or state.filters["query"]
+        for i, suggestion in enumerate(suggest_search(query, catalog["offers"])[:3]):
+            st.button("Essayer : " + suggestion, key=f"suggest_{i}", on_click=start_search, args=(suggestion,))
+        return
+    st.header(f"{len(results)} résultat{'s' if len(results) > 1 else ''}", anchor=False)
+    show_cards(results[page * 12:(page + 1) * 12], "results", catalog)
+    if not last:
+        return
+    with st.container(key="pages"):
+        st.button("Précédent", disabled=page == 0, on_click=turn_page, args=(page - 1,))
+        st.write(f"{page + 1} / {last + 1}")
+        st.button("Suivant", disabled=page == last, on_click=turn_page, args=(page + 1,))
+
+
+def show_detail(catalog: dict, selected: dict) -> None:
+    st.button("Retour aux résultats", on_click=navigate, key="back")
+    if st.query_params.get("fiche") != selected["listing_id"]:
+        st.query_params["fiche"] = selected["listing_id"]
+    filters = st.session_state.get("offer_filters")
+    compatible, conflicts, filtered = shopper_offers(selected, catalog, filters)
+    primary = [r for r in compatible if r["match_status"] in ("Selected listing", "Human-confirmed declaration")]
+    usable = priced_rows(primary)
+    retailer_count = len({r["retailer_id"] for r in usable})
+    best = usable[0] if usable else selected
+    category = selected["prepared_category"]
+    snapshot = catalog.get("snapshot")
+    with st.container(key="product_intro"):
+        specs = [CATEGORY_NAMES.get(category, category), capacity_label(selected)]
+        if selected.get("raw_energy_class"):
+            specs.append("Classe " + selected["raw_energy_class"])
+        st.html(f'<div class="model"><div class="picture {category}">{illustration(category)}</div>'
+                f'<div><h1>{escape(identity(selected))}</h1>'
+                f'<div class="meta">{escape(" · ".join(filter(None, specs)))}</div>'
+                '<a class="history-link" href="#quand-acheter">Historique des prix</a></div></div>')
+        st.button("Voir la carte des magasins", key="nearby", on_click=navigate,
+                  args=("Magasins",), use_container_width=True)
+    with st.container(key="decision"):
+        offers, timing = st.columns([1.55, 1], gap="large")
+    with offers:
+        st.header("Où acheter ?", anchor=False)
+        if retailer_count > 1:
+            st.html(f'<div class="best-price"><div>Meilleur prix observé sur {retailer_count} enseignes'
+                    f'<div class="price good">{format_price(cents(best))}</div>'
+                    f'<strong>{escape(retailer_label(best["retailer_id"]))}</strong></div>'
+                    f'<div>{price_gap(usable)}</div></div>')
+        elif usable and any(r["match_status"] == PROVISIONAL_STATUS and r["usable_available_offer"] == "1"
+                            for r in compatible):
+            st.caption("Même référence, mais modèle non confirmé. Vérifiez la capacité et la finition avant de choisir.")
+        elif usable:
+            st.caption("Une seule offre avec un prix disponible au relevé.")
+        else:
+            st.caption("Aucun prix disponible pour cette fiche au dernier relevé.")
+        if filtered:
+            st.button("Voir aussi les offres hors filtres", key="all_offers", on_click=open_listing,
+                      args=(selected["listing_id"],))
+        show_offer_rows(compatible)
+        st.caption("Prix en ligne au relevé. Vérifiez les frais de livraison, les taxes et les coupons chez l’enseigne.")
+    with timing:
+        st.header("Quand acheter ?", anchor="quand-acheter")
+        seller = retailer_label(selected["retailer_id"])
+        st.write("Historique insuffisant pour prévoir une baisse d’au moins 10 % dans les 15 prochains jours au Maroc.")
+        st.subheader("Prix relevés chez " + seller, anchor=False)
+        show_history(selected, snapshot)
+        if selected["usable_available_offer"] == "1" and cents(selected) > 1:
+            target = cents(selected) * 9 // 10
+            st.html(f'<div class="target"><strong>Repère pour une baisse de 10 % chez {escape(seller)}</strong>'
+                    f'<div class="price">{format_price(target)} ou moins</div>'
+                    f'<div class="meta">Seuil calculé sur {format_price(cents(selected))}, pas une prévision.</div></div>')
+        if st.checkbox("Indicateurs expérimentaux", key="show_experiments"):
+            show_price_outlook(selected["listing_id"], snapshot)
+            show_future_above_market(selected["listing_id"], snapshot)
+            st.button("Explorer la démonstration internationale", on_click=navigate, args=("Prédictions",))
+    with offers:
+        if conflicts:
+            with st.expander(f"Variantes exclues ({len(conflicts)})"):
+                show_offers(conflicts)
+        with st.container(key="model_actions"):
+            st.caption("Offre sélectionnée : " + retailer_label(selected["retailer_id"]))
+            show_actions(selected, "detail")
+    st.caption(STORE_NOTICE + " Pour partager cette fiche, copiez l’adresse de la page.")
+    alternatives = list(recommended(catalog, selected, filters))[:3]
+    if alternatives:
+        st.header("Autres modèles à comparer", anchor=False)
+        st.caption("Même catégorie, avec priorité à la capacité et au prix proches. Ce ne sont pas des offres équivalentes.")
+        show_cards(alternatives, "similar", catalog)
+
+
+STATUS_LABELS = {"Selected listing": "Fiche sélectionnée", "Human-confirmed declaration": "Même modèle confirmé",
+                 PROVISIONAL_STATUS: "À confirmer", "Conflicting variant — do not compare": "Variante exclue"}
 
 
 def show_offers(rows: list[dict]) -> None:
-    st.dataframe(pd.DataFrame(offer_table(rows)), hide_index=True, use_container_width=True,
-                 column_config={
-                     "Retailer": st.column_config.TextColumn("Retailer", width=110),
-                     "Title": st.column_config.TextColumn("Title", width=240),
-                     "Reference": st.column_config.TextColumn("Reference", width=110),
-                     "Price (MAD)": st.column_config.NumberColumn("Price (MAD)", format="%.2f MAD", width=105),
-                     "Promotion vs prix barré": st.column_config.TextColumn("Promotion vs prix barré", width=130),
-                     "Availability": st.column_config.TextColumn("Availability", width=95),
-                     "Observed (UTC)": st.column_config.TextColumn("Observed (UTC)", width=150),
-                     "Match status": st.column_config.TextColumn("Match status", width=190),
-                     "Evidence flags": st.column_config.TextColumn("Evidence flags", width=120),
-                     "Source": st.column_config.LinkColumn("Retailer page", display_text="Open", width=110)})
+    values = [{"Enseigne": retailer_label(r["retailer_id"]), "Titre": r["raw_title"],
+               "Référence": r["prepared_reference"],
+               "Prix": format_price(cents(r) if r["usable_available_offer"] == "1" else None),
+               "Remise sur prix barré": offer["Promotion vs prix barré"].replace(".", ","),
+               "Relevé": observation(r), "Statut": STATUS_LABELS[r["match_status"]],
+               "Indices": r["match_flags"], "Source": r["product_url"]}
+              for r, offer in zip(rows, offer_table(rows))]
+    st.dataframe(values, hide_index=True, use_container_width=True,
+                 column_config={"Source": st.column_config.LinkColumn("Source", display_text="Voir l’offre")})
 
 
-def show_future_above_market(listing_id: str) -> None:
-    with st.container(border=True, key="future_above_market"):
-        st.subheader("Position marché à venir (exploratoire)")
-        try:
-            prediction = future_above_market_prediction(ROOT, listing_id)
-        except Exception:
-            prediction = None
-        display = future_above_market_display(prediction)
-        if display["available"]:
+def show_offer_rows(rows: list[dict]) -> None:
+    unavailable = []
+    for provisional in (False, True):
+        group = [r for r in rows if (r["match_status"] == PROVISIONAL_STATUS) == provisional]
+        if provisional and group:
+            if not st.checkbox(f"Inclure les offres à confirmer ({len(group)})",
+                               value=st.session_state.get("initial_possible", True), key="show_provisional_offers",
+                               help="Même référence, modèle non vérifié. Ces prix sont exclus du calcul des écarts."):
+                break
+        for row in priced_rows(group):
+            show_offer(row)
+        unavailable.extend(r for r in group if r["usable_available_offer"] != "1")
+    if unavailable:
+        with st.expander(f"Offres sans prix disponible ({len(unavailable)})"):
+            for row in unavailable:
+                show_offer(row)
+
+
+def show_offer(row):
+    provisional = row["match_status"] == PROVISIONAL_STATUS
+    available = row["usable_available_offer"] == "1"
+    with st.container(key=f'offer_{row["listing_id"]}'):
+        info, action = st.columns([3, 1])
+        status = STATUS_LABELS[row["match_status"]]
+        info.html(f'<div class="quote"><strong>{escape(retailer_label(row["retailer_id"]))}</strong>'
+                  f'<strong class="amount">{format_price(cents(row)) if available else "Prix indisponible"}</strong></div>'
+                  f'<div class="meta">{observation(row)}</div>'
+                  f'<span class="{"caution" if provisional else "meta"}">{status}</span>')
+        action.link_button("Vérifier" if provisional else "Voir l’offre", row["product_url"], use_container_width=True,
+                           type="primary" if not provisional and available else "secondary")
+        if row["match_status"] != "Selected listing":
+            info.button("Voir l’historique chez " + retailer_label(row["retailer_id"]),
+                        key="choose_" + row["listing_id"], on_click=open_listing,
+                        args=(row["listing_id"], st.session_state.get("offer_filters")))
+        # Unavailable rows already sit in a disclosure; Streamlit cannot nest expanders.
+        details = st.expander("Détails de l’offre") if available else st.container()
+        with details:
+            st.html(f'<div>{escape(row["raw_title"])}</div>')
+            flags = " | ".join(filter(None, [row["match_flags"], row["review_flags"]]))
+            st.caption(f"Référence : {row['prepared_reference'].upper() or 'Inconnue'}")
+            st.caption(f"Horodatage UTC : {row['observed_at_utc']} · Indices : {flags or 'Aucun'}")
+            advisory = row.get("matching_advisory")
+            if advisory:
+                value = f"{advisory['value'] * 100:.1f}".replace(".", ",")
+                kind = "probabilité" if advisory["kind"] == "probability" else "similarité"
+                st.caption(f"Signal expérimental du modèle d’appariement : {value} % ({kind}). "
+                           "Il aide à trier les vérifications et ne confirme jamais l’équivalence.")
+            depth = promotion_depth_display(row)
+            if depth["present"]:
+                discount = f"{depth['discount_pct']:.1f}".replace(".", ",")
+                struck = format_price(int(float(row["struck_price_mad_cents"])))
+                st.caption(f"Prix barré affiché : {struck}. Remise de {discount} % au relevé. "
+                           "Cette remise ne prédit pas une baisse future.")
+                if depth["badge"]:
+                    st.write("Remise affichée d’au moins 10 % sur le prix barré")
+            else:
+                st.caption(depth["text"])
+
+
+def model_note(result):
+    return f"Référence : {french_date(result['baseline_date'])} UTC · Règle : {result['rule_version']}"
+
+
+def show_price_outlook(listing_id: str, snapshot: str | None = None) -> None:
+    st.subheader("Baisse d’au moins 10 % au prochain contrôle (1–3 jours)", anchor=False)
+    st.caption("Indicateur exploratoire non validé, distinct de l’horizon à 15 jours. Aucun conseil d’achat.")
+    try:
+        result = next_check_prediction(ROOT, listing_id, snapshot=snapshot)
+        if result is None:
+            st.warning("Inconnu : historique vérifié insuffisant pour estimer une baisse.")
+            return
+        if not 0 <= result["probability"] <= 1:
+            raise ValueError
+        st.write(f"{percent(result['probability'])} · {model_note(result)}")
+    except Exception:
+        st.warning("Impossible de charger le modèle de baisse au prochain contrôle.")
+
+
+def show_future_above_market(listing_id: str, snapshot: str | None = None) -> None:
+    st.subheader("Position marché à venir", anchor=False)
+    st.caption(FUTURE_ABOVE_MARKET_FENCE_TEXT)
+    try:
+        result = future_above_market_prediction(ROOT, listing_id, snapshot=snapshot)
+        display = future_above_market_display(result)
+        if not display["available"]:
             st.caption(display["text"])
-            st.caption(f"Baseline {prediction['baseline_date']} · rule {prediction['rule_version']}")
+            return
+        if not 0 <= display["probability"] <= 1:
+            raise ValueError
+        st.write(f"{percent(display['probability'])} · {model_note(result)}")
+    except Exception:
+        st.warning("Impossible de charger le modèle de position marché.")
+
+
+@st.cache_data(show_spinner=False, max_entries=128)
+def cached_history(root, listing_id, observed, stamp, snapshot):
+    return listing_history(root, {"listing_id": listing_id, "observed_at_utc": observed}, snapshot=snapshot)
+
+
+def show_history(selected, snapshot: str | None = None):
+    try:
+        snapshot_name = resolve_catalog_snapshot(snapshot)
+        stamp = file_stamp(catalog_snapshot_paths(ROOT, snapshot_name)["db"])
+        points = cached_history(ROOT, selected["listing_id"], selected["observed_at_utc"], stamp, snapshot_name)
+    except (OSError, ValueError):
+        points = []
+    if points:
+        days = {date.fromisoformat(day) for day, _ in points}
+        missing = (max(days) - min(days)).days + 1 - len(days)
+        complete = sum(all(day + timedelta(days=i) in days for i in range(1, 16)) for day in days)
+        if len(days) == 1:
+            st.write(f"Un seul relevé : {format_price(points[0][1])} le {french_date(points[0][0])}.")
+        elif len({value for _, value in points}) == 1:
+            st.write(f"Même prix aux {len(days)} relevés : {format_price(points[0][1])}.")
         else:
-            st.caption(display["text"])
-            st.caption(FUTURE_ABOVE_MARKET_FENCE_TEXT)
+            st.write(f"De {format_price(points[0][1])} à {format_price(points[-1][1])} entre le premier et le dernier relevé.")
+        st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · Jours avec prix : {len(days)} · "
+                   f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
+    if len(points) >= 2 and len({value for _, value in points}) > 1:
+        series = pd.Series(dict(points))
+        series.index = pd.to_datetime(series.index)
+        fig = go.Figure()
+        add_prices(fig, series.asfreq("D"), "DH")
+        if (max(days) - min(days)).days < 6:
+            fig.update_xaxes(dtick=86400000)
+        draw(fig)
+        st.caption("Dernier contrôle de chaque journée UTC, uniquement si disponible à prix positif, sans interpolation.")
+    elif not points:
+        st.caption("Aucun relevé historique utilisable pour cette fiche.")
+
+
+def show_matching_study(path):
+    st.subheader("Étude d’appariement · run14 v2", anchor=False)
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        study = report["matching_evaluation"]
+        if study["status"] != "evaluated":
+            raise ValueError
+        rows = []
+        for name, model in study["models"].items():
+            folds = [r["metrics"]["f1"] for r in model["cv"]]
+            held = model["test"]["metrics"]
+            rows.append({"Méthode": name, "Plis": len(folds), "F1 moyen": score(sum(folds) / len(folds)),
+                         "F1 test": score(held["f1"]), "Précision test": score(held["precision"]),
+                         "Rappel test": score(held["recall"])})
+        groups = len(report["confirmation_intake"]["groups"])
+        pairs = study["counts"]["pairs"]
+        labels = report["price"]["supported_15_day_labels"]
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, ZeroDivisionError):
+        st.info("Étude non disponible.")
+        return
+    st.write(f"{pairs} paires · {groups} groupes déclarés · {labels} résultats de prix à 15 jours exploitables.")
+    st.caption("Étude hors catalogue run13. Validation croisée par famille de produits, puis test sur des familles "
+               "à part. Le F1 équilibre les faux rapprochements et les correspondances manquées.")
+    st.table(rows)
+    st.warning("Les déclarations incluent des revues assistées. Une référence identique peut suffire à séparer "
+               "les classes de cet échantillon. Un F1 parfait ne garantit pas la détection des variantes en magasin.")
+
+
+def show_methodology(catalog: dict | None) -> None:
+    st.title("Méthodologie", anchor=False)
+    st.header("Catalogue marocain", anchor=False)
+    if catalog is not None:
+        counts = catalog["counts"]
+        stats = [("Fiches dans le périmètre", "in_scope_listings"),
+                 ("Offres disponibles avec prix", "available_priced_offers"),
+                 ("Groupes provisoires", "provisional_exact_groups"),
+                 ("Produits déclarés par les réviseurs", "confirmed_products")]
+        for col, (label, key) in zip(st.columns(4), stats):
+            col.metric(label, counts[key])
+        st.write(f"Catalogue actif : {catalog.get('snapshot_label') or catalog.get('snapshot') or 'run13'}.")
+        annotation_env = os.environ.get("APPLIANCE_CONFIRMED_ANNOTATIONS")
+        st.write(f"Déclarations actives : {Path(annotation_env).name}." if annotation_env
+                 else "Aucune déclaration de groupe n’est active dans cette instance.")
+        st.write(f"{counts['primary_parser_accepted']} fiches acceptées par l’analyseur principal. "
+                 "Les anciens prix hors taxes ou ambigus restent en quarantaine.")
+        coverage = declared_group_coverage(catalog)
+        st.write(f"Ensembles déclarés multi-enseignes utilisables : {coverage['usable_multi_retailer_sets']} ; "
+                 f"écart au seuil de 500 : {coverage['gap_to_500_multi_usable_products']}. "
+                 "Un ensemble déclaratif n’est compté que s’il conserve au moins deux offres utilisables d’enseignes distinctes.")
+    st.write("Les pages collectées sont contrôlées avant admission. Même marque, catégorie et référence complète "
+             "ne forment qu’un groupe provisoire. Une déclaration humaine ne certifie pas l’identité du réviseur. "
+             "Les propositions automatiques ne valident aucun produit.")
+    st.write("Les relevés datés permettent de rechercher une baisse d’au moins 10 % dans les 15 jours suivants. "
+             "Une fenêtre incomplète ne prouve pas l’absence de baisse. Historique marocain insuffisant : "
+             "aucun résultat connu à 15 jours. Objectif non atteint : 500 à 1 000 produits multi-enseignes "
+             "validés indépendamment.")
+    st.caption("Disponibilité au moment du contrôle uniquement. Livraison, coupons et taxes à vérifier. "
+               "Lecture seule ; droits de publication non établis.")
+    st.subheader("Échantillon historique de chevauchement", anchor=False)
+    processed = ROOT / "data/processed"
+    try:
+        report = json.loads((processed / "matching_evaluation_overlap/report.json").read_text(encoding="utf-8"))
+        if not isinstance(report, dict) or not report.get("status") or not isinstance(report.get("counts"), dict):
+            raise ValueError
+        if report["status"] == "blocked":
+            st.info("Évaluation bloquée : les annotations indépendantes et les familles disjointes sont insuffisantes.")
+        with st.expander("Rapport de rapprochement"):
+            st.json(report, expanded=False)
+    except (OSError, ValueError):
+        st.info("Rapport de rapprochement non disponible.")
+    try:
+        raw = (processed / "exact_key_audit_overlap/priced_evidence_review/human_review.csv").read_bytes()
+        review = csv.DictReader(StringIO(raw.decode("utf-8-sig")), strict=True)
+        if not {"pair_id", "listing_id_a", "listing_id_b", "label", "reviewer"}.issubset(review.fieldnames or []):
+            raise ValueError
+        records = list(review)
+        if not records or any(None in r or None in r.values() for r in records):
+            raise ValueError
+        st.download_button("Télécharger la grille de révision", raw, file_name="human_review.csv", mime="text/csv")
+    except (OSError, ValueError, csv.Error):
+        st.info("Grille de révision non disponible.")
+    st.caption("Un audit limité aux clés identiques ne mesure pas le rappel hors échantillon. "
+               "Un même produit ne doit pas apparaître dans plusieurs partitions.")
+    if catalog is not None:
+        with st.expander("Audit des groupes et qualité des fiches"):
+            show_review_audit(ROOT, catalog)
+    show_matching_study(processed / "training_run14_v2_14/report.json")
+    st.divider()
+    st.header("Évaluation internationale", anchor=False)
+    show_evaluation(processed / "external15/report.json")
+    if st.checkbox("Comparer les alertes de 2026", key="compare_policies"):
+        from appliance_compare.thresholds import show_policy_comparison
+        show_policy_comparison(ROOT)
+    if st.checkbox("Explorer l’effet du seuil sur les alertes", key="explore_thresholds"):
+        show_thresholds(ROOT)
+
+
+NA = "Non disponible"
+
+
+def score(value):
+    if type(value) not in (int, float) or not 0 <= value <= 1:
+        return NA
+    return f"{value:.4f}".replace(".", ",")
+
+
+def show_evaluation(path):
+    st.warning("Résultats internationaux uniquement. Ces performances ne sont pas validées au Maroc.")
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        if report["status"] != "trained" or report["selected_model"] != "random_forest":
+            raise ValueError
+    except (OSError, ValueError, TypeError, KeyError):
+        st.info(NA)
+        return
+
+    def section(obj, key):
+        child = obj.get(key)
+        return child if isinstance(child, dict) else {}
+
+    panel, labels = section(report, "panel"), section(report, "labels")
+    stats = [("Relevés", panel.get("rows")), ("Produits", panel.get("products")),
+             ("Fenêtres complètes", labels.get("complete_windows")), ("Fenêtres positives", labels.get("positives"))]
+    for col, (label, value) in zip(st.columns(4), stats):
+        col.metric(label, value if type(value) is int and value >= 0 else NA)
+    st.caption("Les fenêtres se chevauchent : plusieurs fenêtres positives peuvent correspondre à une même baisse.")
+    evaluation = section(report, "evaluation")
+    holdout = section(evaluation, "chronological_holdout")
+    families = section(holdout, "by_family")
+    st.subheader("Test chronologique par famille", anchor=False)
+    st.table([{"Famille": key, "Précision moyenne": score(section(families, key).get("average_precision")),
+               "ROC-AUC": score(section(families, key).get("roc_auc"))}
+              for key in ("dummy", "logistic", "hist_gradient_boosting", "random_forest")])
+    final = section(holdout, "selected_final_model")
+    st.subheader("Random Forest v1 · modèle final", anchor=False)
+    for col, (key, label) in zip(st.columns(4), [("precision", "Précision"), ("recall", "Rappel"),
+                                                ("f1", "F1"), ("brier", "Score de Brier")]):
+        col.metric(label, score(final.get(key)))
+    matrix = final.get("confusion_matrix")
+    st.write("Matrice de confusion : réalité en lignes, prévision en colonnes.")
+    if (isinstance(matrix, list) and len(matrix) == 2 and all(isinstance(r, list) and len(r) == 2
+            and all(type(v) is int and v >= 0 for v in r) for r in matrix)):
+        names = ["Pas de baisse", "Baisse"]
+        st.table(pd.DataFrame(matrix, index=names, columns=names))
+        st.warning(f"{matrix[0][1]} fausses alertes : une alerte n’est pas une garantie de baisse.")
+    else:
+        st.info(NA)
+    st.subheader("Importance par permutation", anchor=False)
+    st.caption("Importance globale des cinq premières variables, sans interprétation causale.")
+    try:
+        values = [(r["importance_mean"], r["feature"]) for r in evaluation["permutation_importance"]]
+        if len(values) < 5 or any(type(v) not in (float, int) or not math.isfinite(v) or not isinstance(k, str)
+                                  or not k for v, k in values):
+            raise ValueError
+    except (KeyError, ValueError, TypeError, OverflowError):
+        st.info(NA)
+        return
+    x, y = zip(*sorted(values)[-5:])
+    fig = go.Figure(go.Bar(x=x, y=y, orientation="h", marker_color="#2457E6", texttemplate="%{x:.4f}"))
+    fig.update_yaxes(automargin=True)
+    draw(fig)
+
+
+PAGES = ("Accueil", "Produits", "Magasins", "Prédictions", "Méthodologie")
+PAGE_LABELS = {"Produits": "Comparer les prix", "Prédictions": "Démo 15 jours"}
+
+
+def navigate(page=None):
+    if page:
+        st.session_state.nav = page
+    state = st.session_state
+    if state.get("nav") == "Magasins" and state.get("detail_id"):
+        state.store_origin = (state.detail_id, state.get("show_provisional_offers", True))
+    else:
+        state.pop("store_origin", None)
+    state.detail_id = None
+    reset_lab_state()
+    if st.query_params:
+        st.query_params.clear()
+
 
 def main() -> None:
-    st.set_page_config(page_title="Appliance comparison", layout="wide")
-    st.title("Appliance comparison — Morocco")
-    st.caption("Research preview · snapshot run13 (December 2026) · observed online offers, not live stock or verified in-store prices.")
-    st.warning("Research preview: unconfirmed matches are explicitly provisional. Dataset publication rights are not established.")
-    st.divider()
+    st.set_page_config(page_title="SoumIQ – Comparateur d’électroménager", layout="wide")
+    st.html(f"<style>{(ROOT / 'app.css').read_text(encoding='utf-8')}</style>")
+    if "nav" not in st.session_state:
+        if st.query_params.get("mode") == "explorer":
+            st.session_state.nav = "Prédictions"
+        elif safe_fiche_parameter(st.query_params.get("fiche")):
+            st.session_state.nav = "Produits"
+            st.session_state.detail_id = st.query_params["fiche"]
+    with st.container(key="masthead"):
+        tag = vector('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">'
+                     '<path d="M2 7Q2 2 7 2H20L38 20Q40 22 37 25L25 37Q22 40 19 37L2 20Z" fill="#2055DF"/>'
+                     '<circle cx="10" cy="10" r="3" fill="white"/>'
+                     '<path d="m13 22 6 5 9-11" fill="none" stroke="white" stroke-width="3.5" '
+                     'stroke-linejoin="round" stroke-linecap="round"/></svg>', "tag")
+        st.html(f'<div class="logo">{tag}<span>Soum<b>IQ</b></span></div>')
+        page = st.radio("Navigation", PAGES, horizontal=True, key="nav", label_visibility="collapsed",
+                        format_func=lambda name: PAGE_LABELS.get(name, name), on_change=navigate)
+    if page == "Prédictions":
+        show_replay(ROOT)
+        return
+    origin = st.session_state.get("store_origin")
+    if page == "Magasins" and not origin:
+        show_stores(ROOT)
+        return
     try:
-        annotation_env = os.environ.get("APPLIANCE_CONFIRMED_ANNOTATIONS")
-        catalog = load_catalog(ROOT, Path(annotation_env) if annotation_env else None)
-    except (ValueError, KeyError, OSError) as error:
-        st.error(f"Input validation failed; comparison is disabled: {error}")
-        st.stop()
-    try:
-        stores = load_verified_stores(ROOT)
-    except (ValueError, KeyError, OSError) as error:
-        stores = []
-        st.caption(f"Store map unavailable in this deployment (raw evidence not bundled): {error}")
-    counts = catalog["counts"]
-    funnel = (("In-scope listings", "in_scope_listings", "Stage 1 of 4: every listing in scope"),
-              ("Available priced offers", "available_priced_offers", "Stage 2 of 4: available with a positive price"),
-              ("Provisional exact-key groups", "provisional_exact_groups",
-               "Stage 3 of 4: automatic match, not human-confirmed"),
-              ("Human-confirmed products", "confirmed_products",
-               "Stage 4 of 4: human-confirmed identities"))
-    columns = st.columns(4, gap="medium")
-    for column, (label, key, helper) in zip(columns, funnel):
-        with column:
-            with st.container(border=True):
-                st.metric(label, counts[key])
-                st.caption("No confirmed-annotations file is bundled in this deployment, so this stays 0."
-                           if key == "confirmed_products" and counts[key] == 0 else helper)
-    st.caption("How to read these numbers: they are nested, not additive — listings → available priced offers → "
-               "provisional exact-key groups → human-confirmed products, each a smaller subset of the previous. "
-               "Provisional groups are automatic matches (same brand, category and full reference) that no human "
-               "has confirmed — they are not confirmed identical products. Human-confirmed products shows 0 in "
-               "this deployment because no confirmed-annotations file is bundled here; confirmed-product counts "
-               "from the training work are reported in the report, not in this app. "
-               "CSV reviewer declarations are not identity authentication.")
-    comparison_tab, map_tab, evidence_tab = st.tabs(["Search & comparison", "Store map", "Evidence & evaluation"])
-    with comparison_tab:
-        with st.container(border=True):
-            st.subheader("Search observed offers")
-            query = st.text_input("Title, brand or full model reference", key="search_query",
-                                  placeholder="e.g. SMS46NI20V")
-            st.caption("Try a full model reference such as SMS46NI20V, a brand, or words from a title. "
-                       "Leave the search empty to browse every listing that passes the filters below.")
-            filters = st.columns(3, gap="medium")
-            category = filters[0].selectbox("Category", [""] + sorted(CATEGORY_NAMES),
-                                            format_func=lambda value: CATEGORY_NAMES.get(value, "All categories"))
-            brands = sorted({row["normalized_brand"] for row in catalog["offers"] if row["normalized_brand"]})
-            brand = filters[1].selectbox("Brand", [""] + brands, format_func=lambda value: value or "All brands")
-            filters[2].write("")
-            available_only = filters[2].checkbox("Available and positively priced only", value=True)
-            results = filter_offers(catalog["offers"], query, category, brand, available_only)
-            st.markdown(f"**{len(results)} matching retailer listings** · {counts['in_scope_listings']} listings in scope")
-            if not results:
-                active = []
-                if query.strip():
-                    active.append(f'search "{query.strip()}"')
-                if category:
-                    active.append(f"category {CATEGORY_NAMES.get(category, category)}")
-                if brand:
-                    active.append(f"brand {brand}")
-                if available_only:
-                    active.append("available and positively priced only")
-                st.info("No listings match these filters. Missing prices and unavailable offers are never treated as zero. "
-                        f"Active filters: {'; '.join(active) if active else 'none'}. "
-                        "Try removing the brand or category filter, or unticking 'Available and positively priced only'.")
-            else:
-                by_id = {row["listing_id"]: row for row in results}
-
-                def picker_label(value: str) -> str:
-                    label = f"{by_id[value]['raw_title']} — {by_id[value]['retailer_id']}"
-                    return label[:89] + "…" if len(label) > 90 else label
-
-                selected_id = st.selectbox("Choose a retailer listing", list(by_id), format_func=picker_label)
-                selected = by_id[selected_id]
-        if results:
-            compatible, conflicts = comparable_offers(selected, catalog)
-            with st.container(border=True):
-                st.subheader("Offer comparison")
-                st.info("Exact-key groups shown here are provisional automatic matches (same brand, category and full reference), "
-                        "not human-confirmed products. Candidates are not confirmed equivalent products. Unknown capacities, "
-                        "finishes or other variant specifications remain unknown. No automatic best-buy recommendation is made.")
-                show_candidates = st.checkbox("Show unconfirmed exact-key candidates", value=True)
-                visible = compatible if show_candidates else [row for row in compatible if row["match_status"] != "Provisional — not confirmed"]
-                show_offers(visible)
-                st.caption("Prices in MAD. Shipping and coupons are not normalized; tax treatment is not independently established for silent sources. Source timestamps are retained. Primary-parser acceptance is not independent price validation.")
-                depth = promotion_depth_display(selected)
-                if depth["present"]:
-                    st.info(depth["text"])
-                    if depth["badge"]:
-                        st.markdown("**Badge : promotion ≥ 10 % sous le prix barré affichée**")
-                else:
-                    st.caption(depth["text"])
-                if conflicts:
-                    with st.expander(f"{len(conflicts)} conflicting variant candidates — excluded from comparison"):
-                        show_offers(conflicts)
-                if len(compatible) == 1:
-                    st.caption("No conflict-free cross-retailer candidate is established for this full identity.")
-            st.divider()
-            with st.container(border=True):
-                st.subheader("Exploratory price-drop predictor — next recorded check")
-                try:
-                    prediction = next_check_prediction(ROOT, selected["listing_id"])
-                except Exception as error:
-                    prediction = None
-                    st.caption(f"Next-check model unavailable: {error}")
-                if prediction is None:
-                    st.warning(UNKNOWN_PREDICTION)
-                    st.caption("The model is intentionally disabled pending clean verified positives: after the parser "
-                               "audit, only 1 verified price drop remains — far too few to train a model (at least 20 "
-                               "verified drops would be needed). Unknown is not a prediction and not a buy/wait "
-                               "recommendation; no probability is shown. (The exploratory task would only predict a drop "
-                               "of at least 10% by the next recorded check, within 3 days — not the brief's original "
-                               "15-day target.)")
-                else:
-                    st.metric("P(drop ≥10% by next check within 3 days) — exploratory, not validated",
-                              f"{prediction['probability']:.1%}")
-                    st.caption(f"Baseline {prediction['baseline_date']} · rule {prediction['rule_version']} · full grouped-CV protocol (clean labeled pairs after parser quarantine; see report). Exploratory only: no buy/wait recommendation. Not the original 15-day cross-retailer target.")
-            show_future_above_market(selected["listing_id"])
-    with map_tab:
-        st.subheader("Verified store locations")
-        st.warning("Verified locations do not guarantee in-store price or stock availability. All comparison offers are online observations.")
-        st.caption("Verification means the named branch's official locator publishes this exact place-marker coordinate. It is not an on-site survey, a city-centre estimate or a map viewport centre.")
-        if not stores:
-            with st.container(border=True):
-                st.markdown("**No verified markers are plotted in this deployment.**")
-                st.info("In this cloud deployment the raw evidence is not bundled, so the coordinate-evidence gate fails "
-                        "closed and no marker is plotted. Locally, 1 branch passes the gate (Electro Bousfiha, Al Oulfa — "
-                        "see report §7). Unverified candidate addresses are never plotted, here or locally.")
+        annotations = os.environ.get("APPLIANCE_CONFIRMED_ANNOTATIONS")
+        catalog = current_catalog(Path(annotations) if annotations else None)
+    except (ValueError, KeyError, OSError, TypeError, csv.Error, sqlite3.Error) as error:
+        st.error("Catalogue indisponible : les données n’ont pas pu être vérifiées.")
+        if page == "Méthodologie":
+            st.text(str(error))
+            show_methodology(None)
+        return
+    if page == "Magasins":
+        listing_id, include_possible = origin
+        selected = next((r for r in catalog["offers"] if r["listing_id"] == listing_id), None)
+        filters = st.session_state.get("offer_filters")
+        with st.container(key="map_nav"):
+            st.button("Retour aux offres", key="map_back", on_click=open_listing, args=(listing_id, filters))
+            st.button("Tous les magasins", key="clear_map", on_click=navigate, args=("Magasins",))
+        if selected is None:
+            st.info("Cette fiche n’est plus disponible dans le catalogue.")
+            return
+        compatible, _, _ = shopper_offers(selected, catalog, filters)
+        show_stores(ROOT, offers=[r for r in compatible if include_possible or r["match_status"] != PROVISIONAL_STATUS])
+    elif page == "Méthodologie":
+        show_methodology(catalog)
+    else:
+        prepare_shopping(catalog)
+        if page == "Produits" and "fiche" in st.query_params and not st.session_state.detail_id:
+            st.query_params.clear()
+            st.info("Cette fiche n’est plus disponible dans le catalogue.")
+        if page == "Accueil":
+            show_home(catalog)
         else:
-            cities = sorted({row["city"] for row in stores})
-            city = st.selectbox("Store city", [""] + cities, format_func=lambda value: value or "All verified cities")
-            visible_stores = [row for row in stores if not city or row["city"] == city]
-            location_map = folium.Map(location=[31.8, -7.1], zoom_start=5, tiles="OpenStreetMap")
-            for store in visible_stores:
-                popup = (f"<b>{escape(store['store_name'])}</b><br>{escape(store['address'])}<br>"
-                         f"Official branch marker · checked {escape(store['checked_at_utc'])}<br>"
-                         f"<a href='{escape(store['source_url'], quote=True)}' target='_blank' rel='noopener'>Official evidence</a><br>"
-                         "Online prices and stock are not guaranteed in this store.")
-                folium.CircleMarker([store["latitude"], store["longitude"]], radius=8, weight=2,
-                                    fill=True, fill_opacity=0.9, tooltip=store["store_name"],
-                                    popup=folium.Popup(popup, max_width=360)).add_to(location_map)
-            if len(visible_stores) == 1:
-                location_map.location = [visible_stores[0]["latitude"], visible_stores[0]["longitude"]]
-                location_map.options["zoom"] = 13
-            elif len(visible_stores) > 1:
-                location_map.fit_bounds([[row["latitude"], row["longitude"]] for row in visible_stores])
-            st_folium(location_map, height=500, use_container_width=True, returned_objects=[])
-            st.write(f"{len(visible_stores)} verified branch marker(s); other candidate locations remain excluded.")
-            st.dataframe(pd.DataFrame([{key: row[key] for key in
-                         ("store_name", "city", "address", "latitude", "longitude", "checked_at_utc", "source_url")}
-                         for row in visible_stores]), hide_index=True, use_container_width=True,
-                         column_config={"source_url": st.column_config.LinkColumn("Official locator")})
-    with evidence_tab:
-        st.subheader("Data quality and provenance")
-        st.write(f"{counts['primary_parser_accepted']} primary-parser-accepted listings; quarantined tax-exclusive or ambiguous legacy offers are not exposed as comparable clean offers.")
-        st.write("500–1,000 independently validated multi-retailer products: target not achieved. Known 15-day outcomes: 0. No assistant-generated annotation is human gold.")
-        st.caption("Catalogs, source observations, review annotations and canonical assignments are read-only in this app.")
-        st.divider()
-        st.subheader("Matching evaluation")
-        report_path = ROOT / "data/processed/matching_evaluation_overlap/report.json"
-        if report_path.exists():
-            with report_path.open(encoding="utf-8") as stream:
-                report = json.load(stream)
-            st.json(report, expanded=False)
-        else:
-            st.info("Evaluation is blocked until independent human labels and endpoint-disjoint product groups are available; no measured scores are claimed.")
-        review_template = ROOT / "data/processed/exact_key_audit_overlap/priced_evidence_review/human_review.csv"
-        if review_template.exists():
-            st.download_button("Download blank human review sheet", data=review_template.read_bytes(),
-                               file_name="human_review.csv", mime="text/csv")
-        st.caption("An exact-key-only audit can estimate precision only with completed independent labels; it cannot establish recall outside that bucket. Repeated products must not cross evaluation partitions.")
+            show_products(catalog)
 
 
 if __name__ == "__main__":

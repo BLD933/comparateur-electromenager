@@ -107,7 +107,7 @@ def table_columns(con: sqlite3.Connection, table: str) -> list[str]:
     return [row[1] for row in con.execute(f"PRAGMA table_info({table})").fetchall()]
 
 
-def load_observations(con: sqlite3.Connection) -> pd.DataFrame:
+def load_observations(con: sqlite3.Connection, *, listing_id: str | None = None) -> pd.DataFrame:
     available = set(table_columns(con, "price_observations"))
     wanted = [
         "listing_id",
@@ -125,7 +125,10 @@ def load_observations(con: sqlite3.Connection) -> pd.DataFrame:
     missing = required - set(columns)
     if missing:
         raise ValueError(f"price_observations is missing columns: {sorted(missing)}")
-    return pd.read_sql_query(f"SELECT {', '.join(columns)} FROM price_observations", con)
+    query = f"SELECT {', '.join(columns)} FROM price_observations"
+    if listing_id is not None:
+        return pd.read_sql_query(query + " WHERE listing_id = ?", con, params=(listing_id,))
+    return pd.read_sql_query(query, con)
 
 # Quarantined 2026-12-12 (verified vs raw HTML):
 # - electrokoban_v1: WooCommerce prices misread x~10000 (Dec 2-3 obs).

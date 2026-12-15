@@ -1,14 +1,22 @@
 """Presentation safety checks; synthetic identities are not product confirmations."""
 
+from contextlib import closing
+import base64
 import csv
 from hashlib import sha256
+import json
+import os
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 
+
+from unittest import mock
 from appliance_compare.app_data import (
-    FUTURE_ABOVE_MARKET_FENCE_TEXT,
-    comparable_offers, filter_offers, future_above_market_display, future_above_market_prediction,
+    FUTURE_ABOVE_MARKET_FENCE_TEXT, catalog_snapshot_paths, resolve_catalog_snapshot,
+    catalog_cards, format_price, listing_history, load_replay, replay_window, search_results, shopper_offers,
+    comparable_offers, filter_offers, future_above_market_display, future_above_market_prediction, provisional_prices,
     load_catalog, load_verified_stores, next_check_prediction, offer_table, promotion_depth_display,
 )
 
@@ -117,6 +125,180 @@ class InputValidationTests(unittest.TestCase):
             write_csv(root / "data/processed/verified_store_locations.csv", [row])
             self.assertEqual(load_verified_stores(root)[0]["latitude"], 33.5377206)
 
+class CatalogSnapshotTests(unittest.TestCase):
+    def write_snapshot(self, root, snapshot="smart17", rows=None, db_bytes=b"smart-fixture", *,
+                       input_db=None, digest=None, omit_summary=False, omit_db=False):
+        rows = rows or [listing("a", "one", prepared_category="air_fryer")]
+        paths = catalog_snapshot_paths(root, snapshot)
+        paths["db"].parent.mkdir(parents=True, exist_ok=True)
+        paths["catalog_dir"].mkdir(parents=True, exist_ok=True)
+        write_csv(paths["scoped_listings"],
+                  [dict(row, scope_status="in_scope", source_type="retailer") for row in rows])
+        write_csv(paths["primary_offer_listings"], rows)
+        if not omit_db:
+            paths["db"].write_bytes(db_bytes)
+        if not omit_summary:
+            summary = {"input_db": input_db or f"data/processed/{paths['db_filename']}",
+                       "input_db_sha256_after": digest or sha256(db_bytes).hexdigest(),
+                       "counts": {"accepted": len(rows), "raw": len(rows)}}
+            paths["summary"].write_text(json.dumps(summary), encoding="utf-8")
+        return paths
+
+    def write_snapshot_db(self, root, snapshot, rows):
+        paths = self.write_snapshot(root, snapshot, rows, omit_summary=True, omit_db=True)
+        with closing(sqlite3.connect(paths["db"])) as con, con:
+            con.execute("CREATE TABLE retailers (retailer_id TEXT, source_type TEXT)")
+            con.execute("CREATE TABLE listings (listing_id TEXT, retailer_id TEXT, product_url TEXT,"
+                        " raw_title TEXT, raw_model TEXT, canonical_product_id TEXT)")
+            con.execute("CREATE TABLE price_observations (listing_id TEXT, observed_at_utc TEXT,"
+                        " price_mad_cents INTEGER, availability_status TEXT, promotion_flag INTEGER,"
+                        " parser_version TEXT, struck_price_mad_cents INTEGER, source_url TEXT,"
+                        " raw_path TEXT, collected_at_utc TEXT, observation_id INTEGER)")
+            for retailer in sorted({row["retailer_id"] for row in rows}):
+                con.execute("INSERT INTO retailers VALUES (?, 'retailer')", (retailer,))
+            for index, row in enumerate(rows, 1):
+                con.execute("INSERT INTO listings VALUES (?,?,?,?,?,NULL)",
+                            (row["listing_id"], row["retailer_id"], row["product_url"],
+                             row["raw_title"], row["raw_model"]))
+                con.execute("INSERT INTO price_observations VALUES (?,?,?,?,0,'clean',NULL,?,?,?,?)",
+                            (row["listing_id"], row["observed_at_utc"], int(row["price_mad_cents"]),
+                             row["availability_status"], row["product_url"], "", row["observed_at_utc"], index))
+        summary = {"input_db": f"data/processed/{paths['db_filename']}",
+                   "input_db_sha256_after": sha256(paths["db"].read_bytes()).hexdigest(),
+                   "counts": {"accepted": len(rows), "raw": len(rows)}}
+        paths["summary"].write_text(json.dumps(summary), encoding="utf-8")
+        return paths
+
+    def test_default_is_run13_env_opt_in_and_unknown_snapshot_refused(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(resolve_catalog_snapshot(), "run13")
+            paths = catalog_snapshot_paths(Path("root"))
+            self.assertEqual(paths["db"].name, "catalog_expanded_run13.sqlite")
+            self.assertEqual(paths["catalog_dir"].name, "run13_catalog")
+        with mock.patch.dict(os.environ, {"APPLIANCE_CATALOG_SNAPSHOT": " smart17 "}):
+            self.assertEqual(resolve_catalog_snapshot(), "smart17")
+            paths = catalog_snapshot_paths(Path("root"))
+            self.assertEqual(paths["db"].name, "catalog_smart17.sqlite")
+            self.assertEqual(paths["catalog_dir"].name, "smart17_catalog")
+        with mock.patch.dict(os.environ, {"APPLIANCE_CATALOG_SNAPSHOT": "smart16"}):
+            self.assertEqual(catalog_snapshot_paths(Path("root"))["db"].name, "catalog_smart16.sqlite")
+        for bad in ("smart18", "run14", "smart17_catalog"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                resolve_catalog_snapshot(bad)
+
+    def test_smart17_loads_expanded_category_and_keeps_matches_provisional(self):
+        from appliance_compare.presentation import CATEGORY_NAMES
+        from appliance_compare.storefront import illustration
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            rows = [listing("a", "one", prepared_category="air_fryer"),
+                    listing("b", "two", prepared_category="air_fryer", price_mad_cents="99000")]
+            self.write_snapshot(root, rows=rows)
+            self.assertFalse((root / "data/processed/run13_catalog/scoped_listings.csv").exists())
+            catalog = load_catalog(root, snapshot="smart17")
+            self.assertEqual(catalog["snapshot_label"], "smart17")
+            self.assertEqual(catalog["counts"]["confirmed_products"], 0)
+            matches, _ = comparable_offers(rows[0], catalog)
+            self.assertEqual(matches[1]["match_status"], "Provisional — not confirmed")
+        for category in ("refrigerator", "washing_machine", "dishwasher", "oven", "air_fryer",
+                         "coffee_machine", "vacuum_cleaner", "microwave", "blender", "iron",
+                         "cooktop", "air_conditioner", "freezer"):
+            self.assertIn(category, CATEGORY_NAMES)
+            svg = illustration(category)
+            self.assertIn("data:image/svg+xml;base64,", svg)
+            self.assertIn(chr(60) + "svg", base64.b64decode(svg.split(",", 1)[1]).decode("utf-8"))
+
+    def test_smart_refuses_missing_wrong_and_stale_exports(self):
+        defects = ["missing_summary", "missing_db", "wrong_db", "stale_hash", "stale_counts"]
+        for defect in defects:
+            with self.subTest(defect=defect), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                kwargs = {}
+                if defect == "missing_summary":
+                    kwargs["omit_summary"] = True
+                elif defect == "missing_db":
+                    kwargs["omit_db"] = True
+                elif defect == "wrong_db":
+                    kwargs["input_db"] = "data/processed/catalog_smart16.sqlite"
+                elif defect == "stale_hash":
+                    kwargs["digest"] = sha256(b"changed-after-export").hexdigest()
+                paths = self.write_snapshot(root, **kwargs)
+                if defect == "stale_counts":
+                    summary = json.loads(paths["summary"].read_text(encoding="utf-8"))
+                    summary["counts"]["accepted"] = 99
+                    paths["summary"].write_text(json.dumps(summary), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_catalog(root, snapshot="smart17")
+
+    def test_run13_rejects_expanded_only_category(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            InputValidationTests().write_catalog(
+                root, listing("a", "one", prepared_category="air_fryer"))
+            with self.assertRaises(ValueError):
+                load_catalog(root)
+
+    def test_smart_annotations_validated_against_matched_db_scope(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            rows = [listing("a", "one", prepared_category="air_fryer"),
+                    listing("b", "two", prepared_category="air_fryer", price_mad_cents="99000")]
+            self.write_snapshot_db(root, "smart17", rows)
+            fields = ["listing_id_a", "listing_id_b", "label", "variant_mismatch", "canonical_group_id",
+                      "reviewer", "review_status", "confirmation_basis", "reviewed_at_utc"]
+            def annotations(second):
+                path = root / "annotations.csv"
+                write_csv(path, [dict(zip(fields, ("a", second, "1", "0", "g1", "Reviewer One",
+                        "confirmed", "independent_human_review", "2026-12-12T10:00:00Z")))])
+                return path
+            catalog = load_catalog(root, annotations("b"), snapshot="smart17")
+            self.assertEqual(catalog["counts"]["confirmed_products"], 1)
+            matches, _ = comparable_offers(rows[0], catalog)
+            self.assertEqual(matches[1]["match_status"], "Human-confirmed declaration")
+            with self.assertRaises(ValueError):
+                load_catalog(root, annotations("run13-only"), snapshot="smart17")
+
+    def test_listing_history_never_mixes_snapshots(self):
+        def history_db(path, first_price, second_price):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with closing(sqlite3.connect(path)) as con, con:
+                con.execute("CREATE TABLE price_observations (listing_id, observed_at_utc, price_mad_cents,"
+                            " availability_status, promotion_flag, parser_version)")
+                con.executemany("INSERT INTO price_observations VALUES (?, ?, ?, 'available', 0, 'clean')",
+                                [("a", "2026-11-29T12:00Z", first_price), ("a", "2026-12-04T12:00Z", second_price)])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            processed = root / "data/processed"
+            history_db(processed / "catalog_expanded_run13.sqlite", 100, 70)
+            history_db(processed / "catalog_smart17.sqlite", 555, 444)
+            selected = listing("a", "one")
+            self.assertEqual(listing_history(root, selected, snapshot="smart17"),
+                             [("2026-11-29", 555), ("2026-12-04", 444)])
+            self.assertEqual(listing_history(root, selected, snapshot="smart16"), [])
+            with mock.patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(listing_history(root, selected),
+                                 [("2026-11-29", 100), ("2026-12-04", 70)])
+
+    def test_packaging_stages_exactly_one_matched_snapshot(self):
+        import importlib.util
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location("package_app", root / "scripts/package_app.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        smart = module.snapshot_files("smart17")
+        self.assertIn("data/processed/catalog_smart17.sqlite", smart)
+        self.assertIn("appliance_compare/matching_evaluation.py", module.BASE_FILES)
+        self.assertIn("data/processed/training_run14_v2_14/models/matcher_pipeline.joblib", module.BASE_FILES)
+        self.assertIn("data/processed/training_run14_v2_14/models/model_manifest.json", module.BASE_FILES)
+        self.assertIn("data/processed/smart17_catalog/summary.json", smart)
+        self.assertFalse(any("run13" in name or "smart16" in name for name in smart))
+        legacy = module.snapshot_files("run13")
+        self.assertEqual(legacy, ("data/processed/catalog_expanded_run13.sqlite",
+                                  "data/processed/run13_catalog/primary_offer_listings.csv",
+                                  "data/processed/run13_catalog/scoped_listings.csv"))
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(module.resolve_snapshot(), "run13")
+
 
 class PromotionDepthTests(unittest.TestCase):
     def test_present_at_least_10pct_shows_badge_text_without_prediction_claim(self):
@@ -172,6 +354,241 @@ class FutureAboveMarketDisplayTests(unittest.TestCase):
             self.assertIsNone(future_above_market_prediction(Path(tmp), "no-such-listing"))
 
 
+class ShopperTests(unittest.TestCase):
+    def test_only_compatible_declarations_combine_prices(self):
+        a, b = listing("a", "one"), listing("b", "two", price_mad_cents="99000")
+        missing = listing("c", "three", price_mad_cents="", usable_available_offer="0")
+        catalog = {"offers": [a, b, missing], "confirmed_memberships": {}}
+        self.assertEqual(format_price(123450), "1 234,50 DH")
+        self.assertEqual(format_price(0), "Prix indisponible")
+        self.assertEqual([c["retailer_count"] for c in catalog_cards(catalog, {})], [1, 1])
+        catalog["confirmed_memberships"] = {"a": "g", "b": "g"}
+        cards = catalog_cards(catalog, {"available_only": False, "sort": "Prix décroissant"})
+        self.assertEqual([(c["selected"]["listing_id"], c["retailer_count"]) for c in cards], [("b", 2), ("c", 0)])
+        self.assertEqual(catalog_cards(catalog, {"bounds": (990, 990)})[0]["members"], [b])
+        b["prepared_capacity"] = "10"
+        self.assertFalse(catalog_cards(catalog, {"min_retailers": 2}))
+        self.assertEqual(len(catalog_cards(catalog, {})), 2)
+        b.update(prepared_capacity="9", retailer_id="one")
+        self.assertEqual(len(catalog_cards(catalog, {})), 2)
+
+    def test_preview_excludes_confirmed_unavailable_and_conflicting_prices(self):
+        rows = [listing("a", "one"), listing("b", "two"), listing("c", "three", price_mad_cents="90000"),
+                listing("d", "four", capacity="10"), listing("e", "five", availability_status="unavailable",
+                                                            usable_available_offer="0", price_mad_cents="")]
+        catalog = {"offers": rows, "confirmed_memberships": {"a": "g", "b": "g"}}
+        previews = provisional_prices(catalog)
+        self.assertEqual([r["listing_id"] for r in previews["a"]], ["c"])
+        self.assertNotIn("d", previews)
+        self.assertNotIn("e", previews)
+        card, = catalog_cards(catalog, {"min_retailers": 2})
+        self.assertEqual(card["retailer_count"], 2)
+        self.assertEqual(card["selected"]["price_mad_cents"], "123450")
+
+    def test_search_does_not_bridge_conflicting_variants_or_leak_filtered_prices(self):
+        rows = [listing("a", "one", capacity="", price_mad_cents="90000"),
+                listing("b", "two"), listing("c", "three", capacity="10", price_mad_cents="180000")]
+        catalog = {"offers": rows, "confirmed_memberships": {}}
+        catalog["provisional_prices"] = provisional_prices(catalog)
+        results = search_results(catalog, {})
+        self.assertEqual([c["retailer_count"] for c in results], [1, 1])
+        self.assertEqual([r["listing_id"] for r in results[0]["possible"]], ["b"])
+        self.assertEqual(results[1]["selected"], rows[2])
+        filtered, = search_results(catalog, {"bounds": (None, 1000)})
+        self.assertFalse(filtered["possible"])
+        matches, excluded, _ = shopper_offers(rows[0], catalog)
+        self.assertEqual([r["listing_id"] for r in matches], ["a", "b"])
+        self.assertEqual([r["listing_id"] for r in excluded], ["c"])
+        matches, excluded, hidden = shopper_offers(rows[0], catalog, {"bounds": (None, 1000)})
+        self.assertTrue(hidden)
+        self.assertEqual([r["listing_id"] for r in matches], ["a"])
+        self.assertFalse(excluded)
+        rows.insert(1, listing("d", "four", capacity="10", price_mad_cents="",
+                               availability_status="unavailable", usable_available_offer="0"))
+        matches, _, _ = shopper_offers(rows[0], catalog)
+        self.assertEqual([r["listing_id"] for r in matches], ["a", "b"])
+
+    def test_retailer_filter_keeps_automatic_price_comparison_separate_from_leads(self):
+        from streamlit.testing.v1 import AppTest
+
+        rows = [listing("a", "one"), listing("b", "two", price_mad_cents="99000"),
+                listing("c", "three", price_mad_cents="105000"), listing("d", "four", price_mad_cents="80000")]
+        catalog = {"offers": rows, "confirmed_memberships": {"a": "g", "b": "g", "c": "g"}}
+        app = AppTest.from_string(f"""
+from app import facets, prepare_shopping, provisional_prices, show_products
+catalog = {catalog!r}
+catalog['facets'] = facets(catalog)
+catalog['provisional_prices'] = provisional_prices(catalog)
+prepare_shopping(catalog)
+show_products(catalog)
+""").run()
+        app.selectbox(key="search_min_retailers").set_value(3).run()
+        prices = "".join(el.proto.body for el in app.get("html"))
+        self.assertIn("244,50 DH", prices)
+        self.assertLess(prices.index("990 DH"), prices.index("1 050 DH"))
+        self.assertLess(prices.index("1 050 DH"), prices.index("1 234,50 DH"))
+        self.assertNotIn("800 DH", prices)
+
+    def test_latest_clean_daily_check_before_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db = root / "data/processed/catalog_expanded_run13.sqlite"
+            db.parent.mkdir(parents=True)
+            with closing(sqlite3.connect(db)) as con, con:
+                con.execute("CREATE TABLE price_observations (listing_id, observed_at_utc, price_mad_cents, "
+                            "availability_status, promotion_flag, parser_version)")
+                con.executemany("INSERT INTO price_observations VALUES (?,?,?,?,0,?)", [
+                    ("a", "2026-11-29T12:00Z", 100, "available", "clean"),
+                    ("a", "2026-11-30T12:00Z", 90, "available", "electromall_v1"),
+                    ("a", "2026-12-01T12:00Z", 80, "available", "clean"),
+                    ("a", "2026-12-01T14:00Z", None, "unavailable", "clean"),
+                    ("a", "2026-12-03T12:00Z", 50, "available", None),
+                    ("b", "2026-12-03T13:00Z", 60, "available", "clean"),
+                    ("a", "2026-12-04T12:00Z", 70, "available", "clean"),
+                    ("a", "2026-12-04T13:00Z", 20, "available", "clean")])
+            self.assertEqual(listing_history(root, listing("a", "one")), [("2026-11-29", 100), ("2026-12-04", 70)])
+
+    def test_invalid_demo_cutoff_is_rejected_before_reading_prices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "data/processed/external15"
+            folder.mkdir(parents=True)
+            report = json.loads((Path(__file__).resolve().parents[1] / "data/processed/external15/report.json").read_text())
+            for cutoff in (-0.01, 1.01, True, "0.25"):
+                with self.subTest(cutoff=cutoff):
+                    (folder / "report.json").write_text(json.dumps(dict(report, selected_threshold=cutoff)))
+                    with self.assertRaisesRegex(ValueError, "Invalid replay target"):
+                        load_replay(root)
+
+    def test_replay_inconsistency_and_missing_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(OSError):
+                load_replay(Path(tmp))
+        cases, panel, _ = load_replay(Path(__file__).resolve().parents[1])
+        case = cases.iloc[0].copy()
+        case.min_future_cents += 1
+        with self.assertRaises(ValueError):
+            replay_window(panel, case)
+
+    def test_map_quotes_exclude_ambiguous_stores_and_never_rank_provisional_prices(self):
+        from appliance_compare.branches import _map_quotes
+
+        stores = [dict(store_id="a", retailer_name="Electromall.ma"),
+                  dict(store_id="b", retailer_name="Showroom", retailer_id="switch_electro"),
+                  dict(store_id="c", retailer_name="Electroplus")]
+        rows = [listing("a", "electromall"), listing("b", "switch_electro", price_mad_cents="90000"),
+                listing("c", "electroplus", price_mad_cents="", availability_status="unavailable",
+                        usable_available_offer="0")]
+        catalog = {"offers": rows, "confirmed_memberships": {}}
+        offers, _, _ = shopper_offers(rows[0], catalog)
+        quotes = _map_quotes(stores, offers)
+        self.assertIn("1 234,50 DH", quotes["a"][2])
+        self.assertNotIn("Meilleur prix", quotes["a"][2])
+        self.assertIn("900 DH", quotes["b"][2])
+        self.assertIn("à confirmer", quotes["b"][2])
+        self.assertIn("Indisponible au relevé", quotes["c"][2])
+        self.assertNotIn("b", _map_quotes(stores, offers + [dict(offers[1], listing_id="other")]))
+        catalog["confirmed_memberships"] = {"a": "g", "b": "g"}
+        offers, _, _ = shopper_offers(rows[0], catalog)
+        self.assertIn("Meilleur prix observé", _map_quotes(stores, offers)["b"][2])
+
+    def test_missing_map_evidence_never_renders_directions(self):
+        from streamlit.testing.v1 import AppTest
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            evidence, row = InputValidationTests().store_fixture(root)
+            write_csv(root / "data/processed/verified_store_locations.csv", [row])
+            evidence.unlink()
+            app = AppTest.from_string(f"from appliance_compare.branches import show_stores\n"
+                                      f"from pathlib import Path\nshow_stores(Path({tmp!r}))")
+            app.run(timeout=30)
+            self.assertIn("Aucun magasin à afficher.", [m.value for m in app.info])
+            self.assertFalse(app.get("component_instance"))
+            self.assertFalse(app.get("link_button"))
+
+    def test_challenge_reveals_only_current_round(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
+        app.radio(key="nav").set_value("Prédictions").run()
+        app.radio(key="mode").set_value("Testez votre intuition").run()
+        product = app.selectbox(key="market_product")
+        product.set_value(("France", "3210663388", "EUR")).run()
+        self.assertEqual([m.value for m in app.metric], ["109,75 EUR", "98,77 EUR"])
+        chart = json.loads(app.get("plotly_chart")[0].proto.spec)
+        self.assertEqual(len(chart["data"]), 1)
+        self.assertEqual(chart["data"][0]["x"][-1][:10], "2025-02-07")
+        self.assertNotIn("reveal_next_day", [b.key for b in app.button])
+        app.button(key="drop").click().run()
+        self.assertEqual(app.metric[-1].value, "21,0 %")
+        self.assertFalse(app.success)
+        self.assertFalse(any(' : incorrect' in w.value for w in app.warning))
+        self.assertEqual(str(app.selectbox(key="forecast_day").value)[:10], "2025-02-07")
+        app.button(key="reveal_next_day").click().run()
+        chart = json.loads(app.get("plotly_chart")[0].proto.spec)
+        self.assertEqual(len(chart["data"]), 2)
+        self.assertEqual(chart["data"][1]["x"][-1][:10], "2025-02-08")
+        self.assertFalse(any("Minimum le" in m.value for m in app.markdown))
+        self.assertFalse(app.success)
+        self.assertFalse(any(' : incorrect' in w.value for w in app.warning))
+        app.button(key="reveal_next_day").click().run()
+        chart = json.loads(app.get("plotly_chart")[0].proto.spec)
+        self.assertEqual(chart["data"][1]["x"][-1][:10], "2025-02-09")
+        self.assertEqual(str(app.selectbox(key="forecast_day").value)[:10], "2025-02-07")
+        app.button(key="reveal").click().run()
+        self.assertIn("Modèle : correct", [m.value for m in app.success])
+        self.assertIn("Votre réponse : incorrect", [m.value for m in app.warning])
+        app.selectbox(key="market_product").set_value(("France", "3331997920", "EUR")).run()
+        self.assertEqual([m.value for m in app.metric], ["119,99 EUR", "107,99 EUR"])
+        self.assertFalse(app.success)
+        self.assertFalse(any(' : incorrect' in w.value for w in app.warning))
+        self.assertNotIn("reveal_next_day", [b.key for b in app.button])
+        self.assertFalse(any("Minimum le" in m.value for m in app.markdown))
+        app.button(key="drop").click().run()
+        self.assertEqual(app.metric[-1].value, "52,3 %")
+        app.button(key="reveal").click().run()
+        chart = json.loads(app.get("plotly_chart")[0].proto.spec)
+        self.assertEqual(chart["data"][1]["x"][-1][:10], "2025-02-22")
+        self.assertTrue(any("95 EUR" in m.value for m in app.markdown))
+        self.assertEqual(len(app.success), 2)
+
+    def test_explorer_progressive_reveal_hides_verdict_until_reveal(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
+        app.radio(key="nav").set_value("Prédictions").run()
+        app.selectbox(key="market_product").set_value(("France", "3210663388", "EUR")).run()
+        forecast_day = str(app.selectbox(key="forecast_day").value)[:10]
+        self.assertEqual(forecast_day, "2025-02-07")
+        app.button(key="reveal_next_day").click().run()
+        chart = json.loads(app.get("plotly_chart")[0].proto.spec)
+        self.assertEqual(len(chart["data"]), 2)
+        self.assertEqual(chart["data"][1]["x"][-1][:10], "2025-02-08")
+        self.assertFalse(any("Minimum le" in m.value for m in app.markdown))
+        self.assertEqual(str(app.selectbox(key="forecast_day").value)[:10], "2025-02-07")
+        app.button(key="reveal").click().run()
+        self.assertTrue(any("Minimum le" in m.value for m in app.markdown))
+
+    def test_deck_progression_locks_forecast_date(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
+        app.radio(key="nav").set_value("Prédictions").run()
+        app.radio(key="mode").set_value("Défi en cinq manches").run()
+        self.assertFalse({"lab_prev_day", "lab_next_day", "reveal_next_day"} & {b.key for b in app.button})
+        forecast_caption = next(c.value for c in app.caption if "prévision du" in c.value)
+        app.button(key="drop").click().run()
+        app.button(key="reveal_next_day").click().run()
+        self.assertIn(forecast_caption, [c.value for c in app.caption])
+        self.assertFalse(app.success)
+        self.assertFalse(any(' : incorrect' in w.value for w in app.warning))
+        self.assertFalse(any("Minimum le" in m.value for m in app.markdown))
+        app.button(key="reveal").click().run()
+        self.assertTrue(app.success or any(' : incorrect' in w.value for w in app.warning))
+        self.assertTrue(app.button(key="lab_next_round"))
+        app.button(key="lab_next_round").click().run()
+        self.assertNotIn("reveal_next_day", [b.key for b in app.button])
+        self.assertFalse(app.success)
+        self.assertFalse(any("Minimum le" in m.value for m in app.markdown))
+
+
 class AppSurfaceTests(unittest.TestCase):
     def test_search_and_exploratory_prediction_on_real_read_only_snapshot(self):
         root = Path(__file__).resolve().parents[1]
@@ -183,16 +600,60 @@ class AppSurfaceTests(unittest.TestCase):
         self.assertIsNone(next_check_prediction(root, "no-such-listing-xyz"))
         from streamlit.testing.v1 import AppTest
 
+        def visible():
+            return "\n".join([el.proto.body for el in app.get("html")] +
+                             [el.value for el in (*app.caption, *app.warning, *app.markdown, *app.info)])
+
         app = AppTest.from_file(str(root / "app.py"), default_timeout=30).run()
-        self.assertFalse(app.exception)
-        app.text_input(key="search_query").set_value("no-such-appliance-xyz-900").run()
-        self.assertFalse(app.exception)
-        self.assertTrue(any("No listings match" in message.value for message in app.info))
+        self.assertFalse(app.metric)
+        app.text_input(key="home_query").set_value("no-such-appliance-xyz-900")
+        next(b for b in app.button if b.label == "Rechercher").click().run()
+        self.assertIn("Aucune fiche ne correspond à ces filtres.", visible())
+        app.button(key="reset").click().run()
+        self.assertEqual(app.text_input(key="search_query").value, "")
         app.text_input(key="search_query").set_value("SMS46NI20V").run()
+        self.assertIn("BOSCH", visible().upper())
+        for text in ("4 499 DH", "5 599 DH", "Electromall", "SWITCH Electro"):
+            self.assertIn(text, visible())
+        self.assertEqual([b.key for b in app.button if (b.key or "").startswith("open_results_")],
+                         ["open_results_em_14939cc23414"])
+        self.assertNotIn("Meilleur prix observé", visible())
+        self.assertNotIn("Écart entre les offres", visible())
+        app.button(key="open_results_em_14939cc23414").click().run()
         self.assertFalse(app.exception)
-        self.assertTrue(any("BOSCH" in option.upper() for option in app.selectbox[2].options))
-        surfaces = [getattr(el, "value", "") or "" for el in (*app.caption, *app.info, *app.markdown)]
-        self.assertTrue(any("prix barré" in text for text in surfaces))
+        for text in ("4 499 DH", "5 599 DH", "04/12/2026 UTC", "À confirmer", "Prix indisponible",
+                     "Indisponible au relevé", "Historique insuffisant", "prix barré"):
+            self.assertIn(text, visible())
+        self.assertFalse(app.metric)
+        self.assertIn("4 049,10 DH", visible())
+        self.assertIn("pas une prévision", visible())
+        self.assertNotIn("Écart entre les offres", visible())
+        app.button(key="choose_sw_6c12d88b1b0f").click().run()
+        self.assertIn("5 039,10 DH", visible())
+        self.assertNotIn("4 049,10 DH", visible())
+        app.button(key="choose_em_14939cc23414").click().run()
+        app.checkbox(key="show_provisional_offers").set_value(False).run()
+        self.assertIn("4 499 DH", visible())
+        for text in ("5 599 DH", "À confirmer", "Meilleur prix observé", "Écart entre les offres"):
+            self.assertNotIn(text, visible())
+        app.button(key="nearby").click().run()
+        self.assertIn("En ligne : 4 499 DH", visible())
+        self.assertNotIn("5 599 DH", visible())
+        self.assertNotIn("Meilleur prix observé", visible())
+        app.button(key="map_back").click().run()
+        self.assertIn("4 049,10 DH", visible())
+        self.assertNotIn("5 599 DH", visible())
+        app.button(key="back").click().run()
+        self.assertEqual(app.text_input(key="search_query").value, "SMS46NI20V")
+        app.radio(key="nav").set_value("Accueil").run()
+        app.button(key="open_recent_em_14939cc23414").click().run()
+        self.assertIn("4 499 DH", visible())
+        self.assertIn("5 599 DH", visible())
+        self.assertTrue(app.get("link_button"))
+        app.radio(key="nav").set_value("Méthodologie").run()
+        self.assertFalse(app.exception)
+        self.assertEqual([m.label for m in app.metric[:4]], ["Fiches dans le périmètre", "Offres disponibles avec prix",
+                         "Groupes provisoires", "Produits déclarés par les réviseurs"])
 
 
 if __name__ == "__main__":

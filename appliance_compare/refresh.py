@@ -54,9 +54,9 @@ def _cents(value):
         raise ValueError("invalid price") from exc
 
 
-def parse_primary_offer(html: bytes, url: str, source_type: str) -> dict:
+def parse_primary_offer(html: bytes | BeautifulSoup, url: str, source_type: str) -> dict:
     """Parse an unambiguous primary offer; missing stock remains unknown."""
-    soup = BeautifulSoup(html, "html.parser")
+    soup = html if isinstance(html, BeautifulSoup) else BeautifulSoup(html, "html.parser")
     products = []
     for script in soup.select('script[type="application/ld+json"]'):
         try:
@@ -136,7 +136,7 @@ def parse_primary_offer(html: bytes, url: str, source_type: str) -> dict:
 def refresh_known_sources(sources: list[dict], raw_dir: Path, db_path: Path, report_path: Path,
                           listing_ids: set[str] | None = None,
                           max_requests_per_source: int | None = None,
-                          request_counts: dict[str, int] | None = None) -> list[CollectionReport]:
+                         request_counts: dict[str, int] | None = None, allow_same_day_recheck: bool = False) -> list[CollectionReport]:
     """Persist observations immediately, optionally restricting listings and HTTP requests."""
     if max_requests_per_source is not None and max_requests_per_source < 1:
         raise ValueError("max_requests_per_source must be positive")
@@ -161,12 +161,13 @@ def refresh_known_sources(sources: list[dict], raw_dir: Path, db_path: Path, rep
         next_request = 0.0
         with sqlite3.connect(db_path, timeout=30) as db, requests.Session() as session:
             db.execute("PRAGMA foreign_keys=ON")
-            query = """SELECT listing_id, product_url FROM listings l WHERE retailer_id=?
-                AND NOT EXISTS (SELECT 1 FROM price_observations o WHERE o.listing_id=l.listing_id
-                AND substr(o.observed_at_utc,1,10)=? AND o.availability_status!='collection_failed'
-                AND o.parser_version=?)
-                """
-            params = [source_id, started[:10], PARSER_VERSION]
+            query = "SELECT listing_id, product_url FROM listings l WHERE retailer_id=?"
+            params = [source_id]
+            if not allow_same_day_recheck:
+                query += """ AND NOT EXISTS (SELECT 1 FROM price_observations o WHERE o.listing_id=l.listing_id
+                    AND substr(o.observed_at_utc,1,10)=? AND o.availability_status!='collection_failed'
+                    AND o.parser_version=?)"""
+                params.extend([started[:10], PARSER_VERSION])
             if listing_ids is not None:
                 if not listing_ids:
                     rows = []

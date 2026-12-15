@@ -27,7 +27,7 @@ def _frame(value: Any) -> pd.DataFrame:
 
 
 def _dates(values: Any, field: str) -> pd.Series:
-    parsed = pd.to_datetime(values, utc=True, errors="coerce")
+    parsed = pd.to_datetime(values, utc=True, errors="coerce", format="ISO8601")
     if parsed.isna().any():
         raise ValueError(f"{field} contains invalid UTC timestamps")
     return parsed.dt.normalize()
@@ -54,7 +54,7 @@ def _selected_map(selected_listing_ids: Mapping[str, Sequence[str]]) -> dict[str
 
 def _latest_daily_records(observations: pd.DataFrame) -> dict[tuple[str, date], dict[str, Any]]:
     frame = observations.copy()
-    frame["_observed"] = pd.to_datetime(frame["observed_at_utc"], utc=True, errors="coerce")
+    frame["_observed"] = pd.to_datetime(frame["observed_at_utc"], utc=True, errors="coerce", format="ISO8601")
     if frame["_observed"].isna().any():
         raise ValueError("observations contains invalid observed_at_utc")
     frame["_day"] = frame["_observed"].dt.normalize()
@@ -161,12 +161,12 @@ def build_price_labels(daily_minimum: Any, horizon_days: int = 15) -> pd.DataFra
             reference = int(price) if row["complete_coverage"] and pd.notna(price) and price > 0 else None
             valid_future: list[tuple[pd.Timestamp, int]] = []
             for offset in range(1, horizon_days + 1):
-                future = lookup.get((str(product_id), baseline + pd.Timedelta(days=offset, unit="D")))
+                future = lookup.get((str(product_id), baseline + pd.Timedelta(offset, unit="D")))
                 if future is None:
                     continue
                 future_price = future["minimum_price_cents"]
                 if future["complete_coverage"] and pd.notna(future_price) and future_price > 0:
-                    valid_future.append((baseline + pd.Timedelta(days=offset, unit="D"), int(future_price)))
+                    valid_future.append((baseline + pd.Timedelta(offset, unit="D"), int(future_price)))
             qualifying = next((day for day, future_price in valid_future if reference is not None and future_price * 10 <= reference * 9), None)
             if reference is None:
                 label = None

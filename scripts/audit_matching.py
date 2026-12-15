@@ -44,7 +44,7 @@ from appliance_compare.normalize import normalize_reference, normalize_text
 RULE_VERSION = "exact_key_audit_v1"
 LISTINGS_QUERY = """SELECT l.*, r.source_type FROM listings l
 JOIN retailers r USING (retailer_id) ORDER BY l.listing_id"""
-OBSERVATIONS_QUERY = """SELECT observation_id, listing_id, observed_at_utc,
+OBSERVATIONS_QUERY = """SELECT observation_id, listing_id, observed_at_utc, price_mad_cents,
 source_url, raw_path, collected_at_utc, parser_version, availability_status
 FROM price_observations ORDER BY listing_id, observed_at_utc, observation_id"""
 ASSIGNMENTS_QUERY = """SELECT l.canonical_product_id, l.listing_id, l.retailer_id

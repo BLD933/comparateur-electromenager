@@ -1,0 +1,286 @@
+% Soutenance EHTP 2026 — SoumIQ (16:9, autonome, hors ligne)
+% Compiler avec XeLaTeX : xelatex soutenance.tex  ->  renommer en Soutenance_EHTP_2026.pdf
+\documentclass[12pt]{article}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}
+\usepackage{polyglossia}
+\setmainlanguage{french}
+\usepackage[paperwidth=13.333in,paperheight=7.5in,margin=0.55in,top=0.45in,bottom=0.5in]{geometry}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{1B2A4A}
+\definecolor{teal}{HTML}{0E7C7B}
+\definecolor{gold}{HTML}{C98A1B}
+\definecolor{coral}{HTML}{C0392B}
+\definecolor{lightbg}{HTML}{EEF3F6}
+\definecolor{warnbg}{HTML}{FDF0E6}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[hidelinks,pdftitle={SoumIQ — Soutenance EHTP 2026},pdfauthor={Mohammed Bouloud, Maryam EL HAJJY}]{hyperref}
+\pagestyle{empty}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.1em,itemsep=3pt,topsep=4pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.3em,itemsep=3pt,topsep=4pt,parsep=0pt}
+
+\newcommand{\kicker}[1]{{\small\sffamily\bfseries\color{teal}#1\par\vspace{3pt}}}
+\newcommand{\stitle}[1]{{\fontsize{25}{29}\selectfont\sffamily\bfseries\color{navy}#1}\par\vspace{3pt}{\color{teal}\rule{\textwidth}{1.6pt}}\par\vspace{9pt}}
+\newcommand{\src}[1]{{\footnotesize\color{gray}Source~: #1\par}}
+\newcommand{\foot}[1]{{\footnotesize\color{gray}#1\par}}
+\newcommand{\warnbox}[1]{\par\smallskip\noindent\colorbox{warnbg}{\parbox{0.985\textwidth}{\small\textbf{\color{coral}Ne pas conclure~:} #1}}\par\smallskip}
+\newcommand{\keybox}[1]{\par\smallskip\noindent\colorbox{lightbg}{\parbox{0.985\textwidth}{\small\textbf{\color{navy}Lecture~:} #1}}\par\smallskip}
+\newcommand{\slidefoot}[1]{\vspace*{\fill}{\footnotesize\color{gray}EHTP — SoumIQ, capstone Data Science GIS \hfill #1 / 14\par}}
+
+\begin{document}
+
+% ---------- 1 Titre ----------
+{\color{navy}\rule{\textwidth}{3pt}\par}
+\vspace{0.35cm}
+{\small\sffamily\bfseries\color{teal}CAPSTONE DATA SCIENCE — 2\textsuperscript{e} ANNÉE GIS · EHTP\par}
+\vspace{0.5cm}
+{\fontsize{40}{44}\selectfont\sffamily\bfseries\color{navy}SoumIQ\par}
+\vspace{0.25cm}
+{\fontsize{22}{27}\selectfont Le même produit, plusieurs prix,\par un historique à prouver\par}
+\vspace{0.6cm}
+{\large Comparer les prix d'électroménager entre enseignes marocaines\par}
+{\large et prédire une baisse d'au moins 10~\% dans les 15 jours\par}
+\vspace{0.7cm}
+{\large\sffamily Mohammed Bouloud \quad·\quad Maryam EL HAJJY\par}
+\vspace{0.9cm}
+{\color{teal}\rule{0.45\textwidth}{2pt}\par}
+\vspace{0.3cm}
+{\small Deux questions : \textbf{(1)} deux fiches décrivent-elles le même produit~? \textbf{(2)} le prix baissera-t-il de $\geq$ 10~\% sous 15 jours~?\par}
+\vspace{0.25cm}
+{\small\bfseries\color{coral}Appariement évalué sous réserve \quad·\quad Prix au Maroc à 15 jours : 0 label supporté\par}
+
+% ---------- 2 Cadrage ----------
+\clearpage
+\kicker{CRISP-DM 1 · COMPRÉHENSION MÉTIER}
+\stitle{Deux tâches, six phases, une règle anti-fabrication}
+\begin{itemize}
+\fontsize{16}{21}\selectfont
+\item \textbf{Tâche A — Appariement~:} deux fiches d'enseignes différentes décrivent-elles \emph{le même produit}~?
+\item \textbf{Tâche B — Prix~:} probabilité d'une baisse $\geq$ 10~\% dans les 15 jours suivant $t$, sur le minimum quotidien.
+\item Un négatif exige \textbf{15 minima valides}~; une fenêtre incomplète reste \textbf{inconnue} — jamais «~pas de baisse~».
+\item Cible du sujet : 500–1\,000 produits multi-enseignes \textbf{avec prix}, $\geq$ 3 modèles, CV, métriques, interprétation.
+\end{itemize}
+\vspace{0.3cm}
+{\small Compréhension métier $\rightarrow$ Données $\rightarrow$ Préparation $\rightarrow$ Modélisation $\rightarrow$ Évaluation $\rightarrow$ Déploiement.\par}
+\slidefoot{2}
+
+% ---------- 3 Catalogue actuel ----------
+\clearpage
+\kicker{CRISP-DM 2 · COMPRÉHENSION DES DONNÉES — ÉTAT COURANT}
+\stitle{Catalogue marocain run13~: 2\,292 acceptées, 1\,480 utilisables}
+\begin{tabularx}{\textwidth}{@{}X X X X@{}}
+\toprule
+\textcolor{navy}{\bfseries 3\,165} & \textcolor{navy}{\bfseries 2\,888} & \textcolor{navy}{\bfseries 2\,292} & \textcolor{navy}{\bfseries 1\,480} \\
+Fiches brutes & Dans le périmètre & Acceptées (analyseur principal) & \textbf{Utilisables} : disponible + prix $>$ 0 \\
+\bottomrule
+\end{tabularx}
+\vspace{0.35cm}
+{\fontsize{15}{20}\selectfont
+Réfrigérateurs 516 \quad·\quad Lave-linge 471 \quad·\quad Fours 282 \quad·\quad Lave-vaisselle 211\par}
+\vspace{0.25cm}
+\warnbox{acceptée par un parseur $\neq$ produit validé, $\neq$ appariement prouvé. 1\,480 offres utilisables $\neq$ 1\,480 produits distincts.}
+\src{\texttt{run13\_catalog/summary.json}}
+\slidefoot{3}
+
+% ---------- 4 Collecte ----------
+\clearpage
+\kicker{CRISP-DM 3 · COLLECTE GOUVERNÉE}
+\stitle{Un bot identifié, des hôtes arrêtés, et le HTML brut conservé}
+\begin{itemize}
+\fontsize{16}{21}\selectfont
+\item Agent identifié, \texttt{robots.txt} consulté, arrêt de l'hôte sur \textbf{HTTP 403/429} — aucun proxy tournant, aucun faux navigateur.
+\item \textbf{Electroplanet} : 403 Cloudflare même au bot identifié. \textbf{Marjane} : CGU, autorisation écrite préalable. Deux enseignes \textbf{exclues, non contournées}~; Jumia couvre la place de marché.
+\item \textbf{HTML brut horodaté conservé} : il a permis de relire (\emph{backfill}) des observations avec des parseurs corrigés, au lieu de croire des prix déjà faux.
+\end{itemize}
+\slidefoot{4}
+
+% ---------- 5 Préparation ----------
+\clearpage
+\kicker{CRISP-DM 3 · PRÉPARATION}
+\stitle{Normaliser sans inventer~: inconnu $\neq$ égal}
+\begin{itemize}
+\fontsize{16}{21}\selectfont
+\item Marque (dictionnaire conservateur), catégorie, référence préparée — provenance \texttt{raw\_model} vs inférée du titre, jamais confondues.
+\item Capacité/unité, finition, dimensions, édition, vitesse d'essorage, classe d'énergie~: trois états — \textbf{égal / conflit / inconnu}.
+\item Conflit de spécification $\rightarrow$ \textbf{variante exclue} de la comparaison, jamais fusionnée en silence.
+\item Dans l'app, une même référence peut s'afficher regroupée mais \textbf{à confirmer}~: jamais comptée dans un meilleur prix ni un écart. Seules des offres compatibles déclarées (\textbf{opt-in explicite}, rien par défaut) alimentent ces calculs.
+\end{itemize}
+\warnbox{une déclaration de réviseur n'est pas un or indépendant~: les contrôles vérifient la cohérence du fichier, pas l'identité du relecteur.}
+\slidefoot{5}
+
+% ---------- 6 Protocole ----------
+\clearpage
+\kicker{CRISP-DM 4–5 · APPARIEMENT — PROTOCOLE}
+\stitle{Run14 v2~: 442 groupes déclarés, 1\,218 paires, familles disjointes}
+\begin{itemize}
+\fontsize{16}{21}\selectfont
+\item Étude run14 v2~: \textbf{442 groupes déclarés · 1\,218 paires} (1\,018 positives / 200 négatives), 29 traits de paire.
+\item Validation croisée \textbf{groupée par familles de produits} + test tenu sur familles disjointes~; TF-IDF et seuils ajustés dans l'entraînement seulement.
+\item \textbf{529 groupes provisoires exact-key (run11)} : candidats historiques par clé exacte — une autre population, à ne pas additionner.
+\end{itemize}
+\warnbox{ni 529 provisoires ni 442 déclarés ne prouvent 500 produits multi-enseignes avec prix.}
+\slidefoot{6}
+
+% ---------- 7 Trois modèles ----------
+\clearpage
+\kicker{CRISP-DM 4–5 · APPARIEMENT — RÉSULTATS}
+\stitle{Trois modèles, un raccourci~: le F1 parfait est construit}
+\vspace{-0.15cm}
+{\small
+\begin{tabularx}{\textwidth}{@{}Xccc@{}}
+\toprule
+\textbf{Méthode} & \textbf{CV F1 ($\times$3 plis)} & \textbf{Test F1} & \textbf{Test P / R} \\
+\midrule
+TF-IDF cosinus & 0,945 (0,924 / 0,958 / 0,954) & 0,952 & 0,918 / 0,989 \\
+Régression logistique & \textbf{1,000} ($\times$3) & 1,000 & 1,000 / 1,000 \\
+HistGradientBoosting & \textbf{0,999} (1,000 / 0,998 / 1,000) & 1,000 & 1,000 / 1,000 \\
+\bottomrule
+\end{tabularx}\par}
+\vspace{0.3cm}
+{\fontsize{15}{20}\selectfont
+Les positives partagent la référence complète \emph{par construction}, les négatives la diffèrent~: \texttt{reference\_equal} sépare les classes.\par}
+\vspace{0.2cm}
+{\small \textbf{SHAP (logistique, en échantillon)} : \texttt{reference\_equal} 1\textsuperscript{er} en |SHAP| moyen (1,28~; 18,1~\%), puis \texttt{finish\_conflict} (1,02), \texttt{reference\_char\_jaccard} (0,87), \texttt{capacity\_conflict} (0,86).\par}
+\warnbox{ce SHAP explique le modèle sur ses propres paires d'entraînement — il ne prouve aucune généralisation. Ne jamais dire «~100~\% d'exactitude~».}
+\src{\texttt{training\_run14\_v2\_14/report.json}~; \texttt{shap\_analysis\_v2\_20261212.json}}
+\slidefoot{7}
+
+% ---------- 8 Cas durs ----------
+\clearpage
+\kicker{CRISP-DM 5 · APPARIEMENT — CAS DURS}
+\stitle{Les cas durs bornent l'affirmation}
+\begin{itemize}
+\fontsize{16}{21}\selectfont
+\item \textbf{A — même référence, spécification en conflit} (capacité/finition/édition…)~: \textbf{92/94} corrects, 2 faux positifs à probabilité $\approx$ 0,99.
+\item \textbf{B — références proches} (distance d'édition 1–2), produits différents~: \textbf{2\,249/2\,256} corrects.
+\item \textbf{C — référence absente} d'un côté~: \textbf{0/2\,822} prédit positif $\rightarrow$ rappel non mesurable, probablement $\approx$ 0.
+\item \textbf{D — format de référence seul différent}~: 9/9.
+\end{itemize}
+\keybox{étiquettes de cas durs \textbf{provisoires, construites par règles} — elles bornent le modèle, elles ne le valident pas indépendamment.}
+\src{\texttt{hard\_matching\_test\_v2\_20261212.json}}
+\slidefoot{8}
+
+% ---------- 9 Prix Maroc ----------
+\clearpage
+\kicker{CRISP-DM 4–5 · PRIX AU MAROC}
+\stitle{0 label supporté à 15 jours~: l'app refuse de prédire}
+\begin{itemize}
+\fontsize{16}{21}\selectfont
+\item Cible marocaine à 15 jours~: \textbf{0 label supporté} — les fenêtres complètes des deux classes n'existent pas encore.
+\item La fenêtre courte exploratoire ($\leq$ 3 jours) est \textbf{invalidée}~: 33 baisses apparentes sur 34 étaient des artefacts de parseurs (médiane sur tous les prix de la page, virgule décimale $\times$10\,000).
+\item Après correction v2 + relecture du HTML brut~: 453 paires, \textbf{1 positif vérifié} ($-16{,}5$~\%) — un positif ne s'entraîne pas.
+\item L'application affiche donc \textbf{«~Historique insuffisant~»}~: ni probabilité, ni conseil acheter/attendre. Le repère $-$10~\% affiché sur la fiche est un seuil calculé sur le prix relevé — \textbf{pas une prévision}.
+\end{itemize}
+\src{\texttt{training\_run14\_v2\_14/report.json}~; \texttt{PROBLEMS\_REGISTER\_20261212.md}}
+\slidefoot{9}
+
+% ---------- 10 International ----------
+\clearpage
+\kicker{EXPÉRIENCE DISTINCTE · HORS MAROC}
+\stitle{À 15 jours exacts, à l'international~: du signal, pas un transfert}
+\vspace{-0.15cm}
+{\fontsize{15}{20}\selectfont
+45\,054 relevés · 60 produits · 6 pays · 43\,557 fenêtres complètes (7\,409 positives, 17,0~\% — fenêtres qui se chevauchent).\par}
+\vspace{0.25cm}
+{\small
+\begin{tabularx}{\textwidth}{@{}Xccc@{}}
+\toprule
+\textbf{Holdout chronologique} & \textbf{Précision moyenne} & \textbf{ROC-AUC} & \textbf{F1} \\
+\midrule
+Naïf (prévalence) & 0,174 & 0,500 & 0,296 \\
+Logistique & 0,300 & 0,645 & 0,346 \\
+HistGradientBoosting & 0,266 & 0,640 & 0,350 \\
+\textbf{Forêt aléatoire} & \textbf{0,322} & \textbf{0,668} & \textbf{0,363} \\
+\bottomrule
+\end{tabularx}\par}
+\vspace{0.25cm}
+{\fontsize{15}{20}\selectfont
+Modèle final v1 (seuil 0,244)~: précision 0,264, rappel 0,448, Brier 0,136 — \textbf{7\,211 fausses alertes} sur le test.\par}
+\vspace{0.2cm}
+\warnbox{rejeu \textbf{séparé} («~Démo 15 jours~»)~: minima quotidiens annoncés $\neq$ prix en stock sur panier fixe~; sous-test produits non vus~: précision moyenne 0,084 $<$ prévalence 0,091~; \textbf{zéro transfert validé au Maroc}.}
+\src{\texttt{external15/report.json}}
+\slidefoot{10}
+
+% ---------- 11 Démo ----------
+\clearpage
+\kicker{CRISP-DM 6 · DÉMONSTRATION EN DIRECT}
+\stitle{Recherche regroupée $\rightarrow$ fiche~: où acheter $\neq$ quand acheter}
+\begin{enumerate}
+\fontsize{15}{19}\selectfont
+\item \textbf{Comparer les prix} — résultats \textbf{regroupés par fiche}~; les prix confirmés compatibles donnent meilleur prix et écart.
+\item \textbf{Exemple SMS46NI20V} — \textbf{1 résultat}~: 4\,499~DH (fiche sélectionnée) + 5\,599~DH \textbf{à confirmer}~; le second prix est \textbf{exclu du calcul}~: \textbf{aucune économie affichée}.
+\item \textbf{«~Voir les offres~»} — ouvre la fiche~: offres confirmées, puis à confirmer seulement si cochées~; sans prix et variantes exclues en blocs séparés.
+\item \textbf{«~Où acheter~?» vs «~Quand acheter~?»} — deux colonnes séparées~: historique \textbf{par enseigne} (bascule via «~voir l'historique chez\ldots~») et repère $-$10~\% = seuil calculé, \textbf{pas une prévision}~; Maroc 15 jours~: «~Historique insuffisant~».
+\item \textbf{«~Voir la carte des magasins~»} — carte \textbf{contextuelle} de la fiche (référence + enseignes visibles)~; «~Retour aux offres~» / «~Tous les magasins~».
+\item \textbf{Rejeu international séparé} — page «~Démo 15 jours~»~: rejeu jour par jour, \textbf{pas} une validation au Maroc.
+\end{enumerate}
+\vspace{0.2cm}
+{\small Local : \texttt{streamlit run app.py} (127.0.0.1:8511). Déploiement public \textbf{non vérifié} — contrôle du 14 décembre~: «~Error running app~». Aucune disponibilité en direct n'est affirmée.\par}
+\slidefoot{11}
+
+% ---------- 12 Carte ----------
+\clearpage
+\kicker{CRISP-DM 6 · CARTE GÉOSPATIALE}
+\stitle{La provenance avant le repère~: un pin n'est pas un stock}
+\begin{itemize}
+\fontsize{15}{19}\selectfont
+\item \textbf{Entrée contextuelle} — «~Voir la carte des magasins~» depuis la fiche~: repères pour le prix confirmé le plus bas, les autres observations, les prix provisoires et les indisponibles~; «~retour aux offres~» restaure la fiche, «~tous les magasins~» retire le contexte.
+\item \textbf{Repère du localisateur} / \textbf{coordonnées de showroom publiées} (\texttt{official\_branch\_marker}, \texttt{official\_store\_geo})~: source officielle, candidat et URL concordants~; digest revérifié si la capture locale est présente.
+\item \textbf{Coordonnées publiées par l'enseigne} (\texttt{retailer\_data\_coord})~: reprises telles quelles de la source officielle.
+\item \textbf{Adresse géocodée — approximatif} (\texttt{address\_geocode})~: candidats officiels seulement, estimation au niveau de la rue, jamais un relevé sur place~; annuaires non vérifiés exclus.
+\item Candidats sans coordonnées vérifiables~: \textbf{non placés} sur la carte.
+\item \textbf{Sans captures brutes}~: le fichier traité conserve source, empreinte et date de contrôle pour ces provenances.
+\end{itemize}
+\warnbox{«~Les prix et stocks en ligne ne sont pas garantis dans ce magasin.~» Le nombre de repères est calculé à l'exécution — aucun total codé en dur.}
+\slidefoot{12}
+
+% ---------- 13 Limites ----------
+\clearpage
+\kicker{ÉVALUATION GLOBALE · LIMITES}
+\stitle{808 programmés $\neq$ 808 collectés}
+\begin{itemize}
+\fontsize{16}{21}\selectfont
+\item \textbf{Prix Maroc à 15 jours : non atteint} (0 label)~; fenêtre $\leq$ 3 jours invalidée.
+\item \textbf{500–1\,000 produits prouvés avec prix : non atteints} — 529 provisoires (run11) / 442 déclarés (run14 v2).
+\item \textbf{Déploiement public non vérifié} («~Error running app~», 14 décembre)~; l'UI locale fonctionne.
+\item Panel quotidien de \textbf{808 listings programmés}~: 311 primaires, 227 découvertes dédiées, 270 Digitronics différés après HTTP 403 — un calendrier ne prouve aucune couverture réussie.
+\item Electroplanet / Marjane absents (403 / CGU).
+\end{itemize}
+\keybox{suite~: accumuler l'historique propre, re-reviewer indépendamment les négatifs assistés, corriger et vérifier le déploiement, demander l'autorisation Marjane.}
+\slidefoot{13}
+
+% ---------- 14 Conclusion ----------
+\clearpage
+\kicker{CONCLUSION}
+\stitle{Ce que nous affirmons, ce que nous refusons}
+{\fontsize{16}{21}\selectfont
+\textbf{Nous affirmons~:}\par}
+\begin{itemize}
+\fontsize{15}{20}\selectfont
+\item un catalogue run13 audité (2\,292 acceptées / 1\,480 utilisables), groupes cross-enseignes sur opt-in explicite seulement~;
+\item un appariement évalué en CV groupée par familles — TF-IDF 0,945 — et des scores parfaits \emph{attribués au raccourci de référence}~;
+\item un protocole international à 15 jours qui fonctionne méthodologiquement (AP 0,322 contre 0,174 naïf), fausses alertes comptées~;
+\item une application capable de répondre «~inconnu~».
+\end{itemize}
+\vspace{0.2cm}
+{\fontsize{16}{21}\selectfont
+\textbf{Nous refusons~:}\par}
+\begin{itemize}
+\fontsize{15}{20}\selectfont
+\item un F1 = 1,000 vendu comme exactitude~; un or indépendant pour des déclarations relues~;
+\item une prédiction marocaine à 15 jours sans historique~; un stock lu dans une carte.
+\end{itemize}
+\vspace{0.35cm}
+{\large\sffamily\color{navy}Garder la preuve brute, vérifier les étiquettes contre elle — et savoir dire «~je ne sais pas~».\par}
+\vspace{0.3cm}
+{\large Merci — vos questions sont les bienvenues.\par}
+\slidefoot{14}
+
+\end{document}
