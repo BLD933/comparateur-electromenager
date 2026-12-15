@@ -36,12 +36,11 @@ CATALOG_SNAPSHOTS = {
     "smart17": {"catalog_dir": "smart17_catalog", "db_filename": "catalog_smart17.sqlite",
                 "categories": frozenset(CATEGORIES_EXPANDED)},
 }
-UNKNOWN_PREDICTION = "Unknown / Insufficient History"
+LISTING_PRICE_STATS_NOT_CALCULABLE = "Non calculable : aucun prix valide relevé pour cette fiche."
 PROVISIONAL_STATUS = "Provisional — not confirmed"
 MATCHING_ARTIFACT_RELATIVE = Path("data/processed/training_run14_v2_14/models/matcher_pipeline.joblib")
 MATCHING_MANIFEST_RELATIVE = Path("data/processed/training_run14_v2_14/models/model_manifest.json")
 MATCHING_ADVISORY_RULE_VERSION = "evaluated_matching_signal_not_confirmation_v1"
-NEXT_CHECK_RULE_VERSION = "listing_next_check_10pct_3d_v1"
 PROMOTION_DEPTH_RULE_VERSION = "promotion_depth_now_10pct_vs_struck_v1"
 PROMOTION_DEPTH_ABSENT_TEXT = ("Aucun prix barré affiché sur cette fiche — profondeur de remise "
                                "non mesurable (ne signifie pas sans promotion).")
@@ -402,36 +401,57 @@ def _next_check_latest(root_text: str, snapshot_name: str) -> dict[str, dict]:
     return latest
 
 
-@lru_cache(maxsize=1)
-def _next_check_model(root_text: str):
-    path = Path(root_text) / "models/next_check_clean.joblib"
-    return joblib.load(path) if path.exists() else None
+def listing_price_stats(root: Path, row: dict, snapshot: str | None = None) -> dict | None:
+    """Descriptive stats over the listing's own quarantined daily price history.
 
-
-def next_check_prediction(root: Path, listing_id: str, snapshot: str | None = None) -> dict | None:
-    """Exploratory ≤3-day next-check drop probability at the listing's latest record.
-
-    Returns None when the model, the listing, or a valid latest price is absent;
-    callers must show UNKNOWN_PREDICTION, never an invented probability.
+    Deterministic contrasts only (current vs recorded minimum, last change):
+    no model is trained or loaded — genuine ≥10% drops are too rare in the
+    snapshot (1 labelled positive at 2026-12-15) to support an honest
+    classifier. Returns None when no valid price was ever recorded.
     """
-    root_text = str(root)
-    model = _next_check_model(root_text)
-    if model is None:
+    try:
+        history = listing_history(root, row, snapshot=snapshot)
+    except Exception:
         return None
-
-    from scripts.train_next_check import FEATURES
-
-    row = _next_check_latest(root_text, resolve_catalog_snapshot(snapshot)).get(listing_id)
-    if row is None or pd.isna(row.get("log_price")):
+    if not history:
         return None
-    features = pd.DataFrame([{name: row[name] for name in FEATURES}], columns=FEATURES)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", UserWarning)
-        probabilities = model.predict_proba(features)[0]
-    positive = list(model.classes_).index(1)
-    return {"probability": float(probabilities[positive]),
-            "baseline_date": str(row["baseline_date_utc"]),
-            "rule_version": NEXT_CHECK_RULE_VERSION}
+    dates = [day for day, _ in history]
+    prices = [value for _, value in history]
+    minimum = min(prices)
+    last_change = None
+    last_drop = None
+    for i in range(1, len(prices)):
+        if prices[i] != prices[i - 1]:
+            pct = 100 * (prices[i] - prices[i - 1]) / prices[i - 1]
+            last_change = (dates[i], pct)
+            if prices[i].__lt__(prices[i - 1]):
+                last_drop = (dates[i], pct)
+    current = prices[-1]
+    return {"n_days": len(history), "first_date": dates[0], "last_date": dates[-1],
+            "current_cents": current, "min_cents": minimum,
+            "min_date": dates[prices.index(minimum)], "max_cents": max(prices),
+            "pct_vs_min": 100 * (current - minimum) / minimum if minimum else 0.0,
+            "last_change_date": last_change[0] if last_change else None,
+            "last_change_pct": last_change[1] if last_change else None,
+            "last_drop_date": last_drop[0] if last_drop else None,
+            "last_drop_pct": last_drop[1] if last_drop else None}
+
+
+def listing_price_stats_display(stats: dict | None) -> dict:
+    """Display contract: descriptive facts only, never a probability."""
+    if not stats:
+        return {"available": False, "text": LISTING_PRICE_STATS_NOT_CALCULABLE}
+    parts = [f"Prix actuel relevé : {format_price(stats['current_cents'])} (le {stats['last_date']}).",
+             f"Minimum relevé : {format_price(stats['min_cents'])} (le {stats['min_date']}).",
+             f"Écart actuel au minimum : {stats['pct_vs_min']:+.1f} % sur "
+             f"{stats['n_days']} relevé(s) (du {stats['first_date']} au {stats['last_date']})."]
+    if stats.get("last_change_date"):
+        parts.append(f"Dernier changement le {stats['last_change_date']} ({stats['last_change_pct']:+.1f} %).")
+    elif stats["n_days"] > 1:
+        parts.append("Aucun changement de prix relevé.")
+    parts.append("Constat descriptif — pas une prédiction de baisse.")
+    return {"available": True, "text": " ".join(parts)}
+
 
 def market_position(root: Path, listing_id: str, snapshot: str | None = None) -> dict | None:
     """Descriptive gap vs the cheapest competitor offer at the latest record.

@@ -17,7 +17,7 @@ from appliance_compare.app_data import (
     catalog_snapshot_paths, resolve_catalog_snapshot,
     catalog_cards, format_price, listing_history, load_replay, replay_window, search_results, shopper_offers,
     comparable_offers, filter_offers, market_position, market_position_display, provisional_prices,
-    load_catalog, load_verified_stores, next_check_prediction, offer_table, promotion_depth_display,
+    listing_price_stats, listing_price_stats_display, load_catalog, load_verified_stores, offer_table, promotion_depth_display,
 )
 
 
@@ -590,14 +590,36 @@ show_products(catalog)
 
 
 class AppSurfaceTests(unittest.TestCase):
+    def test_listing_price_stats_display_formatting(self):
+        self.assertFalse(listing_price_stats_display(None)["available"])
+        stats = {"n_days": 4, "first_date": "2026-12-01", "last_date": "2026-12-04",
+                 "current_cents": 449900, "min_cents": 409900, "min_date": "2026-12-03",
+                 "max_cents": 449900, "pct_vs_min": 9.76,
+                 "last_change_date": "2026-12-04", "last_change_pct": -1.2,
+                 "last_drop_date": "2026-12-04", "last_drop_pct": -1.2}
+        display = listing_price_stats_display(stats)
+        self.assertTrue(display["available"])
+        self.assertIn("4 499 DH", display["text"])
+        self.assertIn("+9.8 %", display["text"])
+        self.assertIn("Dernier changement le 2026-12-04 (-1.2 %)", display["text"])
+        self.assertIn("pas une prédiction", display["text"])
+        self.assertNotIn("Probabilité", display["text"])
+
     def test_search_and_exploratory_prediction_on_real_read_only_snapshot(self):
         root = Path(__file__).resolve().parents[1]
-        # Clean model disabled 2026-12-12: shipped artifact was trained on
-        # electromall_v1-polluted labels (11/12 positives fake, quarantined).
-        # Prediction must stay None (Unknown) until a fully-clean retrain exists.
-        self.assertIsNone(next_check_prediction(root, "seed_9905862fcbd72dba7ee2"))
-        self.assertIsNone(next_check_prediction(root, "sw_992f819830c2"))  # latest record collection_failed
-        self.assertIsNone(next_check_prediction(root, "no-such-listing-xyz"))
+        # Descriptive stats replace the disabled predictor (2026-12-15): the
+        # quarantined next-check dataset has a single genuine positive, so no
+        # honest classifier can train yet. Stats must stay factual.
+        stats = listing_price_stats(root, {"listing_id": "seed_9905862fcbd72dba7ee2",
+                                           "observed_at_utc": "2099-01-01T00:00:00Z"})
+        self.assertIsNotNone(stats)
+        self.assertGreaterEqual(stats["n_days"], 1)
+        display = listing_price_stats_display(stats)
+        self.assertTrue(display["available"])
+        self.assertIn("pas une prédiction", display["text"])
+        self.assertNotIn("Probabilité", display["text"])
+        self.assertIsNone(listing_price_stats(root, {"listing_id": "no-such-listing-xyz",
+                                                     "observed_at_utc": "2099-01-01T00:00:00Z"}))
         from streamlit.testing.v1 import AppTest
 
         def visible():

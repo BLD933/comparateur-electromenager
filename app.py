@@ -20,11 +20,11 @@ from appliance_compare.app_data import (
     PROVISIONAL_STATUS, catalog_snapshot_paths, declared_group_coverage, load_matching_advisor,
     provisional_prices, capacity_label, catalog_cards, filter_offers, shopper_offers,
     format_price, listing_history, market_position, market_position_display,
-    load_catalog, next_check_prediction, offer_table, promotion_depth_display,
+    listing_price_stats, listing_price_stats_display, load_catalog, offer_table, promotion_depth_display,
     resolve_catalog_snapshot, search_results,
 )
 from appliance_compare.presentation import (
-    CATEGORY_NAMES, add_prices, cents, draw, french_date, identity, observation, percent, retailer_label,
+    CATEGORY_NAMES, add_prices, cents, draw, french_date, identity, observation, retailer_label,
 )
 from appliance_compare.branches import STORE_NOTICE, show_stores
 from appliance_compare.laboratory import reset_lab_state, show_replay
@@ -446,7 +446,7 @@ def show_detail(catalog: dict, selected: dict) -> None:
                     f'<div class="price">{format_price(target)} ou moins</div>'
                     f'<div class="meta">Seuil calculé sur {format_price(cents(selected))}, pas une prévision.</div></div>')
         if st.checkbox("Indicateurs expérimentaux", key="show_experiments"):
-            show_price_outlook(selected["listing_id"], snapshot)
+            show_price_outlook(selected, snapshot)
             show_market_position(selected["listing_id"], snapshot)
             st.button("Explorer la démonstration internationale", on_click=navigate, args=("Prédictions",))
     with offers:
@@ -539,23 +539,19 @@ def show_offer(row):
                 st.caption(depth["text"])
 
 
-def model_note(result):
-    return f"Référence : {french_date(result['baseline_date'])} UTC · Règle : {result['rule_version']}"
-
-
-def show_price_outlook(listing_id: str, snapshot: str | None = None) -> None:
-    st.subheader("Baisse d’au moins 10 % au prochain contrôle (1–3 jours)", anchor=False)
-    st.caption("Indicateur exploratoire non validé, distinct de l’horizon à 15 jours. Aucun conseil d’achat.")
+def show_price_outlook(selected: dict, snapshot: str | None = None) -> None:
+    st.subheader("Évolution du prix relevé (descriptif)", anchor=False)
+    st.caption("Statistiques descriptives de l'historique relevé pour cette fiche. Aucun modèle de baisse "
+               "n'est appliqué : les baisses vérifiées restent trop rares (1 cas sur 1 035 paires étiquetées "
+               "au 15/12) pour entraîner un prédicteur honnête. Aucun conseil d'achat.")
     try:
-        result = next_check_prediction(ROOT, listing_id, snapshot=snapshot)
-        if result is None:
-            st.warning("Inconnu : modèle ou historique vérifié insuffisant pour estimer une baisse.")
-            return
-        if not 0 <= result["probability"] <= 1:
-            raise ValueError
-        st.write(f"{percent(result['probability'])} · {model_note(result)}")
+        display = listing_price_stats_display(listing_price_stats(ROOT, selected, snapshot=snapshot))
+        if display["available"]:
+            st.write(display["text"])
+        else:
+            st.caption(display["text"])
     except Exception:
-        st.warning("Impossible de charger le modèle de baisse au prochain contrôle.")
+        st.warning("Historique de prix indisponible.")
 
 
 def show_market_position(listing_id: str, snapshot: str | None = None) -> None:
