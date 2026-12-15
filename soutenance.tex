@@ -149,6 +149,9 @@ Les positives partagent la référence complète \emph{par construction}, les n�
 \vspace{0.2cm}
 {\small \textbf{SHAP (logistique, en échantillon)} : \texttt{reference\_equal} 1\textsuperscript{er} en |SHAP| moyen (1,28~; 18,1~\%), puis \texttt{finish\_conflict} (1,02), \texttt{reference\_char\_jaccard} (0,87), \texttt{capacity\_conflict} (0,86).\par}
 \warnbox{ce SHAP explique le modèle sur ses propres paires d'entraînement — il ne prouve aucune généralisation. Ne jamais dire «~100~\% d'exactitude~».}
+\vspace{0.2cm}
+{\small \textbf{Ablation (15/12)} : règle \texttt{reference\_equal} seule, F1 test \textbf{0,976} (0,964 sur les 1\,218 paires déclarées~; positifs à référence égale 1\,018/1\,018, négatifs 76/200). Tranches du test (285 paires, 23 négatifs) : LR et HistGB rejettent 23/23 (13 à référence égale, 10 différente), TF-IDF seul 0/23 (spécificité 0, son F1 0,952 vient de la prévalence 262/285). Rappel sur références fautives ou absentes non mesuré : aucun positif du test n'est dans ce cas.\par}
+\vspace{0.2cm}
 \src{\texttt{training\_run14\_v2\_14/report.json}~; \texttt{shap\_analysis\_v2\_20261212.json}}
 \slidefoot{7}
 
