@@ -8,7 +8,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from appliance_compare.app_data import external15_v3_display
+from appliance_compare.app_data import external15_v4_display
 from scripts.train_external15 import features_from_daily_series, main
 
 
@@ -46,12 +46,22 @@ class External15FeatureTests(unittest.TestCase):
         self.assertEqual(feats["change_freq_7"], 0.0)
         self.assertEqual(feats["n_obs_7"], 7.0)
         self.assertEqual(feats["days_since_last_change"], 9.0)
+        for key in ("price_vs_mean30", "price_vs_min30", "price_vs_max30", "volatility30",
+                    "momentum_14d", "trend30", "price_vs_ewma21", "price_vs_alltime_min",
+                    "price_vs_alltime_max", "last_change_pct", "max_down_15"):
+            self.assertAlmostEqual(feats[key], 0.0, places=9, msg=key)
+        self.assertEqual(feats["range_position_alltime"], 0.5)
 
     def test_step_series_mean_feature(self):
         days = pd.date_range("2026-12-01", periods=8, freq="D")
         feats = features_from_daily_series(days, [100.0] * 7 + [80.0], "Maroc", "unknown")
         self.assertAlmostEqual(feats["price_vs_mean7"], 80.0 / ((100.0 * 6 + 80.0) / 7) - 1, places=9)
         self.assertAlmostEqual(feats["prev_drop_depth_15"], 0.2, places=9)
+        self.assertAlmostEqual(feats["price_vs_alltime_min"], 0.0, places=9)
+        self.assertAlmostEqual(feats["price_vs_alltime_max"], -0.2, places=9)
+        self.assertAlmostEqual(feats["range_position_alltime"], 0.0, places=9)
+        self.assertAlmostEqual(feats["last_change_pct"], -0.2, places=9)
+        self.assertAlmostEqual(feats["max_down_15"], -0.2, places=9)
 
     def test_insufficient_history_returns_none(self):
         days = pd.date_range("2026-12-01", periods=3, freq="D")
@@ -60,12 +70,12 @@ class External15FeatureTests(unittest.TestCase):
 
 class External15DisplayTests(unittest.TestCase):
     def test_non_calculable_text_mentions_minimum_history(self):
-        display = external15_v3_display(None)
+        display = external15_v4_display(None)
         self.assertFalse(display["available"])
         self.assertIn("4 relevés minimum", display["text"])
 
     def test_foreign_score_is_labelled_exploratory(self):
-        display = external15_v3_display({"probability": 0.42, "threshold": 0.2,
+        display = external15_v4_display({"probability": 0.42, "threshold": 0.2,
                                          "baseline_date": "2026-12-04", "n_days": 9})
         self.assertTrue(display["available"])
         self.assertIn("42.0 %", display["text"])

@@ -1,11 +1,11 @@
-"""Train the international 15-day price-drop model (external15 v3).
+"""Train the international 15-day price-drop model (external15 v4).
 
 Reconstruction note: the original v1 trainer was never committed to this
 repository, so its exact feature definitions are lost (reverse-engineering
 them from the stored replay scores only reaches corr ~0.5). This script
 therefore defines the features explicitly, here, once — the same
 ``features_from_daily_series`` function is used for training baselines
-and for scoring Moroccan listings in the app, which makes the v3 model
+and for scoring Moroccan listings in the app, which makes the v4 model
 self-consistent by construction. v1 artifacts stay untouched as the
 historical record; nothing here overwrites them.
 
@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier, VotingClassifier
+from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier, VotingClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
@@ -46,12 +46,16 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-FAMILY = "international_15d_drop_ge10pct_v3"
+FAMILY = "international_15d_drop_ge10pct_v4"
 NUMERIC_FEATURES = [
     "price_vs_mean7", "price_vs_min7", "price_vs_max7", "price_vs_mean14",
     "volatility7", "momentum_1d", "momentum_7d", "days_since_last_change",
     "prev_drop_depth_15", "change_freq_7", "n_obs_7",
     "weekday_sin", "weekday_cos", "month_sin", "month_cos",
+    "price_vs_mean30", "price_vs_min30", "price_vs_max30", "volatility30",
+    "momentum_14d", "trend30", "price_vs_ewma21",
+    "price_vs_alltime_min", "price_vs_alltime_max", "range_position_alltime",
+    "last_change_pct", "max_down_15",
 ]
 CATEGORICAL_FEATURES = ["country", "category"]
 MIN_HISTORY = 4
@@ -85,6 +89,18 @@ def features_from_daily_series(days, prices, country, category) -> dict | None:
     else:
         momentum_7d = price / float(prices[0]) - 1
     changes7 = int(np.sum(np.diff(w7) != 0)) if len(w7) > 1 else 0
+    w30 = prices[-30:]
+    rets30 = np.diff(w30) / w30[:-1] if len(w30) > 1 else np.array([])
+    ewma = float(prices[0])
+    for value in prices[1:]:
+        ewma = (2 / 22) * float(value) + (1 - 2 / 22) * ewma
+    diffs = np.diff(prices)
+    change_idx = np.where(diffs != 0)[0]
+    last_change_pct = float(diffs[change_idx[-1]] / prices[change_idx[-1]]) if len(change_idx) else 0.0
+    rets15 = np.diff(prices[-15:]) / prices[-15:][:-1] if len(prices) >= 2 else np.array([])
+    cummin_t = float(np.min(prices))
+    cummax_t = float(np.max(prices))
+    span = cummax_t - cummin_t
     return {
         "price_vs_mean7": price / float(np.mean(w7)) - 1,
         "price_vs_min7": price / float(np.min(w7)) - 1,
@@ -101,6 +117,18 @@ def features_from_daily_series(days, prices, country, category) -> dict | None:
         "weekday_cos": math.cos(2 * math.pi * day.dayofweek / 7),
         "month_sin": math.sin(2 * math.pi * day.month / 12),
         "month_cos": math.cos(2 * math.pi * day.month / 12),
+        "price_vs_mean30": price / float(np.mean(w30)) - 1,
+        "price_vs_min30": price / float(np.min(w30)) - 1,
+        "price_vs_max30": price / float(np.max(w30)) - 1,
+        "volatility30": float(np.std(rets30, ddof=1)) if len(rets30) > 1 else 0.0,
+        "momentum_14d": price / float(prices[-15]) - 1 if len(prices) >= 15 else price / float(prices[0]) - 1,
+        "trend30": float(np.polyfit(np.arange(len(w30)), np.log(w30), 1)[0]) if len(w30) > 2 else 0.0,
+        "price_vs_ewma21": price / ewma - 1,
+        "price_vs_alltime_min": price / cummin_t - 1,
+        "price_vs_alltime_max": price / cummax_t - 1,
+        "range_position_alltime": (price - cummin_t) / span if span > 0 else 0.5,
+        "last_change_pct": last_change_pct,
+        "max_down_15": float(np.min(rets15)) if len(rets15) else 0.0,
         "country": country,
         "category": category,
     }
@@ -169,6 +197,18 @@ def make_pipelines() -> dict:
                         ("lr", Pipeline([("pre", scaled),
                                          ("model", LogisticRegression(max_iter=1000, class_weight="balanced"))]))],
             voting="soft", weights=[1, 1]),
+        "rf_et_lr_soft_vote": VotingClassifier(
+            estimators=[("rf", Pipeline([("pre", pre),
+                                         ("model", RandomForestClassifier(n_estimators=400, min_samples_leaf=2,
+                                                                        class_weight="balanced_subsample",
+                                                                        n_jobs=-1, random_state=42))])),
+                        ("et", Pipeline([("pre", pre),
+                                         ("model", ExtraTreesClassifier(n_estimators=400, min_samples_leaf=2,
+                                                                      class_weight="balanced",
+                                                                      n_jobs=-1, random_state=42))])),
+                        ("lr", Pipeline([("pre", scaled),
+                                         ("model", LogisticRegression(max_iter=1000, class_weight="balanced"))]))],
+            voting="soft", weights=[1, 1, 1]),
     }
 
 
@@ -207,6 +247,15 @@ FEATURE_DEFINITIONS = {
     "n_obs_7": "number of observations in the last-7-observation window (at most 7)",
     "weekday_sin/weekday_cos": "sin/cos(2*pi*weekday/7), Monday = 0",
     "month_sin/month_cos": "sin/cos(2*pi*month/12)",
+    "price_vs_mean30/min30/max30": "baseline price vs mean/min/max of last up to 30 observation prices, - 1",
+    "volatility30": "sample std of daily pct returns inside the last-30-observation window",
+    "momentum_14d": "baseline price / price 14 observations earlier - 1 (first observation if history is shorter)",
+    "trend30": "slope of linear fit on log prices over the last up to 30 observations",
+    "price_vs_ewma21": "baseline price / EWMA(alpha=2/22 over full history) - 1",
+    "price_vs_alltime_min/max": "baseline price / expanding min/max over full history up to baseline - 1",
+    "range_position_alltime": "(price - expanding min) / (expanding max - expanding min); 0.5 when span is 0",
+    "last_change_pct": "pct change of the most recent price change (0 if never changed)",
+    "max_down_15": "most negative daily pct return inside the last up to 15 observations",
     "history_rule": "windows are observation-count based and truncated when history is short; baselines require at least 4 observations",
 }
 
@@ -214,9 +263,9 @@ FEATURE_DEFINITIONS = {
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--panel", type=Path, default=Path("data/processed/external15/panel.csv"))
-    parser.add_argument("--model-path", type=Path, default=Path("models/external15_price_drop_v3.joblib"))
-    parser.add_argument("--manifest-path", type=Path, default=Path("models/external15_price_drop_v3_manifest.json"))
-    parser.add_argument("--report-path", type=Path, default=Path("data/processed/external15_v3/report.json"))
+    parser.add_argument("--model-path", type=Path, default=Path("models/external15_price_drop_v4.joblib"))
+    parser.add_argument("--manifest-path", type=Path, default=Path("models/external15_price_drop_v4_manifest.json"))
+    parser.add_argument("--report-path", type=Path, default=Path("data/processed/external15_v4/report.json"))
     args = parser.parse_args(argv)
     for path in (args.model_path, args.manifest_path, args.report_path):
         if path.exists():
@@ -255,7 +304,7 @@ def main(argv=None) -> int:
                                  "day_min": str(segment["day"].min().date()), "day_max": str(segment["day"].max().date())}
     payload = {
         "family": FAMILY,
-        "status": "trained_reconstructed_definitions_v2",
+        "status": "trained_reconstructed_definitions_v4",
         "panel": str(args.panel),
         "panel_sha256": hashlib.sha256(args.panel.read_bytes()).hexdigest(),
         "n_baselines": int(len(baselines)),
@@ -279,7 +328,7 @@ def main(argv=None) -> int:
         "holdout_dummy_metrics": metrics_block(holdout["label"], dummy_proba, threshold),
         "calibration_metrics_selected": metrics_block(calibration_segment["label"], calibration_proba, threshold),
         "sklearn_version": __import__("sklearn").__version__,
-        "protocol_note": "Reconstructed trainer (original v1 trainer absent from repo). Definitions above are normative for v3: training and application share features_from_daily_series. v3 selection by grouped-CV AP on the fit segment only (soft-voting RF1200+LR blend beat single models and extra-feature variants in CV; see AUDIT_72_FINDINGS.md). Superseded: v2 artifact (single RF, holdout AP 0.319) and two pre-application v2 threshold runs (accuracy-max 0.89 all-negative; pool-OOF 0.59 recall 0.028), both replaced by calibration-slice F1 thresholding before any holdout evaluation of the shipped artifact.",
+        "protocol_note": "Reconstructed trainer (original v1 trainer absent from repo). Definitions above are normative for v4: training and application share features_from_daily_series. Feature-set and blend choice by grouped-CV plus forward-time split inside the fit segment only (long-window and expanding-range features plus RF+ET+LR soft vote won both criteria; see AUDIT_72_FINDINGS.md). Superseded: v2 artifact (single RF, holdout AP 0.319) and two pre-application v2 threshold runs (accuracy-max 0.89 all-negative; pool-OOF 0.59 recall 0.028), both replaced by calibration-slice F1 thresholding before any holdout evaluation of the shipped artifact.",
     }
     args.model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(calibrated, args.model_path, compress=3)
