@@ -19,7 +19,7 @@ import streamlit as st
 from appliance_compare.app_data import (
     PROVISIONAL_STATUS, catalog_snapshot_paths, declared_group_coverage, load_matching_advisor,
     provisional_prices, capacity_label, catalog_cards, filter_offers, shopper_offers,
-    external15_v4_display, external15_v4_score, format_price, listing_history, market_position, market_position_display,
+    external15_v5_display, external15_v5_score, format_price, listing_history, market_position, market_position_display,
     listing_price_stats, listing_price_stats_display, load_catalog, offer_table, promotion_depth_display,
     resolve_catalog_snapshot, search_results,
 )
@@ -448,7 +448,7 @@ def show_detail(catalog: dict, selected: dict) -> None:
         if st.checkbox("Indicateurs expérimentaux", key="show_experiments"):
             show_price_outlook(selected, snapshot)
             show_market_position(selected["listing_id"], snapshot)
-            show_external15_v4(selected, snapshot)
+            show_external15_v5(selected, snapshot)
             st.button("Explorer la démonstration internationale", on_click=navigate, args=("Prédictions",))
     with offers:
         if conflicts:
@@ -555,13 +555,13 @@ def show_price_outlook(selected: dict, snapshot: str | None = None) -> None:
         st.warning("Historique de prix indisponible.")
 
 
-def show_external15_v4(selected: dict, snapshot: str | None = None) -> None:
+def show_external15_v5(selected: dict, snapshot: str | None = None) -> None:
     st.subheader("Modèle international 15 jours (hors Maroc)", anchor=False)
     st.caption("Modèle entraîné sur des enseignes étrangères (prévalence de référence : 17 % des fenêtres "
                "baissent d'au moins 10 % en 15 jours), appliqué ici à titre exploratoire : non calibré "
                "pour le marché marocain, où les baisses vérifiées restent rares (~0,1 %).")
     try:
-        display = external15_v4_display(external15_v4_score(ROOT, selected, snapshot=snapshot))
+        display = external15_v5_display(external15_v5_score(ROOT, selected, snapshot=snapshot))
         if display["available"]:
             st.write(display["text"])
         else:

@@ -1,11 +1,11 @@
-"""Train the international 15-day price-drop model (external15 v4).
+"""Train the international 15-day price-drop model (external15 v5).
 
 Reconstruction note: the original v1 trainer was never committed to this
 repository, so its exact feature definitions are lost (reverse-engineering
 them from the stored replay scores only reaches corr ~0.5). This script
 therefore defines the features explicitly, here, once — the same
 ``features_from_daily_series`` function is used for training baselines
-and for scoring Moroccan listings in the app, which makes the v4 model
+and for scoring Moroccan listings in the app, which makes the v5 model
 self-consistent by construction. v1 artifacts stay untouched as the
 historical record; nothing here overwrites them.
 
@@ -39,14 +39,14 @@ from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifie
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
-                             f1_score, precision_score, recall_score, roc_auc_score)
+                             f1_score, precision_recall_curve, precision_score, recall_score, roc_auc_score)
 from sklearn.model_selection import GroupKFold, cross_val_predict
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-FAMILY = "international_15d_drop_ge10pct_v4"
+FAMILY = "international_15d_drop_ge10pct_v5"
 NUMERIC_FEATURES = [
     "price_vs_mean7", "price_vs_min7", "price_vs_max7", "price_vs_mean14",
     "volatility7", "momentum_1d", "momentum_7d", "days_since_last_change",
@@ -209,6 +209,20 @@ def make_pipelines() -> dict:
                         ("lr", Pipeline([("pre", scaled),
                                          ("model", LogisticRegression(max_iter=1000, class_weight="balanced"))]))],
             voting="soft", weights=[1, 1, 1]),
+        "rf_et_lr_soft_vote_reg": VotingClassifier(
+            estimators=[("rf", Pipeline([("pre", pre),
+                                         ("model", RandomForestClassifier(n_estimators=200, max_depth=10,
+                                                                        min_samples_leaf=15,
+                                                                        class_weight="balanced_subsample",
+                                                                        n_jobs=-1, random_state=42))])),
+                        ("et", Pipeline([("pre", pre),
+                                         ("model", ExtraTreesClassifier(n_estimators=200, max_depth=10,
+                                                                      min_samples_leaf=15,
+                                                                      class_weight="balanced",
+                                                                      n_jobs=-1, random_state=42))])),
+                        ("lr", Pipeline([("pre", scaled),
+                                         ("model", LogisticRegression(max_iter=1000, class_weight="balanced"))]))],
+            voting="soft", weights=[1, 1, 1]),
     }
 
 
@@ -263,9 +277,9 @@ FEATURE_DEFINITIONS = {
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--panel", type=Path, default=Path("data/processed/external15/panel.csv"))
-    parser.add_argument("--model-path", type=Path, default=Path("models/external15_price_drop_v4.joblib"))
-    parser.add_argument("--manifest-path", type=Path, default=Path("models/external15_price_drop_v4_manifest.json"))
-    parser.add_argument("--report-path", type=Path, default=Path("data/processed/external15_v4/report.json"))
+    parser.add_argument("--model-path", type=Path, default=Path("models/external15_price_drop_v5.joblib"))
+    parser.add_argument("--manifest-path", type=Path, default=Path("models/external15_price_drop_v5_manifest.json"))
+    parser.add_argument("--report-path", type=Path, default=Path("data/processed/external15_v5/report.json"))
     args = parser.parse_args(argv)
     for path in (args.model_path, args.manifest_path, args.report_path):
         if path.exists():
@@ -296,6 +310,14 @@ def main(argv=None) -> int:
     calibration_proba = calibrated.predict_proba(calibration_segment[features])[:, 1]
     thresholds = np.arange(0.01, 1.0, 0.01)
     threshold = float(max(thresholds, key=lambda t: (f1_score(calibration_segment["label"], (calibration_proba >= t).astype(int), zero_division=0), -float(t))))
+    hp_precision, hp_recall, hp_thresholds = precision_recall_curve(
+        calibration_segment["label"], calibration_proba)
+    hp_idx = np.where(hp_precision >= 0.70)[0]
+    if len(hp_idx):
+        hp_best = hp_idx[np.argmax(hp_recall[hp_idx])]
+        high_precision_threshold = float(hp_thresholds[min(hp_best, len(hp_thresholds) - 1)])
+    else:
+        high_precision_threshold = 1.0
     holdout_proba = calibrated.predict_proba(holdout[features])[:, 1]
     dummy_proba = np.full(len(holdout), float(fit_segment["label"].mean()))
     segment_summary = {}
@@ -304,7 +326,7 @@ def main(argv=None) -> int:
                                  "day_min": str(segment["day"].min().date()), "day_max": str(segment["day"].max().date())}
     payload = {
         "family": FAMILY,
-        "status": "trained_reconstructed_definitions_v4",
+        "status": "trained_reconstructed_definitions_v5",
         "panel": str(args.panel),
         "panel_sha256": hashlib.sha256(args.panel.read_bytes()).hexdigest(),
         "n_baselines": int(len(baselines)),
@@ -322,13 +344,17 @@ def main(argv=None) -> int:
         "selection_rule": "grouped (product) CV average precision inside the fit segment; winner base model fit on the fit segment, isotonic calibration (prefit) on the calibration segment, holdout evaluated once",
         "threshold": threshold,
         "threshold_rule": "maximises F1 on the calibration segment with calibrated probabilities (ties resolved to the smallest threshold); accuracy-max is degenerate at 17% prevalence (all-negative wins)",
+        "high_precision_threshold": high_precision_threshold,
+        "high_precision_rule": "maximises recall on the calibration segment subject to precision >= 0.70 (calibrated probabilities)",
+        "high_precision_calibration_metrics": metrics_block(calibration_segment["label"], calibration_proba, high_precision_threshold),
+        "high_precision_holdout_metrics": metrics_block(holdout["label"], holdout_proba, high_precision_threshold),
         "splits": segment_summary,
         "embargo_days": HORIZON_DAYS,
         "holdout_metrics": metrics_block(holdout["label"], holdout_proba, threshold),
         "holdout_dummy_metrics": metrics_block(holdout["label"], dummy_proba, threshold),
         "calibration_metrics_selected": metrics_block(calibration_segment["label"], calibration_proba, threshold),
         "sklearn_version": __import__("sklearn").__version__,
-        "protocol_note": "Reconstructed trainer (original v1 trainer absent from repo). Definitions above are normative for v4: training and application share features_from_daily_series. Feature-set and blend choice by grouped-CV plus forward-time split inside the fit segment only (long-window and expanding-range features plus RF+ET+LR soft vote won both criteria; see AUDIT_72_FINDINGS.md). Superseded: v2 artifact (single RF, holdout AP 0.319) and two pre-application v2 threshold runs (accuracy-max 0.89 all-negative; pool-OOF 0.59 recall 0.028), both replaced by calibration-slice F1 thresholding before any holdout evaluation of the shipped artifact.",
+        "protocol_note": "Reconstructed trainer (original v1 trainer absent from repo). Definitions above are normative for v5: training and application share features_from_daily_series. v5 adds a regularized RF+ET+LR soft-voting candidate (200 trees, max_depth=10, min_samples_leaf=15) chosen by grouped-CV and forward-time split inside the fit segment only (CV AP 0.4210, forward 0.4640 vs v4 0.4097/0.4549; see AUDIT_72_FINDINGS.md). Superseded: v2 artifact (single RF, holdout AP 0.319) and two pre-application v2 threshold runs (accuracy-max 0.89 all-negative; pool-OOF 0.59 recall 0.028), both replaced by calibration-slice F1 thresholding before any holdout evaluation of the shipped artifact.",
     }
     args.model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(calibrated, args.model_path, compress=3)

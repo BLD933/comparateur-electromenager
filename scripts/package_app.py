@@ -24,7 +24,7 @@ BASE_FILES = (
     'appliance_compare/storefront.py', 'appliance_compare/thresholds.py',
     'scripts/audit_matching.py', 'scripts/train_next_check.py',
     'scripts/competitor_features.py', 'scripts/train_external15.py',
-    'models/external15_price_drop_v4.joblib', 'models/external15_price_drop_v4_manifest.json',
+    'models/external15_price_drop_v5.joblib', 'models/external15_price_drop_v5_manifest.json',
     'paires_confirmees.csv',
     'data/processed/morocco_store_candidates.csv',
     'data/processed/store_coordinates_resolved.json',
