@@ -312,19 +312,30 @@ def show_home(catalog: dict) -> None:
     available = filter_offers(catalog["offers"])
     picks = list(recommended(catalog))
     shortcuts = (
-        ("Prévisions", "Comment évoluent les prix ?", "Comparez les relevés et simulez votre économie.", "Explorer les prix", "M4 54L26 31 47 41 72 14 98 26 119 7"),
-        ("Magasins", "Où trouver un magasin ?", "Repérez les enseignes près de vous et préparez votre trajet.", "Explorer la carte", "M4 18L40 6 80 20 116 6V48L80 62 40 48 4 62ZM40 6V48M80 20V62"),
+        ("Prévisions", "Comment évoluent les prix ?", "Comparez les relevés et simulez votre économie.", "Explorer les prix",
+         '<rect x="9" y="12" width="108" height="74" rx="12" fill="#c7dbff"/>'
+         '<rect x="4" y="6" width="108" height="74" rx="12" fill="white" stroke="#a9c5fa"/>'
+         '<path d="M16 26H99M16 43H99M16 60H99" stroke="#dee9ff"/>'
+         '<path d="M16 28L36 44 56 31 83 59" stroke="#2055df" stroke-width="5" fill="none" stroke-linejoin="round"/>'
+         '<circle cx="84" cy="59" r="16" fill="#1546c0"/><path d="M84 51V66M77 59L84 66 91 59" stroke="white" stroke-width="3" fill="none"/>'),
+        ("Magasins", "Où trouver un magasin ?", "Repérez les enseignes près de vous et préparez votre trajet.", "Explorer la carte",
+         '<path d="M6 35L42 23 78 35 115 23V73L78 85 42 73 6 85Z" fill="#b6e8d9" stroke="#70c7b1"/>'
+         '<path d="M42 23L78 35V85L42 73Z" fill="#88d6c1"/>'
+         '<path d="M8 66L50 42 108 70M32 77L90 32" stroke="white" stroke-width="5" fill="none"/>'
+         '<ellipse cx="69" cy="64" rx="15" ry="4" fill="#258674" opacity=".35"/>'
+         '<path d="M69 64Q45 39 45 26A24 24 0 1 1 93 26Q93 39 69 64" fill="#08755f"/>'
+         '<circle cx="69" cy="26" r="10" fill="white"/>'),
     )
     with st.container(key="showcase"):
         hero = st.container(key="hero")
         st.html(showroom())
     with hero:
         st.html('<h1>Le bon appareil.<br><span>Au meilleur prix.</span></h1>'
-                '<p>Comparez les prix de l’électroménager au Maroc, enseigne par enseigne.</p>')
+                '<p>Comparez les prix de l’électroménager au Maroc.</p>')
         with st.form("home_search", border=False):
             field, submit = st.columns([4, 1])
             field.text_input("Rechercher un appareil", key="home_query", label_visibility="collapsed",
-                             placeholder="Marque, référence ou type d’appareil")
+                             placeholder="Marque ou modèle")
             submit.form_submit_button("Rechercher", type="primary", on_click=submit_home,
                                       use_container_width=True)
         with st.container(key="suggestions"):
@@ -348,11 +359,9 @@ def show_home(catalog: dict) -> None:
         st.info("Aucune offre disponible pour le moment.")
         return
     with st.container(key="destinations"):
-        for page, title, text, action, path in shortcuts:
+        for page, title, text, action, artwork in shortcuts:
             with st.container(key=f"destination_{page}"):
-                art = vector(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 68">'
-                             f'<path d="{path}" fill="none" stroke="#2055df" stroke-width="4" '
-                             'stroke-linecap="round" stroke-linejoin="round"/></svg>', "symbol")
+                art = vector(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 92">{artwork}</svg>', "symbol")
                 st.html(f'{art}<h3>{title}</h3><p>{text}</p>')
                 st.button(action, on_click=navigate, args=(page,))
     by_id = {row["listing_id"]: row for row in catalog["offers"]}

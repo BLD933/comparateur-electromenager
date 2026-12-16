@@ -30,16 +30,17 @@
 [data-testid="stMainBlockContainer"] label:has(input:focus-visible) {outline:3px solid var(--blue); outline-offset:2px}
 [data-testid="stMainBlockContainer"] .st-key-masthead {
     display:grid; grid-template-columns:170px minmax(0,1fr); align-items:center; background:white;
-    border-bottom:1px solid var(--rule); margin-bottom:8px;
+    padding:14px 0; margin-bottom:2px;
 }
 .logo {display:flex; gap:7px; align-items:center; font-size:30px; font-weight:800; letter-spacing:-1.6px}
 .logo b {color:var(--blue); font-weight:inherit}
-.st-key-masthead [role=radiogroup] {justify-content:flex-end; gap:0 30px; margin:0; flex-wrap:wrap}
-.st-key-masthead [role=radiogroup] label {margin:0; padding:21px 0 18px; border-bottom:3px solid transparent}
+.st-key-masthead [role=radiogroup] {justify-content:flex-end; gap:4px; margin:0; flex-wrap:wrap}
+.st-key-masthead [role=radiogroup] label {margin:0; padding:10px 15px; border-radius:12px}
 .st-key-masthead label > div:first-child {position:absolute; opacity:0}
 .st-key-masthead label p {font-weight:550; color:var(--muted); font-size:15px}
 .st-key-masthead label:is(:hover,:has(input:checked)) p {color:var(--blue)}
-.st-key-masthead label:has(input:checked) {border-bottom-color:var(--blue)}
+.st-key-masthead [role=radiogroup] label:hover {background:#f5f8fe}
+.st-key-masthead [role=radiogroup] label:has(input:checked) {background:#e6efff}
 .map-prices {display:flex; flex-wrap:wrap; gap:6px 22px; font-size:13px}
 [data-testid="stMainBlockContainer"] .st-key-map_nav {display:flex; flex-direction:row; justify-content:space-between; flex-wrap:wrap; gap:8px}
 [data-testid="stMainBlockContainer"] .st-key-map_nav > div {width:auto}
@@ -52,8 +53,8 @@
 .good {color:var(--green)} .caution {color:var(--amber)}
 @media(max-width:800px) {
     [data-testid="stMainBlockContainer"] .st-key-masthead {grid-template-columns:1fr; gap:0; padding-top:12px}
-    .logo,.st-key-masthead [role=radiogroup] {justify-content:center; column-gap:16px}
-    .st-key-masthead [role=radiogroup] label {padding:9px 0 6px}
+    .logo,.st-key-masthead [role=radiogroup] {justify-content:center}
+    .st-key-masthead label {padding:8px}
     [data-testid="stMainBlockContainer"] [data-testid="stColumn"] {width:100%; flex:1 1 100%; min-width:0}
 }
 @media(max-width:640px) {
@@ -65,19 +66,26 @@
 /* Search and a working example from the active catalogue. */
 [data-testid="stMainBlockContainer"] .st-key-showcase {
     display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center;
-    padding:26px clamp(20px,3vw,40px); gap:clamp(20px,4vw,54px);
-    background:linear-gradient(115deg,#f1f6ff,#dceaff); border-radius:26px; margin-bottom:4px;
+    padding:34px clamp(24px,4vw,54px); gap:clamp(18px,3vw,44px);
+    background:radial-gradient(ellipse at 82% 84%,#3674ec 0%,transparent 49%),
+               linear-gradient(115deg,#0b2049 15%,#123881 67%,#174cb4);
+    border-radius:26px; margin-bottom:8px; position:relative; isolation:isolate; overflow:hidden;
 }
-.showroom {display:block; width:100%; height:auto; max-height:340px}
+.st-key-showcase::before {
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cpath d='M0 14H14V0H54V14H68V54H54V68H14V54H0ZM0 34L34 0 68 34 34 68Z' stroke='%23fff' stroke-opacity='.12' fill='none'/%3E%3C/svg%3E");
+    mask-image:linear-gradient(105deg,transparent 40%,black);
+}
+.showroom {display:block; width:100%; height:auto; max-height:340px; filter:drop-shadow(0 15px 12px #071a4938)}
 [data-testid="stMainBlockContainer"] .st-key-example {background:white; border-radius:16px; padding:20px; gap:12px}
 [data-testid="stMainBlockContainer"] .st-key-hero {gap:12px; min-width:0}
 [data-testid="stMainBlockContainer"] .st-key-hero h1 {
     font-size:clamp(36px,4.1vw,56px); letter-spacing:-.05em; font-weight:780;
-    line-height:1.07; padding:0; color:var(--ink); text-wrap:balance;
+    line-height:1.07; padding:0; color:white; text-wrap:balance;
 }
-.st-key-hero h1 + p {font-size:17px; color:#364F73; margin:16px 0 12px; line-height:1.45}
+.st-key-hero h1 + p {font-size:17px; color:#e2edff; margin:16px 0 12px; line-height:1.45}
 .st-key-hero [data-testid="stForm"] {background:white; border:1px solid #c4d7ee; border-radius:16px; padding:7px; box-shadow:0 5px 14px #163e8510}
-.st-key-hero [data-testid="stForm"]:focus-within {outline:2px solid var(--blue)}
+.st-key-hero [data-testid="stForm"]:focus-within {outline:3px solid #ffd479; outline-offset:3px}
 .st-key-hero [data-testid="stHorizontalBlock"] {display:grid; grid-template-columns:minmax(0,1fr) 144px; align-items:center; gap:4px}
 [data-testid="stMainBlockContainer"] .st-key-hero [data-testid="stColumn"] {width:100%; min-width:0}
 .st-key-hero [data-testid="stForm"] [data-baseweb="input"] {border:none; background:white}
@@ -87,7 +95,9 @@
     display:grid; grid-template-columns:60px 96px 90px 52px; align-items:center; gap:8px;
 }
 .st-key-suggestions button[kind], .st-key-browse button[kind] {background:none; border:none; padding:0 3px; color:#1745B6}
-.st-key-suggestions button p {font-size:14px; text-decoration:underline; text-underline-offset:4px}
+.st-key-suggestions button[kind] p {color:white; font-size:14px; text-decoration:underline; text-underline-offset:4px}
+[data-testid="stMainBlockContainer"] .st-key-suggestions [data-testid="stCaptionContainer"] p {color:#c5d9ff}
+.st-key-suggestions button[kind]:hover {background:#ffffff19}
 .st-key-browse button p {font-weight:650; font-size:15px}
 .st-key-browse button p::after {content:' →'}
 [data-testid="stMainBlockContainer"] .st-key-browse {display:grid; grid-template-columns:minmax(0,1fr) 142px; align-items:center; gap:6px}
@@ -97,9 +107,13 @@
 [data-testid="stMainBlockContainer"] .st-key-categories {display:grid; grid-template-columns:repeat(auto-fit,minmax(198px,1fr)); gap:14px}
 [data-testid="stMainBlockContainer"] .st-key-categories [class*="st-key-tile_"] {
     display:grid; grid-template-columns:68px minmax(0,1fr); align-content:center;
-    background:#F3F6FA; border:1px solid transparent; border-radius:16px;
+    background:var(--tile,#f2f6fc); border:1px solid transparent; border-radius:16px;
     gap:0 8px; padding:12px; position:relative;
 }
+.st-key-tile_refrigerator {--tile:#eaf7f6}
+.st-key-tile_washing_machine {--tile:#edf3ff}
+.st-key-tile_dishwasher {--tile:#f2effc}
+.st-key-tile_oven {--tile:#fff2e5}
 .st-key-categories [class*="st-key-tile_"] > div:first-child {grid-row:span 2; align-self:center}
 .st-key-categories [class*="st-key-tile_"]:has(button:enabled:hover) {background:#E9F2FF; border-color:#B7CBF9}
 [data-testid="stMainBlockContainer"] .st-key-categories button[kind] {
@@ -135,7 +149,7 @@
 
 [data-testid="stMainBlockContainer"] [class*="st-key-grid_"] {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px}
 [class*="st-key-grid_"] > div > div {height:100%}
-[class*="st-key-grid_"] [class*="st-key-card_"] {height:100%; padding:12px 12px 16px; background:white; border-radius:19px; border:1px solid var(--rule); gap:10px}
+[class*="st-key-grid_"] [class*="st-key-card_"] {height:100%; padding:16px; background:white; border-radius:18px; border:1px solid var(--rule); gap:10px; box-shadow:0 4px 14px #122e5e09}
 [class*="st-key-card_"] > div:first-child {margin-bottom:auto}
 [data-testid="stMainBlockContainer"] :is(.st-key-example,[class*="st-key-card_"]) button[kind=primary] p {font-weight:650}
 :is([class*="st-key-card_"],.st-key-model_actions) [data-testid="stColumn"] button[kind=secondary] {border:none; background:#F2F5FB; color:var(--ink); padding:6px}
@@ -242,10 +256,10 @@
     /* Keep text controls at 16px so mobile browsers do not auto-zoom on focus. */
     [data-testid="stMainBlockContainer"] :is(input,textarea) {font-size:16px}
     [data-testid="stMainBlockContainer"] .st-key-masthead [role=radiogroup] {
-        display:flex; flex-wrap:wrap; justify-content:center; gap:0 14px; max-width:100%;
+        display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; max-width:100%;
     }
-    .st-key-masthead [role=radiogroup] label {justify-content:center; padding:6px 0 3px}
-    .st-key-masthead label p {white-space:nowrap}
+    .st-key-masthead [role=radiogroup] label {justify-content:center; padding:7px 0; min-width:0}
+    .st-key-masthead label p {white-space:nowrap; font-size:clamp(12px,3.4vw,14px)}
     .price {font-size:28px}
     [data-testid="stMainBlockContainer"] .surface,
     [data-testid="stMainBlockContainer"] :is(.st-key-forecast,[class*="st-key-offer_"],[class*="st-key-branch_"]) {padding:16px}
@@ -261,12 +275,13 @@
 @media(hover:hover) {
     [class*="st-key-grid_"] [class*="st-key-card_"]:hover {box-shadow:0 6px 20px #10234b10}
 }
-.st-key-hero h1 span {color:var(--blue)}
+.st-key-hero h1 span {color:#ffda87}
 [data-testid="stMainBlockContainer"] .st-key-destinations {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
-[data-testid="stMainBlockContainer"] [class*="st-key-destination_"] {padding:18px 24px; background:#edf4ff; border-radius:18px; gap:8px}
+[data-testid="stMainBlockContainer"] [class*="st-key-destination_"] {padding:22px 24px; background:#edf4ff; border-radius:18px; gap:10px; height:100%; justify-content:space-between}
 [data-testid="stMainBlockContainer"] .st-key-destination_Magasins {background:#eaf7f2}
-.st-key-destinations .symbol {float:right; width:22%; max-width:115px; margin:15px 0 8px 14px}
-.st-key-destinations p {color:var(--muted)}
+.st-key-destinations .symbol {float:right; width:24%; max-width:120px; margin:0 0 8px 16px}
+[data-testid="stMainBlockContainer"] .st-key-destinations h3 {padding:0 0 7px}
+.st-key-destinations p {color:var(--muted);margin:0}
 .st-key-destinations button p {color:var(--blue); font-weight:650}
 [data-testid="stMainBlockContainer"] [class*="st-key-drop_"]:not([class*="st-key-drop_open"]) {
     display:grid; grid-template-columns:minmax(0,1fr) 132px; align-items:center;
@@ -280,7 +295,7 @@
 }
 @media(max-width:760px) {
     [data-testid="stMainBlockContainer"] .st-key-destinations {grid-template-columns:1fr}
-    [data-testid="stMainBlockContainer"] .st-key-masthead [role=radiogroup] {justify-content:center; gap:0 12px; flex-wrap:wrap}
+    [data-testid="stMainBlockContainer"] .st-key-masthead [role=radiogroup] {justify-content:center; gap:4px}
 }
 [data-testid="stMainBlockContainer"] .st-key-recommendation {
     background:#edf9f5; border-left:4px solid var(--green); padding:18px 22px;
@@ -290,5 +305,17 @@
 .st-key-recommendation [data-testid="stLinkButton"] {margin-top:8px}
 [data-testid="stMainBlockContainer"] [class*="st-key-shortlist_compare_card_"] > div:nth-child(3) {margin-bottom:auto}
 @media(min-width:801px) and (max-width:1000px) {
-    .st-key-masthead [role=radiogroup] {column-gap:12px}
+    .st-key-masthead [role=radiogroup] label {padding:9px 7px}
+    .st-key-masthead label p {font-size:14px}
+}
+.st-key-masthead [role=radiogroup] label:has(input:focus-visible) {outline:3px solid var(--blue)}
+[data-testid="stMainBlockContainer"] [data-testid="stMetric"] {
+    border-left:3px solid #9ab9ff; padding-left:12px; min-width:0;
+}
+[data-testid="stMetricValue"] > div {font-size:clamp(18px,2vw,29px); font-weight:700; letter-spacing:-.035em}
+[data-testid="stMainBlockContainer"] [class*="st-key-drop_"] .good {display:inline-block; background:#ddf6eb; padding:3px 9px; border-radius:7px}
+@media(prefers-reduced-motion:no-preference) {
+    .st-key-masthead label, [class*="st-key-tile_"], [class*="st-key-card_"], button[kind] {
+        transition:background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
 }
