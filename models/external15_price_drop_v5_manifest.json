@@ -79,19 +79,19 @@
   "selection_rule": "grouped (product) CV average precision inside the fit segment; winner base model fit on the fit segment, isotonic calibration (prefit) on the calibration segment, holdout evaluated once",
   "threshold": 0.21000000000000002,
   "threshold_rule": "maximises F1 on the calibration segment with calibrated probabilities (ties resolved to the smallest threshold); accuracy-max is degenerate at 17% prevalence (all-negative wins)",
-  "high_precision_threshold": 0.6458333333333334,
+  "high_precision_threshold": 0.6458333333331159,
   "high_precision_rule": "maximises recall on the calibration segment subject to precision >= 0.70 (calibrated probabilities)",
   "high_precision_calibration_metrics": {
     "n": 12341,
     "positives": 2278,
     "prevalence": 0.184587958836399,
     "accuracy": 0.8195446074062069,
-    "average_precision": 0.3672624950371646,
-    "roc_auc": 0.7112492657103094,
+    "average_precision": 0.36725203877365575,
+    "roc_auc": 0.7112136472619336,
     "precision": 0.717948717948718,
     "recall": 0.03687445127304653,
     "f1": 0.07014613778705636,
-    "brier": 0.13479941472276374,
+    "brier": 0.13479941472276383,
     "confusion": {
       "TP": 84,
       "FP": 33,
@@ -115,6 +115,168 @@
       "FP": 31,
       "FN": 2079,
       "TN": 10041
+    }
+  },
+  "precision_modes": {
+    "0.7": {
+      "precision_target": 0.7,
+      "threshold": 0.6458333333331159,
+      "calibration": {
+        "n": 12341,
+        "positives": 2278,
+        "prevalence": 0.184587958836399,
+        "accuracy": 0.8195446074062069,
+        "average_precision": 0.36725203877365575,
+        "roc_auc": 0.7112136472619336,
+        "precision": 0.717948717948718,
+        "recall": 0.03687445127304653,
+        "f1": 0.07014613778705636,
+        "brier": 0.13479941472276383,
+        "confusion": {
+          "TP": 84,
+          "FP": 33,
+          "FN": 2194,
+          "TN": 10030
+        }
+      },
+      "holdout": {
+        "n": 12219,
+        "positives": 2147,
+        "prevalence": 0.1757099598985187,
+        "accuracy": 0.827318111138391,
+        "average_precision": 0.33871471573957934,
+        "roc_auc": 0.6941218614887573,
+        "precision": 0.6868686868686869,
+        "recall": 0.031672100605496044,
+        "f1": 0.060552092609082814,
+        "brier": 0.13329591432592416,
+        "confusion": {
+          "TP": 68,
+          "FP": 31,
+          "FN": 2079,
+          "TN": 10041
+        }
+      }
+    },
+    "0.75": {
+      "precision_target": 0.75,
+      "threshold": 0.6666666666666666,
+      "calibration": {
+        "n": 12341,
+        "positives": 2278,
+        "prevalence": 0.184587958836399,
+        "accuracy": 0.8184101774572563,
+        "average_precision": 0.36725203877365575,
+        "roc_auc": 0.7112136472619336,
+        "precision": 0.7681159420289855,
+        "recall": 0.023266022827041263,
+        "f1": 0.04516403919897742,
+        "brier": 0.13479941472276383,
+        "confusion": {
+          "TP": 53,
+          "FP": 16,
+          "FN": 2225,
+          "TN": 10047
+        }
+      },
+      "holdout": {
+        "n": 12219,
+        "positives": 2147,
+        "prevalence": 0.1757099598985187,
+        "accuracy": 0.8273999508961454,
+        "average_precision": 0.33871471573957934,
+        "roc_auc": 0.6941218614887573,
+        "precision": 0.8166666666666667,
+        "recall": 0.022822543083372147,
+        "f1": 0.044404168554599006,
+        "brier": 0.13329591432592414,
+        "confusion": {
+          "TP": 49,
+          "FP": 11,
+          "FN": 2098,
+          "TN": 10061
+        }
+      }
+    },
+    "0.8": {
+      "precision_target": 0.8,
+      "threshold": 0.7272727272727273,
+      "calibration": {
+        "n": 12341,
+        "positives": 2278,
+        "prevalence": 0.184587958836399,
+        "accuracy": 0.817842962482781,
+        "average_precision": 0.36725203877365575,
+        "roc_auc": 0.7112136472619336,
+        "precision": 0.8125,
+        "recall": 0.017120280948200176,
+        "f1": 0.03353396388650043,
+        "brier": 0.13479941472276383,
+        "confusion": {
+          "TP": 39,
+          "FP": 9,
+          "FN": 2239,
+          "TN": 10054
+        }
+      },
+      "holdout": {
+        "n": 12219,
+        "positives": 2147,
+        "prevalence": 0.1757099598985187,
+        "accuracy": 0.8269907521073737,
+        "average_precision": 0.33871471573957934,
+        "roc_auc": 0.6941218614887573,
+        "precision": 0.8837209302325582,
+        "recall": 0.017699115044247787,
+        "f1": 0.034703196347031964,
+        "brier": 0.13329591432592416,
+        "confusion": {
+          "TP": 38,
+          "FP": 5,
+          "FN": 2109,
+          "TN": 10067
+        }
+      }
+    },
+    "0.85": {
+      "precision_target": 0.85,
+      "threshold": 0.8125,
+      "calibration": {
+        "n": 12341,
+        "positives": 2278,
+        "prevalence": 0.184587958836399,
+        "accuracy": 0.816870593955109,
+        "average_precision": 0.36725203877365575,
+        "roc_auc": 0.7112136472619336,
+        "precision": 0.875,
+        "recall": 0.009218612818261633,
+        "f1": 0.018245004344048653,
+        "brier": 0.13479941472276383,
+        "confusion": {
+          "TP": 21,
+          "FP": 3,
+          "FN": 2257,
+          "TN": 10060
+        }
+      },
+      "holdout": {
+        "n": 12219,
+        "positives": 2147,
+        "prevalence": 0.1757099598985187,
+        "accuracy": 0.8268270725918652,
+        "average_precision": 0.33871471573957934,
+        "roc_auc": 0.6941218614887573,
+        "precision": 0.9696969696969697,
+        "recall": 0.014904517931998137,
+        "f1": 0.029357798165137616,
+        "brier": 0.13329591432592416,
+        "confusion": {
+          "TP": 32,
+          "FP": 1,
+          "FN": 2115,
+          "TN": 10071
+        }
+      }
     }
   },
   "splits": {
@@ -179,12 +341,12 @@
     "positives": 2278,
     "prevalence": 0.184587958836399,
     "accuracy": 0.7197958026091889,
-    "average_precision": 0.3672624950371646,
-    "roc_auc": 0.7112492657103094,
+    "average_precision": 0.36725203877365575,
+    "roc_auc": 0.7112136472619336,
     "precision": 0.3386214442013129,
     "recall": 0.543459174714662,
     "f1": 0.4172564880350522,
-    "brier": 0.13479941472276374,
+    "brier": 0.13479941472276383,
     "confusion": {
       "TP": 1238,
       "FP": 2418,
