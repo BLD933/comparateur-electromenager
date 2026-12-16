@@ -1,7 +1,7 @@
 {
   "retailer_id": "electroclub",
   "source_url": "https://electroclub.ma/",
-  "run_at_utc": "2026-12-15T21:19:02Z",
+  "run_at_utc": "2026-12-16T13:17:42Z",
   "mode": "dedicated_discovery",
   "max_per_category": 10,
   "panel_listings": 207,
