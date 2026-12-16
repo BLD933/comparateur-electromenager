@@ -183,8 +183,8 @@ def show_filters(catalog):
             choose(right, "brand", "Marque")
             choose(left, "capacity", "Capacité")
             choose(right, "energy", "Classe énergétique")
-            choose(left, "min_retailers", "Minimum d’enseignes pour un même modèle confirmé")
-            right.checkbox("Offres disponibles avec prix uniquement", **widget("available_only"))
+            choose(left, "min_retailers", "Nombre minimum d’enseignes confirmées")
+            right.checkbox("En stock avec un prix", **widget("available_only"))
             low, high = filters["bounds"] or (None, None)
             for col, key, label, value in ((left, "min_dh", "Prix minimum", low), (right, "max_dh", "Prix maximum", high)):
                 st.session_state[key] = value
@@ -199,8 +199,16 @@ def show_filters(catalog):
                 st.button("Réinitialiser", on_click=start_search, key="reset")
     if low is not None and high is not None and high < low:
         st.warning("Le prix minimum doit être inférieur ou égal au prix maximum.")
+        st.button("Inverser les deux montants", on_click=swap_budget)
         return False
     return True
+
+
+def swap_budget():
+    state = st.session_state
+    low, high = state.filters["bounds"]
+    state.filters["bounds"] = state.manual_filters["bounds"] = (high, low)
+    state.page = 0
 
 
 def remove_filter(name):
@@ -435,15 +443,19 @@ def show_products(catalog: dict) -> None:
         show_detail(catalog, selected)
         return
     st.title("Comparer les prix", anchor=False)
-    show_lists(catalog, open_listing)
+    selected_count = len(state.get("shortlist_compare_ids", []))
     if not show_filters(catalog):
         return
+    if selected_count:
+        st.button(f"Voir mon comparatif ({selected_count}/3)", on_click=navigate, args=("Favoris",))
     results = search_results(catalog, state.filters)
     last = max(0, (len(results) - 1) // 12)
     state.page = page = max(0, min(last, state.page))
     if not results:
-        st.info("Aucune fiche ne correspond à ces filtres.")
+        st.info("Aucun résultat. Essayez une autre référence ou retirez un filtre.")
         query = state.get("last_search") or state.filters["query"]
+        if query and any(value != DEFAULTS[name] for name, value in state.manual_filters.items()):
+            st.button("Rechercher sans mes filtres", on_click=start_search, args=(query,))
         for i, suggestion in enumerate(suggest_search(query, catalog["offers"])[:3]):
             st.button("Essayer : " + suggestion, key=f"suggest_{i}", on_click=start_search, args=(suggestion,))
         return
@@ -504,11 +516,11 @@ def show_detail(catalog: dict, selected: dict) -> None:
         with st.container(key="model_actions"):
             st.caption("Offre sélectionnée : " + retailer_label(selected["retailer_id"]))
             show_actions(selected, "detail")
-    st.caption(STORE_NOTICE + " Pour partager cette fiche, copiez l’adresse de la page.")
+    st.caption(STORE_NOTICE)
     st.header("Historique des prix", anchor="historique-prix")
     with st.expander("Prix relevés chez " + retailer_label(selected["retailer_id"])):
         show_history(selected, snapshot)
-    st.button("Analyser ce prix", on_click=analyse_listing, args=(selected["listing_id"],))
+    st.button("Simuler une baisse de prix", on_click=analyse_listing, args=(selected["listing_id"],))
     if research_enabled() and st.checkbox("Indicateurs expérimentaux", key="show_experiments"):
         show_price_outlook(selected, snapshot)
         show_market_position(selected["listing_id"], snapshot)
@@ -674,7 +686,7 @@ def show_analysis(catalog):
         show_replay(ROOT)
         return
     st.title("Comment évolue le prix ?", anchor=False)
-    st.caption("Recherchez une référence et choisissez son enseigne. Les prix sont relevés en ligne, en dirhams.")
+    st.caption("Tapez une marque ou une référence pour retrouver un appareil.")
     rows = {r["listing_id"]: r for r in catalog["offers"]}
     if not rows:
         st.info("Aucune fiche à analyser.")
@@ -685,13 +697,17 @@ def show_analysis(catalog):
         default = recent[0]
     if default in rows:
         st.session_state.analysis_choice = default
+    saved = st.session_state.get("shortlist_favorite_ids", [])
+    favorites = set(saved)
+    options = list(dict.fromkeys([*recent, *saved, *rows]))
+
     def label(key):
         row = rows[key]
-        return f'{identity(row)} · {retailer_label(row["retailer_id"])} · {row["raw_title"]}'
-    key = st.selectbox("Modèle et enseigne", list(rows), format_func=label, key="analysis_choice")
+        prefix = "Favori · " if key in favorites else "Vu récemment · " if key in recent else ""
+        return f'{prefix}{identity(row)} · {retailer_label(row["retailer_id"])} · {CATEGORY_NAMES.get(row["prepared_category"], "")}'
+
+    key = st.selectbox("Appareil et enseigne", options, format_func=label, key="analysis_choice")
     row = rows[key]
-    st.header(identity(row), anchor=False)
-    st.caption(retailer_label(row["retailer_id"]))
     show_history(row, catalog.get("snapshot"), analysis=True)
     st.button("Voir les offres", on_click=open_listing, args=(key,))
 
@@ -726,15 +742,18 @@ def show_history(selected, snapshot: str | None = None, *, analysis=False):
     if points:
         if analysis:
             values = [price for _, price in points]
-            for col, (title, amount) in zip(st.columns(3), (
-                ("Minimum", min(values)), ("Moyenne", round(sum(values)/len(values))), ("Maximum", max(values))
-            )):
-                col.metric(title, format_price(amount))
+            if min(values) != max(values):
+                for col, (title, amount) in zip(st.columns(3), (
+                    ("Minimum", min(values)), ("Moyenne", round(sum(values)/len(values))), ("Maximum", max(values))
+                )):
+                    col.metric(title, format_price(amount))
             target = price_scenario(points)
         days = {date.fromisoformat(day) for day, _ in points}
         missing = (max(days) - min(days)).days + 1 - len(days)
         complete = sum(all(day + timedelta(days=i) in days for i in range(1, 16)) for day in days)
-        if len(days) == 1:
+        if analysis:
+            st.subheader("Historique des prix", anchor=False)
+        elif len(days) == 1:
             st.write(f"Un seul relevé : {format_price(points[0][1])} le {french_date(points[0][0])}.")
         elif len({value for _, value in points}) == 1:
             st.write(f"Même prix aux {len(days)} relevés : {format_price(points[0][1])}.")
@@ -754,7 +773,7 @@ def show_history(selected, snapshot: str | None = None, *, analysis=False):
         if (max(days) - min(days)).days < 6:
             fig.update_xaxes(dtick=86400000)
         draw(fig)
-        st.caption("Dernier contrôle de chaque journée UTC, uniquement si disponible à prix positif, sans interpolation.")
+        st.caption("Un point par jour de relevé. Les jours sans prix sont laissés vides.")
     if analysis and points:
         with st.expander("Consulter et télécharger les relevés"):
             history = pd.DataFrame({"Date UTC": [day for day, _ in points],
@@ -1060,10 +1079,10 @@ def render_app() -> None:
         elif page == "Prévisions":
             show_analysis(catalog)
         elif page == "Favoris":
-            st.title("Mes favoris et mon comparatif", anchor=False)
-            st.caption("Votre sélection est conservée pendant cette session. Comparez jusqu’à trois fiches.")
+            st.title("Favoris et comparatif", anchor=False)
+            st.caption("Sélection enregistrée pour cette session.")
             if not any(prepare_lists(catalog)):
-                st.info("Choisissez « Favori » ou « Comparer les modèles » sur une fiche pour la retrouver ici.")
+                st.info("Ajoutez un appareil avec « Favori » ou comparez jusqu’à trois modèles.")
             else:
                 show_lists(catalog, open_listing)
             st.button("Explorer le catalogue", on_click=start_search)
