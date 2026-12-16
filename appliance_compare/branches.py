@@ -116,9 +116,9 @@ def _map_quotes(stores, offers):
         elif provisional:
             color, label = "#B45309", "Offre similaire"
         elif lowest is not None and cents(row) == lowest:
-            color, label = "#087F5B", "Meilleur prix observé"
+            color, label = "#047857", "Meilleur prix observé"
         else:
-            color, label = "#2055DF", "Prix relevé"
+            color, label = "#2563EB", "Prix relevé"
         price = format_price(cents(row)) if available else "Prix indisponible"
         text = f"En ligne : {price} · {observation(row)}"
         if provisional:
@@ -241,7 +241,7 @@ def show_stores(root: Path, *, offers: list[dict] | None = None) -> None:
         if directory:
             checked += ' · source annuaire non vérifiée'
         url = store["source_url"]
-        color, _, quote = quotes.get(store["store_id"], ("#2055DF", "", ""))
+        color, _, quote = quotes.get(store["store_id"], ("#2563EB", "", ""))
         quote_html = f'<div style="color:{color}"><strong>{escape(quote)}</strong></div>' if quote else ""
         markers.append(dict(name=name, address=address, point=point, color=color, quote=quote_html,
                             checked=escape(checked), approx=directory or store["verification_basis"] == "address_geocode",

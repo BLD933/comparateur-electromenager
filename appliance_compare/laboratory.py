@@ -368,7 +368,7 @@ def _show_deck_final(deck, answers, revealed, rows_by_key, panel, cutoff):
 
 
 def show_replay(root: Path, *, embedded: bool = False) -> None:
-    heading = st.subheader if embedded else st.title
+    heading = st.header if embedded else st.title
     heading("Une baisse de 10 % dans les 15 jours ?", anchor=False)
     st.caption("Choisissez un cas passé et comparez la prévision du modèle au résultat observé.")
     st.caption("Catégories de produits variées. L’enseigne la moins chère peut changer au fil des jours.")

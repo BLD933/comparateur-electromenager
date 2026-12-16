@@ -67,7 +67,7 @@ def draw(fig):
     st.plotly_chart(fig, use_container_width=True, theme=None, config={"displayModeBar": False})
 
 
-def add_prices(fig, series, currency, name="Historique", color="#2457E6"):
+def add_prices(fig, series, currency, name="Historique", color="#2563EB"):
     fig.add_scatter(x=series.index, y=series / 100, mode="lines+markers", name=name,
                     line=dict(color=color, width=2.6), marker=dict(size=5.5, color="#ffffff",
                     line=dict(width=2, color=color)), connectgaps=False,

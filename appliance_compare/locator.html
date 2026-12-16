@@ -5,47 +5,47 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;color:#0d1e3a;font:13.5px/1.5 "Manrope","Segoe UI",system-ui,sans-serif;background:#fff}
+body{margin:0;color:#0f172a;font:13.5px/1.5 "Manrope","Segoe UI",system-ui,sans-serif;background:#fff}
 button,select{font:inherit;color:inherit;cursor:pointer;background:#fff;border:1px solid #d7e1ee;padding:7px 12px;border-radius:9px;font-weight:600;min-height:36px;transition:background-color .15s ease,border-color .15s ease}
 button:hover,a:hover{color:#1749c8;background:#eff4ff}
-#locate{background:#1f50d6;color:white;border-color:#1f50d6}
-#locate:hover{background:#1744bc;color:#fff}
-button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #1f50d6;outline-offset:2px}
-a{color:#1f50d6;text-decoration:none;font-weight:600}
+#locate{background:#2563eb;color:white;border-color:#2563eb}
+#locate:hover{background:#1d4ed8;color:#fff}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+a{color:#2563eb;text-decoration:none;font-weight:600}
 header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 header{padding:0 0 10px}
-output{color:#56657c;font-size:13px;margin-left:auto}
+output{color:#475569;font-size:13px;margin-left:auto}
 main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);height:calc(100vh - 92px);gap:14px}
 #map,aside{min-height:0;border-radius:14px;border:1px solid #dbe3ee}
 #map{background:#e9eff5}
 aside{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;background:#fcfdff}
 article{padding:15px 16px;border-bottom:1px solid #e6ecf4;transition:background-color .15s ease}
 article:hover{background:#f6f9fe}
-article.active{background:#eff4ff;box-shadow:inset 3px 0 #1f50d6}
-article button{display:flex;align-items:center;gap:10px;font-weight:700;text-align:left;font-size:15px;background:none!important;border:none;padding:0;width:100%;min-height:0;color:#0d1e3a}
+article.active{background:#eff4ff;box-shadow:inset 3px 0 #2563eb}
+article button{display:flex;align-items:center;gap:10px;font-weight:700;text-align:left;font-size:15px;background:none!important;border:none;padding:0;width:100%;min-height:0;color:#0f172a}
 article button:hover{background:none!important;color:#1749c8}
 article p{margin:7px 0;font-size:13.5px}
-small{color:#56657c;display:block;font-size:12px;margin:4px 0}
+small{color:#475569;display:block;font-size:12px;margin:4px 0}
 nav{margin-top:9px;gap:14px;font-size:12.5px}
-nav a:first-child{background:#1f50d6;color:white;padding:6px 12px;border-radius:8px}
-nav a:first-child:hover{background:#1744bc;color:#fff}
-.pin,.cluster{display:grid;place-items:center;border:2px solid white;box-shadow:0 2px 7px #0d1e3a38;border-radius:50%;background:var(--tone,#1f50d6);color:white;font:700 12px "Manrope",system-ui,sans-serif;width:29px;height:29px;flex:none}
+nav a:first-child{background:#2563eb;color:white;padding:6px 12px;border-radius:8px}
+nav a:first-child:hover{background:#1d4ed8;color:#fff}
+.pin,.cluster{display:grid;place-items:center;border:2px solid white;box-shadow:0 2px 7px #0f172a38;border-radius:50%;background:var(--tone,#2563eb);color:white;font:700 12px "Manrope",system-ui,sans-serif;width:29px;height:29px;flex:none}
 .approx{border-style:dashed}
-.cluster{background:#0d1e3a;outline:4px solid #1f50d629;width:37px;height:37px;font-size:13px}
-.selected{outline:3px solid #1744bc}
-.leaflet-popup-content{font:13.5px/1.45 "Manrope","Segoe UI",system-ui,sans-serif;color:#0d1e3a}
+.cluster{background:#0f172a;outline:4px solid #2563eb29;width:37px;height:37px;font-size:13px}
+.selected{outline:3px solid #1d4ed8}
+.leaflet-popup-content{font:13.5px/1.45 "Manrope","Segoe UI",system-ui,sans-serif;color:#0f172a}
 .leaflet-popup-content p{margin:6px 0}
 .leaflet-popup-content-wrapper{border-radius:12px}
 .leaflet-control-layers{font:12.5px "Manrope",system-ui,sans-serif}
-.north{font:700 10px "Manrope",system-ui,sans-serif;text-align:center;color:#0d1e3a;background:white;width:28px;height:28px;border-radius:50%;box-shadow:0 1px 5px #0d1e3a26;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.north{font:700 10px "Manrope",system-ui,sans-serif;text-align:center;color:#0f172a;background:white;width:28px;height:28px;border-radius:50%;box-shadow:0 1px 5px #0f172a26;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .north:after{content:'▲';display:block;font-size:7px;margin-top:1px}
-footer{padding:10px 0 0;color:#56657c;font-size:12px;gap:13px}
+footer{padding:10px 0 0;color:#475569;font-size:12px;gap:13px}
 footer span{display:flex;gap:5px;align-items:center}
-footer i{width:12px;height:12px;border:2px solid #1f50d6;border-radius:50%}
+footer i{width:12px;height:12px;border:2px solid #2563eb;border-radius:50%}
 footer i.approx{border-style:dashed}
-footer b{border-radius:50%;background:#0d1e3a;color:white;padding:1px 5px}
-.leaflet-bar{border:0!important;box-shadow:0 1px 5px #0d1e3a26!important}
-.leaflet-bar a{color:#0d1e3a!important}
+footer b{border-radius:50%;background:#0f172a;color:white;padding:1px 5px}
+.leaflet-bar{border:0!important;box-shadow:0 1px 5px #0f172a26!important}
+.leaflet-bar a{color:#0f172a!important}
 #map:fullscreen{border-radius:0}
 #map:fullscreen .exit{display:block}
 .exit{display:none;position:absolute;bottom:30px;right:10px;z-index:1000}
@@ -59,7 +59,8 @@ footer b{border-radius:50%;background:#0d1e3a;color:white;padding:1px 5px}
 <script>
 const {stores,position,limit}=__LOCATOR_DATA__;
 const el=s=>document.querySelector(s), list=el('aside'), statusLine=el('output'), radius=el('#radius'), locate=el('#locate');
-const map=L.map('map',{scrollWheelZoom:false});
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const map=L.map('map',{scrollWheelZoom:false,zoomAnimation:!reduceMotion,fadeAnimation:!reduceMotion,markerZoomAnimation:!reduceMotion});
 const credit='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const tiles='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const street=L.tileLayer(tiles,{attribution:credit,maxZoom:19});
@@ -67,8 +68,12 @@ const light=L.tileLayer(tiles,{attribution:credit,maxZoom:19}).addTo(map);
 light.on('add',()=>{light.getContainer().style.filter='saturate(.42) contrast(.88) brightness(1.09)'});
 L.control.layers({'Plan clair':light,'Plan détaillé':street}).addTo(map);
 L.control.scale({imperial:false}).addTo(map);
+for(const [selector,label] of [['.leaflet-control-zoom-in','Zoom avant'],['.leaflet-control-zoom-out','Zoom arrière'],['.leaflet-control-layers-toggle','Fonds de carte']]){
+  const control=map.getContainer().querySelector(selector);
+  if(control){control.setAttribute('aria-label',label);control.title=label}
+}
 const north=L.control({position:'topright'});north.onAdd=()=>{const node=L.DomUtil.create('div','north');node.textContent='N';return node};north.addTo(map);
-const cluster=L.markerClusterGroup({maxClusterRadius:38,showCoverageOnHover:false,iconCreateFunction:g=>L.divIcon({className:'cluster',iconSize:[40,40],html:String(g.getChildCount())})}).addTo(map);
+const cluster=L.markerClusterGroup({maxClusterRadius:38,showCoverageOnHover:false,animate:!reduceMotion,iconCreateFunction:g=>L.divIcon({className:'cluster',iconSize:[40,40],html:String(g.getChildCount())})}).addTo(map);
 const locationLayer=L.layerGroup().addTo(map);
 let origin=position, bounds, selected;
 function fit(){if(bounds?.isValid())map.fitBounds(bounds,{padding:[32,32],maxZoom:15})}
@@ -78,7 +83,7 @@ function render(){
   let rows=stores;
   if(origin){
     bounds.extend(origin);L.circleMarker(origin,{radius:7,color:'white',fillColor:'#112657',fillOpacity:1}).bindTooltip('Ma position').addTo(locationLayer);
-    if(km){const ring=L.circle(origin,{radius:km*1000,color:'#2055df',weight:2,dashArray:'6 5',fillOpacity:.055}).addTo(locationLayer);bounds.extend(ring.getBounds())}
+    if(km){const ring=L.circle(origin,{radius:km*1000,color:'#2563eb',weight:2,dashArray:'6 5',fillOpacity:.055}).addTo(locationLayer);bounds.extend(ring.getBounds())}
     if(!position)rows=stores.map(s=>({...s,distance:map.distance(origin,s.point)/1000})).filter(s=>!km||s.distance<=km).sort((a,b)=>a.distance-b.distance);
   }
   statusLine.textContent=rows.length?`${rows.length} adresse${rows.length>1?'s':''}${origin?' · à vol d’oiseau':''}`:'Aucune adresse dans ce rayon.';

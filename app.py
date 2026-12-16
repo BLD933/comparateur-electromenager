@@ -34,7 +34,7 @@ from appliance_compare.review_audit import discovery_score, show_review_audit
 from appliance_compare.shopping_search import parse_search, suggest_search
 from appliance_compare.shortlist import prepare_lists, show_actions, show_lists
 from appliance_compare.thresholds import show_thresholds
-from appliance_compare.storefront import illustration, showroom, vector
+from appliance_compare.storefront import illustration, vector
 
 ROOT = Path(__file__).resolve().parent
 
@@ -176,7 +176,7 @@ def show_filters(catalog):
                              **widget(name))
 
     with st.container(key="filters"):
-        st.text_input("Recherche", placeholder="Marque, appareil ou référence", **widget("query"),
+        st.text_input("Recherche", placeholder="Marque, appareil ou référence…", **widget("query"),
                       label_visibility="collapsed")
         with st.expander("Filtres et tri"):
             left, right = st.columns(2)
@@ -309,40 +309,63 @@ def show_drops(catalog, by_id):
             break
 
 
+def hero_preview(card):
+    """Compact snapshot using real catalog prices, not a decorative mock-up."""
+    row = card["selected"]
+    category = row["prepared_category"]
+    specs = [CATEGORY_NAMES.get(category, category), capacity_label(row)]
+    prices = priced_rows(card["members"])[:2] or [row]
+    offers = []
+    for index, offer in enumerate(prices):
+        amount = format_price(cents(offer)) if offer["usable_available_offer"] == "1" and cents(offer) else "Prix indisponible"
+        best = index == 0 and len(prices) > 1
+        badge = '<span class="hero-best">Meilleur prix</span>' if best else ""
+        offers.append(
+            f'<div class="hero-offer"><div><strong>{escape(retailer_label(offer["retailer_id"]))}</strong>'
+            f'<span class="meta">{escape(observation(offer))}</span></div>'
+            f'<div class="hero-offer-price"><strong class="{"good" if best else ""}">{amount}</strong>{badge}</div></div>'
+        )
+    return (
+        '<div class="hero-preview">'
+        '<div class="hero-card-top"><span>Aperçu du catalogue</span><span>Prix relevés en ligne</span></div>'
+        f'<div class="model"><div class="picture {category}">{illustration(category)}</div>'
+        f'<div><div class="hero-title">{escape(identity(row))}</div>'
+        f'<div class="meta">{escape(" · ".join(filter(None, specs)))}</div></div></div>'
+        f'<div class="hero-offers">{"".join(offers)}</div></div>'
+    )
+
+
 def show_home(catalog: dict) -> None:
     available = filter_offers(catalog["offers"])
     picks = list(recommended(catalog))
+    example = picks.pop(0) if picks else None
     shortcuts = (
-        ("Prévisions", "Comment évoluent les prix ?", "Comparez les relevés et simulez votre économie.", "Explorer les prix",
-         '<rect x="9" y="12" width="108" height="74" rx="12" fill="#c7dbff"/>'
-         '<rect x="4" y="6" width="108" height="74" rx="12" fill="white" stroke="#a9c5fa"/>'
-         '<path d="M16 26H99M16 43H99M16 60H99" stroke="#dee9ff"/>'
-         '<path d="M16 28L36 44 56 31 83 59" stroke="#2055df" stroke-width="5" fill="none" stroke-linejoin="round"/>'
-         '<circle cx="84" cy="59" r="16" fill="#1546c0"/><path d="M84 51V66M77 59L84 66 91 59" stroke="white" stroke-width="3" fill="none"/>'),
-        ("Magasins", "Où trouver un magasin ?", "Repérez les enseignes près de vous et préparez votre trajet.", "Explorer la carte",
-         '<path d="M6 35L42 23 78 35 115 23V73L78 85 42 73 6 85Z" fill="#b6e8d9" stroke="#70c7b1"/>'
-         '<path d="M42 23L78 35V85L42 73Z" fill="#88d6c1"/>'
-         '<path d="M8 66L50 42 108 70M32 77L90 32" stroke="white" stroke-width="5" fill="none"/>'
-         '<ellipse cx="69" cy="64" rx="15" ry="4" fill="#258674" opacity=".35"/>'
-         '<path d="M69 64Q45 39 45 26A24 24 0 1 1 93 26Q93 39 69 64" fill="#08755f"/>'
-         '<circle cx="69" cy="26" r="10" fill="white"/>'),
+        ("Prévisions", "Comparez l’évolution des prix", "Suivez les relevés et simulez votre budget.", "Explorer les prix",
+         "#2563eb", '<path d="M3 19V5M3 19h18M6 15l4-4 3 2 6-7"/>'),
+        ("Magasins", "Trouvez une enseigne près de vous", "Filtrez les magasins par ville, enseigne ou distance.", "Explorer la carte",
+         "#047857", '<path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>'),
     )
     with st.container(key="showcase"):
         hero = st.container(key="hero")
-        st.html(showroom())
+        preview = st.container(key="hero_preview") if example else None
     with hero:
         st.html('<h1>Le bon appareil.<br><span>Au meilleur prix.</span></h1>'
                 '<p>Comparez les prix de l’électroménager au Maroc.</p>')
         with st.form("home_search", border=False):
             field, submit = st.columns([4, 1])
             field.text_input("Rechercher un appareil", key="home_query", label_visibility="collapsed",
-                             placeholder="Marque ou modèle")
+                             placeholder="Marque ou modèle…")
             submit.form_submit_button("Rechercher", type="primary", on_click=submit_home,
                                       use_container_width=True)
         with st.container(key="suggestions"):
             st.caption("Essayez")
             for term in ("SMS46NI20V", "Four Bosch", "تلاجة"):
                 st.button(term, key=f"quick_{term}", on_click=start_search, args=(term,))
+    if preview is not None:
+        with preview:
+            st.html(hero_preview(example))
+            st.button("Voir les offres", key="hero_example_open", type="primary", use_container_width=True,
+                      on_click=open_listing, args=(example["selected"]["listing_id"],))
     with st.container(key="browse"):
         st.header("Explorer par catégorie", anchor=False)
         st.button("Tout le catalogue", key="all_products", on_click=start_search)
@@ -360,9 +383,13 @@ def show_home(catalog: dict) -> None:
         st.info("Aucune offre disponible pour le moment.")
         return
     with st.container(key="destinations"):
-        for page, title, text, action, artwork in shortcuts:
+        for page, title, text, action, color, artwork in shortcuts:
             with st.container(key=f"destination_{page}"):
-                art = vector(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 92">{artwork}</svg>', "symbol")
+                art = vector(
+                    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+                    f'stroke="{color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{artwork}</svg>',
+                    "symbol",
+                )
                 st.html(f'{art}<h3>{title}</h3><p>{text}</p>')
                 st.button(action, on_click=navigate, args=(page,))
     by_id = {row["listing_id"]: row for row in catalog["offers"]}
@@ -411,7 +438,7 @@ def show_price_card(card, section, catalog):
     prices = priced_rows(card["members"])
     possible = card.get("possible", catalog["provisional_prices"].get(listing_id, [])[:1])
     heading = (f'<div class="model"><div class="picture {category}">{illustration(category)}</div>'
-               f'<div><div class="name">{escape(identity(row))}</div>'
+               f'<div><h3 class="name">{escape(identity(row))}</h3>'
                f'<div class="meta">{escape(" · ".join(filter(None, specs)))}</div></div></div>')
     if len(prices) > 1:
         lines = f'<strong class="good">Meilleur prix observé sur {len(prices)} enseignes</strong>'
@@ -782,9 +809,9 @@ def show_history(selected, snapshot: str | None = None, *, analysis=False):
                     series.index = pd.to_datetime(series.index)
                     fig = go.Figure()
                     add_prices(fig, series.asfreq("D"), "DH")
-                    fig.add_hline(y=target / 100, line_dash="dash", line_color="#087a5a", line_width=1.5,
+                    fig.add_hline(y=target / 100, line_dash="dash", line_color="#047857", line_width=1.5,
                                   annotation_text="Prix cible", annotation_position="top left",
-                                  annotation_font=dict(size=11, color="#087a5a"))
+                                  annotation_font=dict(size=11, color="#047857"))
                     if (max(days) - min(days)).days < 6:
                         fig.update_xaxes(dtick=86400000)
                     draw(fig)
@@ -1069,7 +1096,7 @@ def render_app() -> None:
         st.session_state.nav = "Accueil"
     with st.container(key="masthead"):
         tag = vector('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">'
-                     '<path d="M2 7Q2 2 7 2H20L38 20Q40 22 37 25L25 37Q22 40 19 37L2 20Z" fill="#2055DF"/>'
+                     '<path d="M2 7Q2 2 7 2H20L38 20Q40 22 37 25L25 37Q22 40 19 37L2 20Z" fill="#2563EB"/>'
                      '<circle cx="10" cy="10" r="3" fill="white"/>'
                      '<path d="m13 22 6 5 9-11" fill="none" stroke="white" stroke-width="3.5" '
                      'stroke-linejoin="round" stroke-linecap="round"/></svg>', "tag")

@@ -327,8 +327,8 @@
    radii and spacing, and no decorative fills behind plain copy.
    ============================================================ */
 [data-testid="stMain"] [data-testid="stMainBlockContainer"] {
-    --blue:#2055df; --ink:#0d1e3a; --rule:#dce4ef; --muted:#56657c; --pale:#eef4ff;
-    --green:#087a5a; --amber:#99590a; --soft:#f6f8fc;
+    --blue:#2563eb; --ink:#0f172a; --rule:#e2e8f0; --muted:#475569; --pale:#eff6ff;
+    --green:#047857; --amber:#b45309; --soft:#f8fafc;
     max-width:1200px; padding:0 28px 72px; color:var(--ink);
     font-family:"Manrope","Segoe UI",system-ui,sans-serif; font-size:15px; line-height:1.55;
 }
@@ -632,7 +632,10 @@
     background:linear-gradient(180deg,#f4fbf7,#eef9f4); border:1px solid #cbe7da;
     border-left:4px solid var(--green); padding:18px 22px; border-radius:12px; gap:4px;
 }
-[data-testid="stMainBlockContainer"] .st-key-recommendation h3 {padding:0 0 9px; color:#076348; font-size:18px}
+[data-testid="stMainBlockContainer"] .st-key-recommendation h2 {padding:0 0 9px; color:#065f46; font-size:18px}
+[data-testid="stMainBlockContainer"] :is(.st-key-shortlist_compare_header,.st-key-shortlist_favorites_header) h2 {
+    padding:0; margin:0; font-size:18px; font-weight:700; line-height:1.3;
+}
 [data-testid="stMainBlockContainer"] .st-key-recommendation [data-testid="stMarkdownContainer"] p {margin:0 0 3px}
 [data-testid="stMainBlockContainer"] :is([class*="st-key-shortlist_compare_card_"],[class*="st-key-shortlist_favorite_card_"]) :is(button[kind],a[kind]) {
     min-height:36px; padding:6px 10px; font-size:13px;
@@ -724,5 +727,174 @@
     [data-testid="stMainBlockContainer"] .st-key-product_intro h1 {font-size:26px}
     [data-testid="stMainBlockContainer"] .st-key-product_intro .history-link {padding:5px 9px}
     .empty-state {align-items:flex-start; padding:16px}
+}
+
+/* ============================================================
+   Minimal high-trust commerce refinement
+   Informed by Vercel Web Interface Guidelines and UI UX Pro Max's
+   clean, high-contrast commerce direction. Real content replaces
+   decorative hero artwork; controls stay quiet and consistent.
+   ============================================================ */
+
+/* Light, content-led hero with a real catalogue preview */
+[data-testid="stMainBlockContainer"] .st-key-showcase {
+    grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+    align-items:center; gap:clamp(24px,3.4vw,42px);
+    padding:32px clamp(22px,3.4vw,42px);
+    background:#f1f6ff; border:1px solid #dbe7fb; border-radius:18px;
+    box-shadow:none; overflow:visible; margin-bottom:22px;
+}
+[data-testid="stMainBlockContainer"] .st-key-showcase::before {display:none}
+[data-testid="stMainBlockContainer"] .st-key-showcase:not(:has(.st-key-hero_preview)) {grid-template-columns:minmax(0,1fr)}
+[data-testid="stMainBlockContainer"] .st-key-hero {gap:10px}
+[data-testid="stMainBlockContainer"] .st-key-hero h1 {
+    font-size:clamp(33px,3.7vw,47px); font-weight:800; letter-spacing:-.045em;
+    line-height:1.07; color:var(--ink); padding:0;
+}
+[data-testid="stMainBlockContainer"] .st-key-hero h1 span {color:var(--blue)}
+[data-testid="stMainBlockContainer"] .st-key-hero h1 + p {
+    font-size:16.5px; color:var(--muted); margin:10px 0 14px; line-height:1.55;
+}
+[data-testid="stMainBlockContainer"] .st-key-hero [data-testid="stForm"] {
+    background:#fff; border:1px solid #cbd8ea; border-radius:12px; padding:5px;
+    box-shadow:0 4px 14px #0f172a0a;
+}
+[data-testid="stMainBlockContainer"] .st-key-hero [data-testid="stForm"]:focus-within {
+    outline:2px solid var(--blue); outline-offset:2px; box-shadow:none;
+}
+[data-testid="stMainBlockContainer"] .st-key-hero [data-testid="stHorizontalBlock"] {
+    grid-template-columns:minmax(0,1fr) 126px; gap:4px;
+}
+[data-testid="stMainBlockContainer"] .st-key-hero input {font-size:15px; font-weight:500; color:var(--ink)}
+[data-testid="stMainBlockContainer"] .st-key-hero [data-testid="stForm"] button {
+    min-height:44px; padding:10px 12px; border-radius:9px; font-weight:700; box-shadow:none;
+}
+[data-testid="stMainBlockContainer"] .st-key-suggestions {gap:8px}
+[data-testid="stMainBlockContainer"] .st-key-suggestions button[kind] {
+    background:#fff; border:1px solid #d5e0ef; border-radius:999px; min-height:30px; padding:2px 11px;
+}
+[data-testid="stMainBlockContainer"] .st-key-suggestions button[kind] p {
+    color:#334155; font-size:12.5px; font-weight:600; text-decoration:none;
+}
+[data-testid="stMainBlockContainer"] .st-key-suggestions button[kind]:hover {
+    background:var(--pale); border-color:#b8cdf5; color:var(--blue);
+}
+[data-testid="stMainBlockContainer"] .st-key-suggestions button[kind]:hover p {color:var(--blue)}
+[data-testid="stMainBlockContainer"] .st-key-suggestions [data-testid="stCaptionContainer"] p {
+    color:var(--muted); font-size:12.5px; font-weight:500; margin:0;
+}
+[data-testid="stMainBlockContainer"] .st-key-hero_preview {
+    background:#fff; border:1px solid #dbe5f1; border-radius:16px;
+    padding:18px 20px 16px; gap:12px; box-shadow:none;
+}
+.hero-preview .hero-card-top {
+    display:flex; justify-content:space-between; gap:8px; padding-bottom:9px;
+    margin-bottom:10px; border-bottom:1px solid var(--rule);
+    color:var(--muted); font-size:11.5px; font-weight:600;
+}
+.hero-preview .model {gap:12px; margin-bottom:10px; align-items:center}
+.hero-preview .picture {padding:5px; border-radius:10px}
+.hero-preview .picture .appliance {width:56px; height:56px}
+[data-testid="stMainBlockContainer"] .hero-preview .hero-title {
+    font-size:17px; font-weight:700; letter-spacing:-.02em; line-height:1.3;
+    margin:0 0 2px; padding:0; color:var(--ink);
+}
+.hero-preview .model .meta {font-size:12.5px}
+.hero-offers {display:flex; flex-direction:column}
+.hero-offer {
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    padding:10px 0; border-top:1px solid var(--rule);
+}
+.hero-offer > div:first-child {display:flex; flex-direction:column; gap:1px; min-width:0}
+.hero-offer strong {font-size:14px; font-weight:600}
+.hero-offer .meta {font-size:12px; line-height:1.35}
+.hero-offer-price {display:flex; flex-direction:column; align-items:flex-end; gap:2px; text-align:right}
+.hero-offer-price strong {font-size:20px; font-weight:750; letter-spacing:-.03em; color:var(--ink); white-space:nowrap}
+.hero-offer-price strong.good {color:var(--green)}
+.hero-best {
+    font-size:11px; font-weight:700; color:var(--green); background:#e6f6ef;
+    border-radius:5px; padding:1px 6px; white-space:nowrap;
+}
+[data-testid="stMainBlockContainer"] .st-key-hero_preview button[kind] {
+    min-height:42px; border-radius:9px; font-weight:650; box-shadow:none;
+}
+
+/* Clean destinations with minimal monochrome icons */
+[data-testid="stMainBlockContainer"] .st-key-destinations {gap:14px; margin:2px 0 6px}
+[data-testid="stMainBlockContainer"] [class*="st-key-destination_"] {
+    justify-content:flex-start; gap:8px; padding:20px 22px 18px; background:#fff;
+    border:1px solid var(--rule); border-radius:14px;
+}
+[data-testid="stMainBlockContainer"] .st-key-destination_Magasins {background:#fff; border-color:var(--rule)}
+.st-key-destinations [class*="st-key-destination_"] .stHtml {padding-right:0}
+.st-key-destinations .symbol {
+    position:static; float:none; display:block; width:40px; height:40px; max-width:none;
+    margin:0 0 10px; padding:9px; box-sizing:border-box; border-radius:10px; background:var(--pale);
+}
+.st-key-destinations .st-key-destination_Magasins .symbol {background:#e7f5ef}
+.st-key-destinations h3 {font-size:17px; padding:0 0 4px; line-height:1.3}
+.st-key-destinations p {font-size:13.5px; color:var(--muted); margin:0; line-height:1.5}
+.st-key-destinations button[kind] {
+    align-self:flex-start; margin-top:2px; min-height:36px; padding:6px 0;
+    border:0; background:none; border-radius:0;
+}
+.st-key-destinations button p {color:var(--blue); font-size:13.5px; font-weight:650}
+.st-key-destinations button p::after {content:""}
+.st-key-destinations button[kind]:hover {background:none; color:var(--blue)}
+.st-key-destinations button[kind]:hover p {text-decoration:underline; text-underline-offset:3px}
+
+/* Product cards: semantic heading, one strong CTA, quiet secondary actions */
+[data-testid="stMainBlockContainer"] .name {
+    padding:0; margin:0 0 3px; font-size:16.5px; font-weight:700; letter-spacing:-.02em;
+    line-height:1.32; color:var(--ink);
+}
+[data-testid="stMainBlockContainer"] [class*="st-key-card_"] [data-testid="stColumn"] button[kind="secondary"] {
+    background:transparent; border-color:transparent; color:var(--muted);
+}
+[data-testid="stMainBlockContainer"] [class*="st-key-card_"] [data-testid="stColumn"] button[kind="secondary"]:hover {
+    background:var(--pale); border-color:transparent; color:var(--blue);
+}
+[data-testid="stMainBlockContainer"] [class*="st-key-grid_"] [class*="st-key-card_"] {
+    border-color:var(--rule); border-radius:12px; box-shadow:none;
+}
+[data-testid="stMainBlockContainer"] .st-key-categories [class*="st-key-tile_"] {border-color:var(--rule); border-radius:12px}
+[data-testid="stMainBlockContainer"] .st-key-categories [class*="st-key-tile_"] img.appliance {border-radius:10px}
+[data-testid="stMainBlockContainer"] .st-key-categories [class*="st-key-tile_"]:has(button:enabled:hover) {
+    border-color:#b8cdf5; box-shadow:none; background:var(--soft);
+}
+[data-testid="stMainBlockContainer"] .st-key-browse button[kind] {color:var(--blue)}
+
+/* Palette alignments for shared surfaces */
+[data-testid="stMainBlockContainer"] .st-key-masthead [role="radiogroup"] label:has(input:checked) {background:var(--pale)}
+[data-testid="stMainBlockContainer"] .st-key-recommendation {
+    background:#f3fbf7; border:1px solid #cde8dc; border-left:3px solid var(--green);
+    border-radius:10px; box-shadow:none;
+}
+[data-testid="stMainBlockContainer"] .st-key-recommendation h2 {color:#065f46}
+[data-testid="stMainBlockContainer"] .st-key-sim_panel,
+[data-testid="stMainBlockContainer"] .st-key-chart_panel {border-color:var(--rule); border-radius:12px; box-shadow:none}
+[data-testid="stMainBlockContainer"] .st-key-product_intro .history-link {border-color:var(--rule); border-radius:8px; background:#fff}
+[data-testid="stMainBlockContainer"] .st-key-product_intro .history-link:hover {background:var(--pale); border-color:#b8cdf5}
+
+/* Accessibility and interaction polish from Web Interface Guidelines */
+[data-testid="stMainBlockContainer"] :is(button,a,label,summary,[role="radio"]) {touch-action:manipulation}
+[data-testid="stMainBlockContainer"] :is(h1,h2,h3,[id]) {scroll-margin-top:24px}
+@media(prefers-reduced-motion:reduce) {
+    [data-testid="stMainBlockContainer"] *, [data-testid="stMainBlockContainer"] *::before,
+    [data-testid="stMainBlockContainer"] *::after {transition-duration:.01ms!important; animation-duration:.01ms!important}
+}
+@media(max-width:800px) {
+    [data-testid="stMainBlockContainer"] .st-key-showcase {grid-template-columns:minmax(0,1fr); padding:24px 20px; gap:18px}
+    [data-testid="stMainBlockContainer"] .st-key-hero h1 {font-size:clamp(28px,7vw,36px)}
+    [data-testid="stMainBlockContainer"] .st-key-hero h1 + p {font-size:15.5px; margin:8px 0 12px}
+    [data-testid="stMainBlockContainer"] .st-key-hero_preview {padding:16px}
+    .hero-preview .hero-card-top {font-size:11px}
+}
+@media(max-width:640px) {
+    [data-testid="stMainBlockContainer"] .st-key-showcase {padding:22px 16px 18px; border-radius:16px; margin-bottom:18px}
+    [data-testid="stMainBlockContainer"] .st-key-hero h1 {font-size:clamp(27px,7.2vw,34px)}
+    [data-testid="stMainBlockContainer"] .st-key-hero [data-testid="stHorizontalBlock"] {grid-template-columns:minmax(0,1fr) 104px}
+    [data-testid="stMainBlockContainer"] .st-key-destinations [class*="st-key-destination_"] {padding:16px 18px 14px}
+    .hero-offer-price strong {font-size:18px}
 }
 

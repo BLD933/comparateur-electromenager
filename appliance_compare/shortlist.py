@@ -186,11 +186,11 @@ def _empty_state(kind, title, message):
             if kind == "compare" else
             '<path d="M16 27S5 20 5 12a5.5 5.5 0 0 1 11-1 5.5 5.5 0 0 1 11 1c0 8-11 15-11 15Z"/>')
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" '
-           f'stroke="#2055df" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+           f'stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
            f'{icon}</svg>')
     image = base64.b64encode(svg.encode("utf-8")).decode("ascii")
     st.html(f'<div class="empty-state"><span class="empty-icon">'
-            f'<img src="data:image/svg+xml;base64,{image}" alt=""></span>'
+            f'<img width="25" height="25" src="data:image/svg+xml;base64,{image}" alt=""></span>'
             f'<div><h3>{title}</h3><p>{message}</p></div></div>')
 
 
@@ -217,7 +217,7 @@ def _show_card(row, prefix, remove, open_listing):
 def _section_header(container_key, title, clear_key, clear_callback):
     with st.container(key=container_key):
         title_col, clear_col = st.columns([3, 1], gap="small")
-        title_col.subheader(title, anchor=False)
+        title_col.header(title, anchor=False)
         clear_col.button("Tout effacer", key=clear_key, on_click=clear_callback,
                          use_container_width=True)
 
@@ -328,7 +328,7 @@ def _recommend(rows):
                _ENERGY: "Meilleure classe énergétique"}
     with st.container(key="recommendation"):
         title = "Notre conseil" if len(winners) == 1 else "Ex æquo"
-        st.subheader(f"{title} · {reasons[choice]}", anchor=False)
+        st.header(f"{title} · {reasons[choice]}", anchor=False)
         for row in winners:
             detail = format_price(cents(row))
             if choice in (_VALUE, _SIZE):

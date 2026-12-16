@@ -3,10 +3,15 @@ from base64 import b64encode
 from functools import lru_cache
 
 
+_DIMENSIONS = {"tag": (40, 40), "appliance": (64, 64), "symbol": (40, 40)}
+
+
 def vector(svg, style):
     # Streamlit 1.39 sanitizes inline SVG elements, but accepts data images.
     encoded = b64encode(svg.encode()).decode()
-    return f'<img class="{style}" aria-hidden="true" alt="" src="data:image/svg+xml;base64,{encoded}">'
+    width, height = _DIMENSIONS.get(style, (48, 48))
+    return (f'<img class="{style}" width="{width}" height="{height}" aria-hidden="true" '
+            f'alt="" src="data:image/svg+xml;base64,{encoded}">')
 
 
 _MATERIALS = '''<defs>
@@ -89,31 +94,3 @@ def illustration(category):
     view, appliance = _MODELS.get(category) or _GENERIC
     return vector(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}">'
                   f'{_MATERIALS}{appliance}</svg>', 'appliance')
-
-
-@lru_cache(maxsize=1)
-def showroom():
-    return vector(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 350">
-    {_MATERIALS}
-    <defs><pattern id="tile" width="42" height="42" patternUnits="userSpaceOnUse">
-      <path d="M0 12h12V0l9 9 9-9v12h12l-9 9 9 9H30v12l-9-9-9 9V30H0l9-9z" stroke="#ffffff" fill="none" opacity=".24"/>
-    </pattern></defs>
-    <path id="arch" d="M90 310V193a176 176 0 0 1 352 0v117z" fill="#4075ed"/>
-    <path d="M90 310V193a176 176 0 0 1 352 0v117z" fill="url(#tile)"/>
-    <ellipse cx="265" cy="308" rx="261" ry="34" fill="url(#shade)"/>
-    <g transform="translate(431 228)">
-      <path d="M9 28Q-8-59-47-74-38-19 9 28M10 28Q-21-97 23-126 39-75 10 28" fill="#146c74"/>
-      <path d="M8 30Q25-62 75-64 57-5 8 30M10 33Q38-20 78-7 61 18 10 33" fill="#22a394"/>
-      <path d="M-25 20h74L37 77q-24 7-51 0z" fill="#ef744b"/><path d="M7 20h42L37 77q-9 4-18 3z" fill="#ff9954"/>
-      <path d="M-21 34h65" stroke="#ffc999" stroke-width="4"/>
-    </g>
-    <g transform="translate(197 32) scale(1.03)">{_FRIDGE}</g>
-    <g transform="translate(65 120) scale(1.06)">{_WASHER}</g>
-    <g transform="translate(304 203) scale(.92)">{_OVEN}</g>
-    <g transform="translate(90 80)">
-      <path d="M42 20Q20 13 25 0q15 0 17 20M44 18Q51-6 66 2 61 20 44 18" fill="#117273"/>
-      <circle cx="25" cy="22" r="13" fill="#ff923f"/><circle cx="67" cy="22" r="13" fill="#ffae3c"/>
-      <circle cx="46" cy="18" r="15" fill="#fa7034"/><path d="M0 21h92q-8 20-46 20T0 21" fill="#ffd871"/>
-    </g>
-    <g fill="#ff9942"><path d="M113 18q1 23 22 24-21 1-22 24-2-23-23-24 21-1 23-24"/><circle cx="77" cy="62" r="5"/></g>
-    </svg>''', 'showroom')
