@@ -1,4 +1,5 @@
 [data-testid="stHeader"], [data-testid="stToolbar"], .stDeployButton {display:none}
+.st-key-browser_support {display:none}
 [data-testid="stMain"] [data-testid="stMainBlockContainer"] {
     --blue:#2055DF; --ink:#10234B; --rule:#DBE3EF; --muted:#4B607D; --pale:#ECF3FF;
     --green:#087F5B; --amber:#B45309;

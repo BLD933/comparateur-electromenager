@@ -506,6 +506,7 @@ show_products(catalog)
             self.assertFalse(app.get("component_instance"))
             self.assertFalse(app.get("link_button"))
 
+    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "1"})
     def test_challenge_reveals_only_current_round(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
@@ -551,6 +552,7 @@ show_products(catalog)
         self.assertTrue(any("95 EUR" in m.value for m in app.markdown))
         self.assertEqual(len(app.success), 2)
 
+    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "1"})
     def test_explorer_progressive_reveal_hides_verdict_until_reveal(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
@@ -566,7 +568,10 @@ show_products(catalog)
         self.assertEqual(str(app.selectbox(key="forecast_day").value)[:10], "2025-02-07")
         app.button(key="reveal").click().run()
         self.assertTrue(any("Minimum le" in m.value for m in app.markdown))
+        self.assertFalse(any("reste masqué" in c.value or "restent masqués" in c.value for c in app.caption))
+        self.assertFalse(any("/ 15 jours visibles" in c.value for c in app.caption))
 
+    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "1"})
     def test_deck_progression_locks_forecast_date(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
@@ -590,6 +595,50 @@ show_products(catalog)
 
 
 class AppSurfaceTests(unittest.TestCase):
+    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "0"})
+    def test_shopper_sees_prices_and_history_without_research_diagnostics(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30)
+        app.query_params["mode"] = "explorer"
+        app.run()
+        self.assertEqual(app.radio(key="nav").options, ["Accueil", "Comparer les prix", "Magasins"])
+        app.button(key="quick_SMS46NI20V").click().run()
+        app.button(key="open_results_em_14939cc23414").click().run()
+        text = "\n".join(el.value for el in (*app.markdown, *app.caption, *app.warning))
+        self.assertNotIn("Historique insuffisant", text)
+        self.assertNotIn("Quand acheter ?", [h.value for h in app.header])
+        self.assertIn("Même prix aux 2 relevés", text)
+        self.assertNotIn("show_experiments", [c.key for c in app.checkbox])
+        self.assertFalse(app.exception)
+        self.assertTrue(app.get("link_button"))
+
+    def test_replacement_search_releases_inferred_facets_but_keeps_manual_budget(self):
+        from streamlit.testing.v1 import AppTest
+
+        rows = [listing("bosch", "one", reference="SMS46NI20V", normalized_brand="bosch"),
+                listing("samsung", "two", reference="WW70T3010BS", normalized_brand="samsung")]
+        catalog = {"offers": rows, "confirmed_memberships": {}}
+        app = AppTest.from_string(f"""
+from app import facets, prepare_shopping, provisional_prices, show_products
+catalog = {catalog!r}
+catalog['facets'] = facets(catalog)
+catalog['provisional_prices'] = provisional_prices(catalog)
+prepare_shopping(catalog)
+show_products(catalog)
+""").run()
+        app.number_input(key="min_dh").set_value(1000.0).run()
+        app.text_input(key="search_query").set_value("Samsung").run()
+        self.assertEqual(app.text_input(key="search_query").value, "Samsung")
+        self.assertEqual([b.key for b in app.button if (b.key or "").startswith("open_results_")],
+                         ["open_results_samsung"])
+        app.text_input(key="search_query").set_value("SMS46NI20V").run()
+        self.assertEqual([b.key for b in app.button if (b.key or "").startswith("open_results_")],
+                         ["open_results_bosch"])
+        self.assertEqual(app.number_input(key="min_dh").value, 1000.0)
+        self.assertEqual(app.selectbox(key="search_brand").value, "")
+        app.text_input(key="search_query").set_value("").run()
+        self.assertEqual(len([b for b in app.button if (b.key or "").startswith("open_results_")]), 2)
+
     def test_listing_price_stats_display_formatting(self):
         self.assertFalse(listing_price_stats_display(None)["available"])
         stats = {"n_days": 4, "first_date": "2026-12-01", "last_date": "2026-12-04",
@@ -605,6 +654,7 @@ class AppSurfaceTests(unittest.TestCase):
         self.assertIn("pas une prédiction", display["text"])
         self.assertNotIn("Probabilité", display["text"])
 
+    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "1"})
     def test_search_and_exploratory_prediction_on_real_read_only_snapshot(self):
         root = Path(__file__).resolve().parents[1]
         # Descriptive stats replace the disabled predictor (2026-12-15): the
@@ -643,16 +693,20 @@ class AppSurfaceTests(unittest.TestCase):
         self.assertNotIn("Écart entre les offres", visible())
         app.button(key="open_results_em_14939cc23414").click().run()
         self.assertFalse(app.exception)
+        app.query_params.clear()
+        app.run()
+        self.assertEqual(app.text_input(key="search_query").value, "SMS46NI20V")
+        self.assertNotIn("fiche", app.query_params)
+        app.query_params["fiche"] = "em_14939cc23414"
+        app.run()
+        self.assertTrue(app.button(key="back"))
         for text in ("4 499 DH", "5 599 DH", "04/12/2026 UTC", "À confirmer", "Prix indisponible",
-                     "Indisponible au relevé", "Historique insuffisant", "prix barré"):
+                     "Indisponible au relevé", "prix barré"):
             self.assertIn(text, visible())
         self.assertFalse(app.metric)
-        self.assertIn("4 049,10 DH", visible())
-        self.assertIn("pas une prévision", visible())
         self.assertNotIn("Écart entre les offres", visible())
         app.button(key="choose_sw_6c12d88b1b0f").click().run()
-        self.assertIn("5 039,10 DH", visible())
-        self.assertNotIn("4 049,10 DH", visible())
+        self.assertIn("Prix relevés chez SWITCH Electro", [e.label for e in app.expander])
         app.button(key="choose_em_14939cc23414").click().run()
         app.checkbox(key="show_provisional_offers").set_value(False).run()
         self.assertIn("4 499 DH", visible())
@@ -663,7 +717,7 @@ class AppSurfaceTests(unittest.TestCase):
         self.assertNotIn("5 599 DH", visible())
         self.assertNotIn("Meilleur prix observé", visible())
         app.button(key="map_back").click().run()
-        self.assertIn("4 049,10 DH", visible())
+        self.assertIn("Prix relevés chez Electromall", [e.label for e in app.expander])
         self.assertNotIn("5 599 DH", visible())
         app.button(key="back").click().run()
         self.assertEqual(app.text_input(key="search_query").value, "SMS46NI20V")
