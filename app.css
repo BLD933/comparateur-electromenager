@@ -282,3 +282,13 @@
     [data-testid="stMainBlockContainer"] .st-key-destinations {grid-template-columns:1fr}
     [data-testid="stMainBlockContainer"] .st-key-masthead [role=radiogroup] {justify-content:center; gap:0 12px; flex-wrap:wrap}
 }
+[data-testid="stMainBlockContainer"] .st-key-recommendation {
+    background:#edf9f5; border-left:4px solid var(--green); padding:18px 22px;
+    border-radius:0 14px 14px 0; gap:6px;
+}
+[data-testid="stMainBlockContainer"] .st-key-recommendation h3 {padding:0; color:var(--green)}
+.st-key-recommendation [data-testid="stLinkButton"] {margin-top:8px}
+[data-testid="stMainBlockContainer"] [class*="st-key-shortlist_compare_card_"] > div:nth-child(3) {margin-bottom:auto}
+@media(min-width:801px) and (max-width:1000px) {
+    .st-key-masthead [role=radiogroup] {column-gap:12px}
+}

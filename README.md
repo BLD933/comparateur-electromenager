@@ -263,7 +263,9 @@ Keep the evidence populations separate:
 
 Frontend corrections (16 December): submitting a replacement search replaces its inferred facets while retaining explicitly selected filters; the input keeps the original search text. Product query parameters follow native Back/Forward. Pagination moves scroll and keyboard focus to the new result heading. A small same-origin Streamlit component sets the document language to French (Arabic suggestion labels carry Arabic metadata) and handles pagination focus; verify this bridge on the public host as well as locally. Demo captions distinguish the 14 intermediate steps from the final 15-day reveal and update after revealing the outcome.
 
-The storefront includes Accueil, Comparer les prix, Prévisions, Magasins and session-only Favoris. Prévisions separates retailer-specific Moroccan observations from an international retrospective demonstration. No Moroccan 15-day forecast is issued. Home price drops compare the last two available daily observations of a listing, not promotional reference prices. Developer diagnostics and methodology require `APPLIANCE_RESEARCH_UI=1`. Online observations do not establish in-store stock or price.
+The storefront includes Accueil, Catalogue, Comparateur, Prévisions, Magasins and session-only Favoris. Comparateur ranks up to three selected listings using transparent rules, not a trained quality model. It requires two available priced offers of the same category, preserves ties and only ranks capacity, unit cost or energy classes when comparable. Custom mode selects the lowest observed price within the budget and minimum capacity. Online observations do not establish in-store stock or price.
+
+Prévisions separates retailer-specific Moroccan observations and hypothetical savings from an international retrospective demonstration. No Moroccan 15-day forecast is issued. Home price drops compare the last two available daily observations of a listing, not promotional reference prices. Developer diagnostics and methodology require `APPLIANCE_RESEARCH_UI=1`.
 
 To generate another evaluation report, select a **new** directory; existing outputs are never overwritten:
 

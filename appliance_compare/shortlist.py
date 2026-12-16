@@ -7,6 +7,7 @@ same or equivalent models. Nothing is persisted beyond the current session.
 from __future__ import annotations
 
 import re
+from fractions import Fraction
 
 import pandas as pd
 import streamlit as st
@@ -187,6 +188,14 @@ def _show_card(row, prefix, remove, open_listing):
         st.caption(f"{_retailer(row)} · {_availability(row)}")
         st.button("Voir les offres", key=f"shortlist_open_{prefix}_{listing_id}", type="primary",
                   on_click=open_listing, args=(listing_id,), use_container_width=True)
+        if prefix == "favorite":
+            selected = listing_id in st.session_state[_COMPARE_KEY]
+            st.button("Retirer du comparatif" if selected else "Comparer",
+                      key=f"compare_saved_{listing_id}", on_click=_toggle_compare, args=(listing_id,),
+                      disabled=not selected and len(st.session_state[_COMPARE_KEY]) >= MAX_COMPARISON,
+                      use_container_width=True)
+        elif _priced(row):
+            st.link_button("Voir chez " + _retailer(row), row["product_url"], use_container_width=True)
         st.button("Retirer", key=f"shortlist_remove_{prefix}_{listing_id}",
                   on_click=remove, args=(listing_id,), use_container_width=True)
 
@@ -199,40 +208,198 @@ def _section_header(container_key, title, clear_key, clear_callback):
                          use_container_width=True)
 
 
-def show_lists(catalog, open_listing):
-    """Render comparison and favorites at the top of Produits; silent when both are empty."""
-    compare_rows, favorite_rows = prepare_lists(catalog)
-    if not compare_rows and not favorite_rows:
+_PRICE = "Petit budget"
+_VALUE = "Prix par unité"
+_SIZE = "Grande capacité"
+_ENERGY = "Classe énergétique"
+_CUSTOM = "Mes critères"
+_UNITS = {"kg": "kg", "l": "L", "places": "couvert"}
+
+
+def _priced(row):
+    return (row.get("usable_available_offer") == "1" and row.get("availability_status") == "available"
+            and (cents(row) or 0) > 0)
+
+
+def _amount(row):
+    try:
+        value = Fraction(str(row.get("prepared_capacity", "")).replace(",", "."))
+    except (ValueError, ZeroDivisionError):
+        return None
+    return value if value > 0 else None
+
+
+def _unit(rows):
+    units = {r.get("capacity_unit") for r in rows if _amount(r)}
+    return _UNITS.get(next(iter(units))) if len(units) == 1 else None
+
+
+def _energy_ranks(rows):
+    grades = [_energy(r).strip().upper() for r in rows]
+    # Plain A–G letters alone cannot establish which label generation was used.
+    if all(g in ("A+", "A++", "A+++") for g in grades):
+        return {r["listing_id"]: -g.count("+") for r, g in zip(rows, grades)}
+    scales = {r.get("energy_scale") for r in rows}
+    if scales == {"A-G"} and all(re.fullmatch("[A-G]", g) for g in grades):
+        return {r["listing_id"]: ord(g) for r, g in zip(rows, grades)}
+    return {}
+
+
+def _rank(rows, priority, budget=None, minimum=0):
+    """Return every tied winner; budget is in cents. Never impute missing specs."""
+    if not rows or not rows[0].get("prepared_category") or len({r["prepared_category"] for r in rows}) != 1:
+        return []
+    eligible = [r for r in rows if _priced(r)]
+    if len(eligible) < 2:
+        return []
+    ranks = _energy_ranks(eligible)
+    if priority == _ENERGY and not ranks:
+        return []
+    if priority in (_SIZE, _VALUE) or minimum:
+        if not _unit(eligible):
+            return []
+        eligible = [r for r in eligible if _amount(r) and _amount(r) >= minimum]
+        if priority in (_SIZE, _VALUE) and len(eligible) < 2:
+            return []
+    if budget is not None:
+        eligible = [r for r in eligible if cents(r) <= budget]
+
+    def score(row):
+        if priority == _VALUE:
+            return cents(row) / _amount(row)
+        if priority == _SIZE:
+            return -_amount(row)
+        if priority == _ENERGY:
+            return ranks[row["listing_id"]]
+        return cents(row)
+
+    best = min(map(score, eligible), default=None)
+    return [r for r in eligible if score(r) == best]
+
+
+def _unit_price(row, unit):
+    return f"{format_price(round(cents(row) / _amount(row)))}/{unit}"
+
+
+def _recommend(rows):
+    if len({r["prepared_category"] for r in rows}) != 1:
+        st.info("Choisissez des appareils de la même catégorie pour obtenir un conseil.")
         return
-    title = f"Ma sélection · {len(compare_rows)}/3 à comparer · {len(favorite_rows)} favoris"
-    with st.expander(title, expanded=st.session_state.get("nav") == "Favoris" or len(compare_rows) >= 2):
-        if compare_rows:
-            _section_header("shortlist_compare_header",
-                            f"Comparer les modèles ({len(compare_rows)}/{MAX_COMPARISON})",
-                            "shortlist_clear_compare", _clear_compare)
-            st.caption("Comparez les caractéristiques de vos fiches. Pour les prix d’un même appareil, choisissez « Voir les offres ».")
-            with st.container(key="shortlist_compare_grid"):
-                for row in compare_rows:
-                    _show_card(row, "compare", _remove_compare, open_listing)
-            if len(compare_rows) > 1:
-                differences_only = st.checkbox(
-                    "Afficher uniquement les différences", key="shortlist_differences_only")
-                specs = _spec_rows(compare_rows, differences_only)
-                if specs:
-                    frame = pd.DataFrame(
-                        {column: [values[i] for _, values in specs]
-                         for i, column in enumerate(_unique_labels(compare_rows))},
-                        index=[label for label, _ in specs],
-                    )
-                    frame.index.name = "Caractéristique"
-                    st.table(frame)
-                else:
-                    st.caption("Aucune différence sur les caractéristiques affichées.")
-            else:
-                st.caption("Ajoutez une deuxième fiche pour comparer leurs caractéristiques.")
-        if favorite_rows:
-            _section_header("shortlist_favorites_header", f"Favoris ({len(favorite_rows)})",
-                            "shortlist_clear_favorites", _clear_favorites)
-            with st.container(key="shortlist_favorites_grid"):
-                for row in favorite_rows:
-                    _show_card(row, "favorite", _remove_favorite, open_listing)
+    priced = [r for r in rows if _priced(r)]
+    if len(priced) < 2:
+        st.info("Il faut deux offres disponibles avec un prix pour les départager.")
+        return
+    unit = _unit(priced)
+    priorities = [_PRICE]
+    if unit and sum(bool(_amount(r)) for r in priced) >= 2:
+        priorities.extend([_VALUE, _SIZE])
+    if _energy_ranks(priced):
+        priorities.append(_ENERGY)
+    priorities.append(_CUSTOM)
+    choice = st.radio("Votre priorité", priorities, horizontal=True)
+    budget, minimum = None, 0
+    if choice == _CUSTOM:
+        maximum = st.number_input("Budget maximal (DH)", min_value=0.0, value=None, step=100.0,
+                                  placeholder="Sans limite")
+        budget = round(maximum * 100) if maximum is not None else None
+        if unit:
+            minimum = Fraction(str(st.number_input(f"Capacité minimale ({unit})", min_value=0.0, step=1.0)))
+    winners = _rank(rows, choice, budget, minimum)
+    if not winners:
+        st.info("Aucune offre ne respecte ces critères. Augmentez le budget ou réduisez la capacité minimale.")
+        return
+    reasons = {_PRICE: "Prix le plus bas", _CUSTOM: "Prix le plus bas dans vos critères",
+               _SIZE: "Plus grande capacité", _VALUE: "Coût par unité le plus bas",
+               _ENERGY: "Meilleure classe énergétique"}
+    with st.container(key="recommendation"):
+        title = "Notre conseil" if len(winners) == 1 else "Ex æquo"
+        st.subheader(f"{title} · {reasons[choice]}", anchor=False)
+        for row in winners:
+            detail = format_price(cents(row))
+            if choice in (_VALUE, _SIZE):
+                detail += f" · {_capacity(row)} · {_unit_price(row, unit)}"
+            elif choice == _ENERGY:
+                detail += " · Classe " + _energy(row)
+            st.markdown(f"**{_md(identity(row))} · {_md(_retailer(row))}**  \n{_md(detail)}")
+            st.caption(_availability(row))
+        if len(winners) == 1:
+            winner = winners[0]
+            alternative = min((r for r in priced if r is not winner), key=cents)
+            gap = cents(alternative) - cents(winner)
+            if gap:
+                direction = "de moins" if gap > 0 else "de plus"
+                st.write(f"{format_price(abs(gap))} {direction} que {_md(identity(alternative))} chez {_md(_retailer(alternative))}.")
+            st.link_button("Voir l’offre chez " + _retailer(winner), winner["product_url"], type="primary")
+    if len(priced) != len(rows) or ((minimum or choice in (_SIZE, _VALUE)) and not all(map(_amount, priced))):
+        st.caption("Les offres sans prix disponible ou sans la capacité requise sont exclues du conseil.")
+    st.caption("Conseil basé sur votre sélection et les prix aux dates indiquées, hors livraison. Vérifiez le prix chez le vendeur.")
+
+
+def _add_selection():
+    listing_id = st.session_state.get("comparison_picker")
+    if listing_id:
+        _toggle_compare(listing_id)
+        st.session_state.comparison_picker = None
+
+
+def show_lists(catalog, open_listing):
+    """Keep the comparison and the saved listings independent across pages."""
+    rows, favorites = prepare_lists(catalog)
+    if st.session_state.get("nav") == "Favoris":
+        if not favorites:
+            st.info("Cliquez sur « Favori » dans le catalogue pour retrouver un appareil ici.")
+            return
+        _section_header("shortlist_favorites_header", f"Cette session · {len(favorites)} favoris",
+                        "shortlist_clear_favorites", _clear_favorites)
+        with st.container(key="shortlist_favorites_grid"):
+            for row in favorites:
+                _show_card(row, "favorite", _remove_favorite, open_listing)
+        return
+    if len(rows) < MAX_COMPARISON:
+        choices = {r["listing_id"]: r for r in catalog["offers"]
+                   if _priced(r) and r["listing_id"] not in st.session_state[_COMPARE_KEY]
+                   and (not rows or r["prepared_category"] == rows[0]["prepared_category"])}
+        if choices:
+            labels = {key: f"{name} · {_category(row)} · {format_price(cents(row))}"
+                      for (key, row), name in zip(choices.items(), _unique_labels(choices.values()))}
+            st.selectbox("Ajouter un appareil disponible au relevé", list(choices), index=None, format_func=labels.get,
+                         placeholder="Recherchez une marque ou une référence…",
+                         key="comparison_picker", on_change=_add_selection)
+    if not rows:
+        st.info("Choisissez deux ou trois appareils de la même catégorie pour les comparer.")
+        return
+    _section_header("shortlist_compare_header", f"Ma sélection ({len(rows)}/{MAX_COMPARISON})",
+                    "shortlist_clear_compare", _clear_compare)
+    if len(rows) > 1:
+        _recommend(rows)
+    else:
+        st.caption("Ajoutez un deuxième appareil pour obtenir un conseil.")
+    with st.container(key="shortlist_compare_grid"):
+        for row in rows:
+            _show_card(row, "compare", _remove_compare, open_listing)
+    if len(rows) < 2:
+        return
+    differences = st.checkbox("Afficher uniquement les différences", key="shortlist_differences_only")
+    specs = _spec_rows(rows, differences)
+    unit = _unit(rows)
+    if unit and _rank(rows, _VALUE):
+        prices = [_unit_price(r, unit) if _priced(r) and _amount(r) else _MISSING for r in rows]
+        if not differences or len(set(prices)) > 1:
+            specs.append(("Prix par " + unit, prices))
+    if not specs:
+        st.caption("Aucune différence sur les caractéristiques affichées.")
+        return
+    criteria = {"Prix observé": _PRICE, "Capacité": _SIZE, "Classe d’énergie": _ENERGY,
+                "Prix par " + str(unit): _VALUE}
+    for label, values in specs:
+        if label in criteria:
+            winners = _rank(rows, criteria[label])
+            if len(winners) == 1:
+                index = rows.index(winners[0])
+                values[index] = "★ " + values[index]
+    frame = pd.DataFrame({column: [values[i] for _, values in specs]
+                          for i, column in enumerate(_unique_labels(rows))},
+                         index=[label for label, _ in specs])
+    frame.index.name = "Caractéristique"
+    st.dataframe(frame, use_container_width=True)
+    st.caption("★ Meilleure valeur parmi les offres comparables. La classe énergétique n’est classée qu’à échelle commune.")

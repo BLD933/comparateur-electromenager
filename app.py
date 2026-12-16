@@ -442,12 +442,12 @@ def show_products(catalog: dict) -> None:
         selected = next(r for r in catalog["offers"] if r["listing_id"] == state.detail_id)
         show_detail(catalog, selected)
         return
-    st.title("Comparer les prix", anchor=False)
+    st.title("Catalogue", anchor=False)
     selected_count = len(state.get("shortlist_compare_ids", []))
     if not show_filters(catalog):
         return
     if selected_count:
-        st.button(f"Voir mon comparatif ({selected_count}/3)", on_click=navigate, args=("Favoris",))
+        st.button(f"Voir mon comparatif ({selected_count}/3)", on_click=navigate, args=("Comparateur",))
     results = search_results(catalog, state.filters)
     last = max(0, (len(results) - 1) // 12)
     state.page = page = max(0, min(last, state.page))
@@ -948,8 +948,8 @@ def show_evaluation(path):
     draw(fig)
 
 
-PAGES = ("Accueil", "Produits", "Prévisions", "Magasins", "Favoris", "Prédictions", "Méthodologie")
-PAGE_LABELS = {"Produits": "Comparer les prix", "Prédictions": "Démo 15 jours"}
+PAGES = ("Accueil", "Produits", "Comparateur", "Prévisions", "Magasins", "Favoris", "Prédictions", "Méthodologie")
+PAGE_LABELS = {"Produits": "Catalogue", "Prédictions": "Démo 15 jours"}
 
 
 def navigate(page=None):
@@ -1027,7 +1027,7 @@ def render_app() -> None:
         elif safe_fiche_parameter(st.query_params.get("fiche")):
             st.session_state.nav = "Produits"
             st.session_state.detail_id = st.query_params["fiche"]
-    pages = PAGES if research_enabled() else PAGES[:5]
+    pages = PAGES if research_enabled() else PAGES[:6]
     if st.session_state.get("nav") not in pages:
         st.session_state.nav = "Accueil"
     with st.container(key="masthead"):
@@ -1078,13 +1078,11 @@ def render_app() -> None:
             show_home(catalog)
         elif page == "Prévisions":
             show_analysis(catalog)
-        elif page == "Favoris":
-            st.title("Favoris et comparatif", anchor=False)
-            st.caption("Sélection enregistrée pour cette session.")
-            if not any(prepare_lists(catalog)):
-                st.info("Ajoutez un appareil avec « Favori » ou comparez jusqu’à trois modèles.")
-            else:
-                show_lists(catalog, open_listing)
+        elif page in ("Comparateur", "Favoris"):
+            st.title(page, anchor=False)
+            show_lists(catalog, open_listing)
+            if page == "Favoris" and st.session_state.shortlist_compare_ids:
+                st.button("Voir mon comparatif", on_click=navigate, args=("Comparateur",))
             st.button("Explorer le catalogue", on_click=start_search)
         else:
             show_products(catalog)
