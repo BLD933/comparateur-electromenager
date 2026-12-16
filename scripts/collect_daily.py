@@ -29,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-selection-total", type=int, default=300, help="selection cap: max listings total (default 300)")
     parser.add_argument("--source-report-dir", type=Path, help="write one detailed JSON report per source")
     parser.add_argument("--refresh-known", action="store_true", help="refresh known URLs; resume completed daily primary-offer checks")
+    parser.add_argument("--allow-same-day-recheck", action="store_true",
+                        help="targeted reruns only: recheck selected listings even if parsed successfully today (UTC)")
     args = parser.parse_args(argv)
 
     sources = load_sources(args.config)
@@ -83,7 +85,8 @@ def main(argv: list[str] | None = None) -> int:
         reports = refresh_known_sources(selected_sources, args.raw_dir, args.db, args.report,
                                         listing_ids=listing_ids,
                                         max_requests_per_source=args.max_requests_per_source,
-                                        request_counts=counts)
+                                        request_counts=counts,
+                                        allow_same_day_recheck=args.allow_same_day_recheck)
         if args.source_report_dir and listing_ids is not None:
             args.source_report_dir.mkdir(parents=True, exist_ok=True)
             with sqlite3.connect(args.db) as db:
