@@ -268,7 +268,16 @@
 .st-key-destinations .symbol {float:right; width:22%; max-width:115px; margin:15px 0 8px 14px}
 .st-key-destinations p {color:var(--muted)}
 .st-key-destinations button p {color:var(--blue); font-weight:650}
-[data-testid="stMainBlockContainer"] [class*="st-key-drop_"]:not([class*="st-key-drop_open"]) {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; border-bottom:1px solid var(--rule); padding-bottom:10px}
+[data-testid="stMainBlockContainer"] [class*="st-key-drop_"]:not([class*="st-key-drop_open"]) {
+    display:grid; grid-template-columns:minmax(0,1fr) 132px; align-items:center;
+    gap:12px; border-bottom:1px solid var(--rule); padding-bottom:12px;
+}
+[class*="st-key-drop_open_"] button[kind] {width:100%}
+@media(max-width:640px) {
+    [data-testid="stMainBlockContainer"] [class*="st-key-drop_"]:not([class*="st-key-drop_open"]) {
+        grid-template-columns:minmax(0,1fr); gap:8px;
+    }
+}
 @media(max-width:760px) {
     [data-testid="stMainBlockContainer"] .st-key-destinations {grid-template-columns:1fr}
     [data-testid="stMainBlockContainer"] .st-key-masthead [role=radiogroup] {justify-content:center; gap:0 12px; flex-wrap:wrap}
