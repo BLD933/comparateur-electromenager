@@ -1,0 +1,534 @@
+{
+  "started_at_utc": "2026-12-14T15:16:08Z",
+  "finished_at_utc": "2026-12-14T15:17:28Z",
+  "source_db": "data/processed/catalog_smart15.sqlite",
+  "output_db": "data/processed/catalog_smart16.sqlite",
+  "canonical_assignments_created": 0,
+  "historical_outcomes_created": 0,
+  "allowed_categories": null,
+  "rejected_seeds": [],
+  "retailers": [
+    {
+      "retailer_id": "digitronics",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 1,
+        "scope_excluded": 1
+      },
+      "discovered_seeds": 2,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "digitronics",
+          "target_url": "https://digitronics.ma/fr/prix/refrigerateurs",
+          "status": "collection_failed",
+          "error": "ConnectionError: HTTPSConnectionPool(host='digitronics.ma', port=443): Max retries exceeded with url: /fr/prix/refrigerateurs (Caused by NameResolutionError(\"HTTPSConnection(host='digitronics.ma', port=443): Failed to resolve 'digitronics.ma' ([Errno -2] Name or service not known)\"))",
+          "raw_path": null
+        },
+        {
+          "retailer_id": "digitronics",
+          "target_url": "https://digitronics.ma/fr/produit/tcl-f120sd-refrigerateur-90-l-classe-a-compact-et-silencieux",
+          "raw_path": "data/raw/digitronics/2026-12-14/151625_5dd5d4ec6aa04e57bbe926f115dc483f.html",
+          "observed_at_utc": "2026-12-14T15:16:25.999395Z",
+          "status": "scope_excluded",
+          "scope_reason": "category_unresolved",
+          "raw_title": "Mini Bar TCL 90 Litres Silver (F120SD)"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electro_bousfiha",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 7,
+        "accepted": 18
+      },
+      "discovered_seeds": 25,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/137-refrigerateur-",
+          "status": "collection_failed",
+          "error": "ConnectionError: HTTPSConnectionPool(host='electrobousfiha.com', port=443): Max retries exceeded with url: /137-refrigerateur- (Caused by NewConnectionError(\"HTTPSConnection(host='electrobousfiha.com', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+          "raw_path": null
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/2-portes/24013-refrigerateur-beko-2-portes-314l-no-frost-silver-display.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151617_2b7a4581e2724252aa2f59ddbef05355.html",
+          "observed_at_utc": "2026-12-14T15:16:17.341156Z",
+          "status": "accepted",
+          "listing_id": "seed_f95fe7f2c2fd4f266f7b",
+          "resolved_url": "https://electrobousfiha.com/2-portes/24013-refrigerateur-beko-2-portes-314l-no-frost-silver-display.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/398-accessoires-de-refrigerateur-",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151618_7adf14f4fc9c47b5a19ec6421f263894.html",
+          "observed_at_utc": "2026-12-14T15:16:18.708478Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/20296-refrigerateur-midea-combine-encastrable-248l.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151624_e27175f9d7fd42bf8fecd5c3a96d18c0.html",
+          "observed_at_utc": "2026-12-14T15:16:24.054837Z",
+          "status": "accepted",
+          "listing_id": "seed_d416babf8e70c5075633",
+          "resolved_url": "https://electrobousfiha.com/combine/20296-refrigerateur-midea-combine-encastrable-248l.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/23142-refrigerateur-bosch-combine-70cm-inox.html",
+          "status": "collection_failed",
+          "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+          "raw_path": null
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/23143-refrigerateur-bosch-combine-60cm-inox.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151629_ca2f876a2283463ea03dba4edffe8c0c.html",
+          "observed_at_utc": "2026-12-14T15:16:29.053863Z",
+          "status": "accepted",
+          "listing_id": "seed_e962d1e19dd9cf9e3b20",
+          "resolved_url": "https://electrobousfiha.com/combine/23143-refrigerateur-bosch-combine-60cm-inox.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/6555-refrigerateur-bosch-combine-70cm-verre-noir.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151631_a5e37f4501174ed68297080d388d7329.html",
+          "observed_at_utc": "2026-12-14T15:16:31.412490Z",
+          "status": "accepted",
+          "listing_id": "seed_cdc314dbb1e79d7004a3",
+          "resolved_url": "https://electrobousfiha.com/combine/6555-refrigerateur-bosch-combine-70cm-verre-noir.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/6658-refrigerateur-candy-sidebyside-4-portes-french-silver.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151637_4e2c0786768e448093857070f6a7a51e.html",
+          "observed_at_utc": "2026-12-14T15:16:37.188625Z",
+          "status": "accepted",
+          "listing_id": "seed_caa9d51b84b1b92c95af",
+          "resolved_url": "https://electrobousfiha.com/combine/6658-refrigerateur-candy-sidebyside-4-portes-french-silver.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/6854-refrigerateur-samsung-combine-76cm-inox-.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151638_5cfe425bba844278af4e6043d824a77e.html",
+          "observed_at_utc": "2026-12-14T15:16:38.620447Z",
+          "status": "accepted",
+          "listing_id": "seed_addfc940856310130dc6",
+          "resolved_url": "https://electrobousfiha.com/combine/6854-refrigerateur-samsung-combine-76cm-inox-.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/7093-refrigerateur-samsung-combine-no-frost-gris.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151643_b738007788cb4c119edcef65c8a9f93c.html",
+          "observed_at_utc": "2026-12-14T15:16:43.083611Z",
+          "status": "accepted",
+          "listing_id": "seed_088b076e72c9e4acf7d6",
+          "resolved_url": "https://electrobousfiha.com/combine/7093-refrigerateur-samsung-combine-no-frost-gris.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/7263-refrigerateur-schneider-326-l.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151645_5478e05ee325447daeee3a7c1f628b2d.html",
+          "observed_at_utc": "2026-12-14T15:16:45.770639Z",
+          "status": "accepted",
+          "listing_id": "seed_d58e9dbf3f810f4e651e",
+          "resolved_url": "https://electrobousfiha.com/combine/7263-refrigerateur-schneider-326-l.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/7640-refrigerateur-beko-combine-nf-a-70cm-silver.html",
+          "status": "collection_failed",
+          "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+          "raw_path": null
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/8031-refrigerateur-beko-combine-nf-a-silver.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151652_6e0f92a51fd84188a31e9a063f4ba42d.html",
+          "observed_at_utc": "2026-12-14T15:16:52.499535Z",
+          "status": "accepted",
+          "listing_id": "seed_d580e578852c41760407",
+          "resolved_url": "https://electrobousfiha.com/combine/8031-refrigerateur-beko-combine-nf-a-silver.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/8443-refrigerateur-beko-combine-301l-a-inox.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151653_e08f707f4a84486d97da23422d974e2c.html",
+          "observed_at_utc": "2026-12-14T15:16:53.928914Z",
+          "status": "accepted",
+          "listing_id": "seed_73bf7469f5e2d69559a2",
+          "resolved_url": "https://electrobousfiha.com/combine/8443-refrigerateur-beko-combine-301l-a-inox.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/9119-refrigerateur-haier-combine-encastrable-2d-381l-70cm-serie6.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151657_659607730fb54016a1d26acbf1aa770c.html",
+          "observed_at_utc": "2026-12-14T15:16:57.495268Z",
+          "status": "accepted",
+          "listing_id": "seed_aedbb8d86eebf2b781b5",
+          "resolved_url": "https://electrobousfiha.com/combine/9119-refrigerateur-haier-combine-encastrable-2d-381l-70cm-serie6.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/9165-refrigerateur-whirlpool-combine-nf-301l-inox.html",
+          "status": "collection_failed",
+          "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+          "raw_path": null
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/encastrable/9280-refrigerateur-candy-combine-encastrable-blanc-342-l-nofrost.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151704_d77a1864946f4c37ab67a47807a112b3.html",
+          "observed_at_utc": "2026-12-14T15:17:04.244663Z",
+          "status": "accepted",
+          "listing_id": "seed_55374a5bb2b2f71a4603",
+          "resolved_url": "https://electrobousfiha.com/encastrable/9280-refrigerateur-candy-combine-encastrable-blanc-342-l-nofrost.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/mini-bar-table-top-/23322-refrigerateur-midea-mini-bar-93l-silver.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151706_a1ff8d93306347438489061dcc6ea660.html",
+          "observed_at_utc": "2026-12-14T15:17:06.588384Z",
+          "status": "accepted",
+          "listing_id": "seed_1e853f4d9d96279c2f97",
+          "resolved_url": "https://electrobousfiha.com/mini-bar-table-top-/23322-refrigerateur-midea-mini-bar-93l-silver.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/mini-bar-table-top-/23324-refrigerateur-midea-mini-bar-93l-silver.html",
+          "status": "collection_failed",
+          "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+          "raw_path": null
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/mini-bar-table-top-/6816-refrigerateur-candy-mini-bar-46l-noir.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151715_64047d2fbe20468895843b8a9878abc7.html",
+          "observed_at_utc": "2026-12-14T15:17:15.124019Z",
+          "status": "accepted",
+          "listing_id": "seed_3f1f8bf12b6c17419c51",
+          "resolved_url": "https://electrobousfiha.com/mini-bar-table-top-/6816-refrigerateur-candy-mini-bar-46l-noir.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/mini-bar-table-top-/7272-refrigerateur-schneider-table-top-91l-rouge.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151716_a3a3a8aa1942424c965c63cf55788b37.html",
+          "observed_at_utc": "2026-12-14T15:17:16.749824Z",
+          "status": "accepted",
+          "listing_id": "seed_f28cd657d5fe9cf6ea18",
+          "resolved_url": "https://electrobousfiha.com/mini-bar-table-top-/7272-refrigerateur-schneider-table-top-91l-rouge.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/mini-bar-table-top-/7275-refrigerateur-table-top-schneider-91l-noir.html",
+          "status": "collection_failed",
+          "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+          "raw_path": null
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/side-by-side/7167-refrigerateur-schneider-side-by-side-521l-net-miroir-noir.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151723_99acfc95edfc48fbb233dc250d5d9a4b.html",
+          "observed_at_utc": "2026-12-14T15:17:23.949488Z",
+          "status": "accepted",
+          "listing_id": "seed_b901d94b7ad46e92fd36",
+          "resolved_url": "https://electrobousfiha.com/side-by-side/7167-refrigerateur-schneider-side-by-side-521l-net-miroir-noir.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/side-by-side/7597-refrigerateur-samsung-side-by-side-564-l-net.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151725_211f5c7810534965ad4ce169591f1273.html",
+          "observed_at_utc": "2026-12-14T15:17:25.599902Z",
+          "status": "accepted",
+          "listing_id": "seed_60b2e531d3f4075fa5a6",
+          "resolved_url": "https://electrobousfiha.com/side-by-side/7597-refrigerateur-samsung-side-by-side-564-l-net.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/twins/20313-refrigerateur-samsung-twin-no-frost.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/151728_b31d7e6d0c3d4adbbbee588a8f72950f.html",
+          "observed_at_utc": "2026-12-14T15:17:28.576825Z",
+          "status": "accepted",
+          "listing_id": "seed_2e8c4ee7ea3e8e7ea384",
+          "resolved_url": "https://electrobousfiha.com/twins/20313-refrigerateur-samsung-twin-no-frost.html",
+          "availability_status": "available"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electroclub",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 6
+      },
+      "discovered_seeds": 6,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs",
+          "raw_path": "data/raw/electroclub/2026-12-14/151610_bdb145e159e748beaaaf099c3879ceaa.html",
+          "observed_at_utc": "2026-12-14T15:16:10.162409Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-4-portes",
+          "raw_path": "data/raw/electroclub/2026-12-14/151613_729b6697782b4cb0bdb4ef9466bb324c.html",
+          "observed_at_utc": "2026-12-14T15:16:13.986028Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-combines",
+          "raw_path": "data/raw/electroclub/2026-12-14/151619_08c07d5dd0924c498e770ca81b2072d8.html",
+          "observed_at_utc": "2026-12-14T15:16:19.940720Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-congelateurs",
+          "raw_path": "data/raw/electroclub/2026-12-14/151627_4abc327f2d014cc1a0f334ea2251091a.html",
+          "observed_at_utc": "2026-12-14T15:16:27.397784Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-duo",
+          "raw_path": "data/raw/electroclub/2026-12-14/151632_b90fea49e6304e3d8829f29954ed91c1.html",
+          "observed_at_utc": "2026-12-14T15:16:32.491493Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-side-by-side",
+          "raw_path": "data/raw/electroclub/2026-12-14/151634_060bbdaf8ff946358d2e11255e322f0e.html",
+          "observed_at_utc": "2026-12-14T15:16:34.063170Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electrokoban",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 3
+      },
+      "discovered_seeds": 3,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electrokoban",
+          "target_url": "https://electrokoban.ma/product-category/gros-electromenager/froid/accessoires-de-refrigerateur/",
+          "status": "collection_failed",
+          "error": "ConnectionError: HTTPSConnectionPool(host='electrokoban.ma', port=443): Max retries exceeded with url: /product-category/gros-electromenager/froid/accessoires-de-refrigerateur/ (Caused by NameResolutionError(\"HTTPSConnection(host='electrokoban.ma', port=443): Failed to resolve 'electrokoban.ma' ([Errno -2] Name or service not known)\"))",
+          "raw_path": null
+        },
+        {
+          "retailer_id": "electrokoban",
+          "target_url": "https://electrokoban.ma/product-category/gros-electromenager/froid/refrigerateur/",
+          "raw_path": "data/raw/electrokoban/2026-12-14/151620_1970e339b6db466b84ba52826eb7777a.html",
+          "observed_at_utc": "2026-12-14T15:16:20.381800Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electrokoban",
+          "target_url": "https://electrokoban.ma/product/candy-lave-vaisselle-16-couverts-cf6c4f0x-2-paniers-inox/",
+          "raw_path": "data/raw/electrokoban/2026-12-14/151622_29d38ab129ad4ce0836d346567f85c97.html",
+          "observed_at_utc": "2026-12-14T15:16:22.548305Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electromax",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 5
+      },
+      "discovered_seeds": 5,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/mal-wfvb6010mu-6kg-kelon-wfvb6010mu/",
+          "raw_path": "data/raw/electromax/2026-12-14/151612_de61b060b8e44eaebfcb295b6497dfee.html",
+          "observed_at_utc": "2026-12-14T15:16:12.185919Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        },
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/mal-wfvb7012mu-7kg-kelon-wfvb7012mu-7kg/",
+          "raw_path": "data/raw/electromax/2026-12-14/151615_40f34df802394d83a65eed6667c7d311.html",
+          "observed_at_utc": "2026-12-14T15:16:15.898238Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        },
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/refrigerateur-combine-lg-gr-b509nlcm-384l/",
+          "raw_path": "data/raw/electromax/2026-12-14/151622_46fbfdea5b724da2a9bb9e4d17d0c774.html",
+          "observed_at_utc": "2026-12-14T15:16:22.107878Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        },
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/refrigerateur-haier-s5-70cm-464l-noir-brosse-hpr5718enmb/",
+          "raw_path": "data/raw/electromax/2026-12-14/151629_99486e2d74a04daaa1f81477369305f5.html",
+          "observed_at_utc": "2026-12-14T15:16:29.465416Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        },
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/refrigerateur-lg-gr-b499nqlm-combine-333-l-inox-gr-b499nqlm/",
+          "raw_path": "data/raw/electromax/2026-12-14/151632_cd8ccd664a9a478282b453d66178df5c.html",
+          "observed_at_utc": "2026-12-14T15:16:32.719124Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electroplace",
+      "status": "no_new_listings",
+      "counts": {
+        "scope_excluded": 1
+      },
+      "discovered_seeds": 1,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electroplace",
+          "target_url": "https://electroplace.ma/products/mini-bar-midea-mdrd86slf01-47-l-blanc",
+          "raw_path": "data/raw/electroplace/2026-12-14/151610_797479184bcf42b69494faf95a8fe7ad.html",
+          "observed_at_utc": "2026-12-14T15:16:10.822091Z",
+          "status": "scope_excluded",
+          "scope_reason": "category_unresolved",
+          "raw_title": "Mini-bar Midea MDRD86SLF01 47 L Blanc"
+        }
+      ]
+    },
+    {
+      "retailer_id": "goldvision",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 1
+      },
+      "discovered_seeds": 1,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "goldvision",
+          "target_url": "https://goldvision.store/collections/refrigerateur",
+          "raw_path": "data/raw/goldvision/2026-12-14/151610_bd136b476a804e45912095279054faa4.html",
+          "observed_at_utc": "2026-12-14T15:16:10.480547Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        }
+      ]
+    },
+    {
+      "retailer_id": "switch_electro",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 1
+      },
+      "discovered_seeds": 1,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "switch_electro",
+          "target_url": "https://switchelectro.ma/collections/refrigerateur",
+          "raw_path": "data/raw/switch_electro/2026-12-14/151610_03e6cc8ee0d14dde9ccdd1a368b70c0c.html",
+          "observed_at_utc": "2026-12-14T15:16:10.723959Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        }
+      ]
+    },
+    {
+      "retailer_id": "tangerois",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 1,
+        "accepted": 3
+      },
+      "discovered_seeds": 4,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "tangerois",
+          "target_url": "https://tangerois.ma/57-refrigerateur",
+          "raw_path": "data/raw/tangerois/2026-12-14/151611_75e47cc5cdd34953831e7a480575ea82.html",
+          "observed_at_utc": "2026-12-14T15:16:11.907653Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "tangerois",
+          "target_url": "https://tangerois.ma/mini-frigo/103182-refrigerateur-table-tp-gris-a-ocean.html",
+          "raw_path": "data/raw/tangerois/2026-12-14/151613_8da1ab664a2c4599a6ab551e53a3fb69.html",
+          "observed_at_utc": "2026-12-14T15:16:13.405192Z",
+          "status": "accepted",
+          "listing_id": "seed_89e1456e23f37c3cd5df",
+          "resolved_url": "https://tangerois.ma/mini-frigo/103182-refrigerateur-table-tp-gris-a-ocean.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "tangerois",
+          "target_url": "https://tangerois.ma/pack/102711-combine-60cm-wbmf605372xnalave-linge-8kg-wmte8123sna-whirlpool.html",
+          "raw_path": "data/raw/tangerois/2026-12-14/151621_e4b110cd82a54a41aa65636990bda227.html",
+          "observed_at_utc": "2026-12-14T15:16:21.909044Z",
+          "status": "accepted",
+          "listing_id": "seed_24108138a57e0d9995f6",
+          "resolved_url": "https://tangerois.ma/pack/102711-combine-60cm-wbmf605372xnalave-linge-8kg-wmte8123sna-whirlpool.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "tangerois",
+          "target_url": "https://tangerois.ma/side-by-side/102905-refrigerateur-side-by-side-790l-a-nf-silver-tcl.html",
+          "raw_path": "data/raw/tangerois/2026-12-14/151625_773c2f5c1ec147d185b1ef52be1d1351.html",
+          "observed_at_utc": "2026-12-14T15:16:25.030564Z",
+          "status": "accepted",
+          "listing_id": "seed_2b521d7145f6440910fd",
+          "resolved_url": "https://tangerois.ma/side-by-side/102905-refrigerateur-side-by-side-790l-a-nf-silver-tcl.html",
+          "availability_status": "unavailable"
+        }
+      ]
+    }
+  ]
+}

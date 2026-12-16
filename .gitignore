@@ -27,3 +27,10 @@ Thumbs.db
 # Curated datasets, small test fixtures, and source modules remain trackable.
 /data/raw/
 /artifacts/
+
+# XeLaTeX intermediates; the report and slide PDFs are deliverables.
+*.aux
+*.out
+*.toc
+*.xdv
+*.synctex.gz
