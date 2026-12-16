@@ -312,12 +312,21 @@ def main(argv=None) -> int:
     threshold = float(max(thresholds, key=lambda t: (f1_score(calibration_segment["label"], (calibration_proba >= t).astype(int), zero_division=0), -float(t))))
     hp_precision, hp_recall, hp_thresholds = precision_recall_curve(
         calibration_segment["label"], calibration_proba)
-    hp_idx = np.where(hp_precision >= 0.70)[0]
-    if len(hp_idx):
-        hp_best = hp_idx[np.argmax(hp_recall[hp_idx])]
-        high_precision_threshold = float(hp_thresholds[min(hp_best, len(hp_thresholds) - 1)])
-    else:
-        high_precision_threshold = 1.0
+    precision_modes = {}
+    for target in (0.70, 0.75, 0.80, 0.85):
+        hp_idx = np.where(hp_precision >= target)[0]
+        if len(hp_idx):
+            hp_best = hp_idx[np.argmax(hp_recall[hp_idx])]
+            mode_threshold = float(hp_thresholds[min(hp_best, len(hp_thresholds) - 1)])
+        else:
+            mode_threshold = 1.0
+        precision_modes[str(target)] = {
+            "precision_target": target,
+            "threshold": mode_threshold,
+            "calibration": metrics_block(calibration_segment["label"], calibration_proba, mode_threshold),
+            "holdout": metrics_block(holdout["label"], calibrated.predict_proba(holdout[features])[:, 1], mode_threshold),
+        }
+    high_precision_threshold = precision_modes["0.7"]["threshold"]
     holdout_proba = calibrated.predict_proba(holdout[features])[:, 1]
     dummy_proba = np.full(len(holdout), float(fit_segment["label"].mean()))
     segment_summary = {}
@@ -348,6 +357,7 @@ def main(argv=None) -> int:
         "high_precision_rule": "maximises recall on the calibration segment subject to precision >= 0.70 (calibrated probabilities)",
         "high_precision_calibration_metrics": metrics_block(calibration_segment["label"], calibration_proba, high_precision_threshold),
         "high_precision_holdout_metrics": metrics_block(holdout["label"], holdout_proba, high_precision_threshold),
+        "precision_modes": precision_modes,
         "splits": segment_summary,
         "embargo_days": HORIZON_DAYS,
         "holdout_metrics": metrics_block(holdout["label"], holdout_proba, threshold),
