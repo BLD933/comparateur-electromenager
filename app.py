@@ -15,6 +15,7 @@ import sqlite3
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from streamlit.components.v1 import html as browser_html
 
 from appliance_compare.app_data import (
     PROVISIONAL_STATUS, catalog_snapshot_paths, declared_group_coverage, load_matching_advisor,
@@ -35,6 +36,11 @@ from appliance_compare.thresholds import show_thresholds
 from appliance_compare.storefront import illustration, showroom, vector
 
 ROOT = Path(__file__).resolve().parent
+
+
+def research_enabled():
+    """Research tooling is opt-in, never part of the default storefront."""
+    return os.environ.get("APPLIANCE_RESEARCH_UI") == "1"
 
 
 SORTS = ("Plusieurs prix d’abord", "Prix croissant", "Prix décroissant", "Plus d’enseignes")
@@ -77,6 +83,7 @@ def current_catalog(annotations):
 def prepare_shopping(catalog):
     state = st.session_state
     state.setdefault("filters", DEFAULTS.copy())
+    state.setdefault("manual_filters", state.filters.copy())
     state.setdefault("page", 0)
     prepare_lists(catalog)
     if "pending_search" in state:
@@ -84,8 +91,7 @@ def prepare_shopping(catalog):
         parsed = parse_search(raw, catalog["offers"])
         if set(parsed) == {"query"} and raw.isascii():
             parsed["query"] = raw
-        state.filters["query"] = ""
-        state.filters.update(parsed)
+        state.filters = dict(state.manual_filters, **parsed)
         state.last_search = raw
     ids = {r["listing_id"] for r in catalog["offers"]}
     if state.get("detail_id") not in ids:
@@ -101,6 +107,7 @@ def prepare_shopping(catalog):
 def start_search(query="", category="", bounds=None):
     navigate("Produits")
     st.session_state.filters = dict(DEFAULTS, category=category, bounds=bounds)
+    st.session_state.manual_filters = st.session_state.filters.copy()
     st.session_state.last_search = query
     if query:
         st.session_state.pending_search = query
@@ -120,6 +127,8 @@ def open_listing(identity, filters=None):
     navigate("Produits")
     state.detail_id = identity
     state.recent_ids = [identity] + [i for i in state.recent_ids if i != identity][:2]
+    st.query_params["fiche"] = identity
+    state.route_fiche = identity
 
 
 def change_filter(name):
@@ -127,10 +136,12 @@ def change_filter(name):
     if name == "bounds":
         bounds = (state.min_dh, state.max_dh)
         state.filters[name] = None if bounds == (None, None) else bounds
+        state.manual_filters[name] = state.filters[name]
     elif name == "query":
         state.pending_search = state.search_query
     else:
         state.filters[name] = state["search_" + name]
+        state.manual_filters[name] = state.filters[name]
     state.page = 0
     state.detail_id = None
 
@@ -154,7 +165,7 @@ def show_filters(catalog):
 
     def widget(name):
         key = "search_" + name
-        st.session_state[key] = filters[name]
+        st.session_state[key] = st.session_state.get("last_search", filters[name]) if name == "query" else filters[name]
         return dict(key=key, on_change=change_filter, args=(name,))
 
     def choose(column, name, label):
@@ -179,8 +190,6 @@ def show_filters(catalog):
                 st.session_state[key] = value
                 col.number_input(label + " (DH)", min_value=0.0, step=1.0, format="%.2f",
                                  placeholder="Sans limite", key=key, on_change=change_filter, args=("bounds",))
-        if st.session_state.get("last_search") and st.session_state.last_search != filters["query"]:
-            st.caption("Recherche saisie : " + st.session_state.last_search)
         if filters != DEFAULTS:
             with st.container(key="chips"):
                 for name, value in filters.items():
@@ -196,7 +205,7 @@ def show_filters(catalog):
 
 def remove_filter(name):
     st.session_state.filters[name] = DEFAULTS[name]
-    st.session_state.last_search = ""
+    st.session_state.manual_filters[name] = DEFAULTS[name]
     st.session_state.page = 0
 
 
@@ -360,6 +369,7 @@ def show_cards(cards: list[dict], section: str, catalog: dict) -> None:
 
 def turn_page(page):
     st.session_state.page = page
+    st.session_state.results_focus = f"results-page-{page}"
 
 
 def show_products(catalog: dict) -> None:
@@ -381,7 +391,7 @@ def show_products(catalog: dict) -> None:
         for i, suggestion in enumerate(suggest_search(query, catalog["offers"])[:3]):
             st.button("Essayer : " + suggestion, key=f"suggest_{i}", on_click=start_search, args=(suggestion,))
         return
-    st.header(f"{len(results)} résultat{'s' if len(results) > 1 else ''}", anchor=False)
+    st.header(f"{len(results)} résultat{'s' if len(results) > 1 else ''}", anchor=f"results-page-{page}")
     show_cards(results[page * 12:(page + 1) * 12], "results", catalog)
     if not last:
         return
@@ -393,8 +403,6 @@ def show_products(catalog: dict) -> None:
 
 def show_detail(catalog: dict, selected: dict) -> None:
     st.button("Retour aux résultats", on_click=navigate, key="back")
-    if st.query_params.get("fiche") != selected["listing_id"]:
-        st.query_params["fiche"] = selected["listing_id"]
     filters = st.session_state.get("offer_filters")
     compatible, conflicts, filtered = shopper_offers(selected, catalog, filters)
     primary = [r for r in compatible if r["match_status"] in ("Selected listing", "Human-confirmed declaration")]
@@ -410,11 +418,10 @@ def show_detail(catalog: dict, selected: dict) -> None:
         st.html(f'<div class="model"><div class="picture {category}">{illustration(category)}</div>'
                 f'<div><h1>{escape(identity(selected))}</h1>'
                 f'<div class="meta">{escape(" · ".join(filter(None, specs)))}</div>'
-                '<a class="history-link" href="#quand-acheter">Historique des prix</a></div></div>')
+                '<a class="history-link" href="#historique-prix">Historique des prix</a></div></div>')
         st.button("Voir la carte des magasins", key="nearby", on_click=navigate,
                   args=("Magasins",), use_container_width=True)
-    with st.container(key="decision"):
-        offers, timing = st.columns([1.55, 1], gap="large")
+    offers = st.container(key="decision")
     with offers:
         st.header("Où acheter ?", anchor=False)
         if retailer_count > 1:
@@ -434,22 +441,6 @@ def show_detail(catalog: dict, selected: dict) -> None:
                       args=(selected["listing_id"],))
         show_offer_rows(compatible)
         st.caption("Prix en ligne au relevé. Vérifiez les frais de livraison, les taxes et les coupons chez l’enseigne.")
-    with timing:
-        st.header("Quand acheter ?", anchor="quand-acheter")
-        seller = retailer_label(selected["retailer_id"])
-        st.write("Historique insuffisant pour prévoir une baisse d’au moins 10 % dans les 15 prochains jours au Maroc.")
-        st.subheader("Prix relevés chez " + seller, anchor=False)
-        show_history(selected, snapshot)
-        if selected["usable_available_offer"] == "1" and cents(selected) > 1:
-            target = cents(selected) * 9 // 10
-            st.html(f'<div class="target"><strong>Repère pour une baisse de 10 % chez {escape(seller)}</strong>'
-                    f'<div class="price">{format_price(target)} ou moins</div>'
-                    f'<div class="meta">Seuil calculé sur {format_price(cents(selected))}, pas une prévision.</div></div>')
-        if st.checkbox("Indicateurs expérimentaux", key="show_experiments"):
-            show_price_outlook(selected, snapshot)
-            show_market_position(selected["listing_id"], snapshot)
-            show_external15_v5(selected, snapshot)
-            st.button("Explorer la démonstration internationale", on_click=navigate, args=("Prédictions",))
     with offers:
         if conflicts:
             with st.expander(f"Variantes exclues ({len(conflicts)})"):
@@ -458,6 +449,13 @@ def show_detail(catalog: dict, selected: dict) -> None:
             st.caption("Offre sélectionnée : " + retailer_label(selected["retailer_id"]))
             show_actions(selected, "detail")
     st.caption(STORE_NOTICE + " Pour partager cette fiche, copiez l’adresse de la page.")
+    st.header("Historique des prix", anchor="historique-prix")
+    with st.expander("Prix relevés chez " + retailer_label(selected["retailer_id"])):
+        show_history(selected, snapshot)
+    if research_enabled() and st.checkbox("Indicateurs expérimentaux", key="show_experiments"):
+        show_price_outlook(selected, snapshot)
+        show_market_position(selected["listing_id"], snapshot)
+        show_external15_v5(selected, snapshot)
     alternatives = list(recommended(catalog, selected))[:3]
     if alternatives:
         st.header("Autres modèles à comparer", anchor=False)
@@ -521,9 +519,10 @@ def show_offer(row):
             st.html(f'<div>{escape(row["raw_title"])}</div>')
             flags = " | ".join(filter(None, [row["match_flags"], row["review_flags"]]))
             st.caption(f"Référence : {row['prepared_reference'].upper() or 'Inconnue'}")
-            st.caption(f"Horodatage UTC : {row['observed_at_utc']} · Indices : {flags or 'Aucun'}")
+            if research_enabled():
+                st.caption(f"Horodatage UTC : {row['observed_at_utc']} · Indices : {flags or 'Aucun'}")
             advisory = row.get("matching_advisory")
-            if advisory:
+            if advisory and research_enabled():
                 value = f"{advisory['value'] * 100:.1f}".replace(".", ",")
                 kind = "probabilité" if advisory["kind"] == "probability" else "similarité"
                 st.caption(f"Signal expérimental du modèle d’appariement : {value} % ({kind}). "
@@ -542,9 +541,9 @@ def show_offer(row):
 
 def show_price_outlook(selected: dict, snapshot: str | None = None) -> None:
     st.subheader("Évolution du prix relevé (descriptif)", anchor=False)
-    st.caption("Statistiques descriptives de l'historique relevé pour cette fiche. Aucun modèle de baisse "
-               "n'est appliqué : les baisses vérifiées restent trop rares (1 cas sur 1 035 paires étiquetées "
-               "au 15/12) pour entraîner un prédicteur honnête. Aucun conseil d'achat.")
+    st.caption("Statistiques descriptives des relevés. Le décompte à court terme (1 baisse sur 1 035 paires "
+               "au 15/12) concerne le contrôle suivant sous trois jours, pas une cible à 15 jours. "
+               "Aucun prédicteur marocain ni conseil d’achat.")
     try:
         display = listing_price_stats_display(listing_price_stats(ROOT, selected, snapshot=snapshot))
         if display["available"]:
@@ -557,9 +556,9 @@ def show_price_outlook(selected: dict, snapshot: str | None = None) -> None:
 
 def show_external15_v5(selected: dict, snapshot: str | None = None) -> None:
     st.subheader("Modèle international 15 jours (hors Maroc)", anchor=False)
-    st.caption("Modèle entraîné sur des enseignes étrangères (prévalence de référence : 17 % des fenêtres "
-               "baissent d'au moins 10 % en 15 jours), appliqué ici à titre exploratoire : non calibré "
-               "pour le marché marocain, où les baisses vérifiées restent rares (~0,1 %).")
+    st.caption("Modèle entraîné sur des enseignes étrangères, appliqué ici à titre exploratoire : "
+               "non calibré et non validé pour le marché marocain. Aucune prévalence marocaine "
+               "à 15 jours ne peut être estimée avec l’historique actuel.")
     try:
         display = external15_v5_display(external15_v5_score(ROOT, selected, snapshot=snapshot))
         if display["available"]:
@@ -622,8 +621,9 @@ def show_history(selected, snapshot: str | None = None):
             st.write(f"Même prix aux {len(days)} relevés : {format_price(points[0][1])}.")
         else:
             st.write(f"De {format_price(points[0][1])} à {format_price(points[-1][1])} entre le premier et le dernier relevé.")
-        st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · Jours avec prix : {len(days)} · "
-                   f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
+        st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevés disponibles.")
+        if research_enabled():
+            st.caption(f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
     if len(points) >= 2 and len({value for _, value in points}) > 1:
         series = pd.Series(dict(points))
         series.index = pd.to_datetime(series.index)
@@ -816,17 +816,69 @@ def navigate(page=None):
     reset_lab_state()
     if st.query_params:
         st.query_params.clear()
+    state.route_fiche = None
 
 
-def main() -> None:
-    st.set_page_config(page_title="SoumIQ – Comparateur d’électroménager", layout="wide")
+def sync_product_route():
+    """Reconcile browser Back/Forward with product state before rendering widgets."""
+    state = st.session_state
+    fiche = st.query_params.get("fiche")
+    fiche = fiche if safe_fiche_parameter(fiche) else None
+    previous = state.get("route_fiche")
+    if fiche != previous:
+        state.nav = "Produits"
+        state.detail_id = fiche
+        state.pop("store_origin", None)
+        state.pop("show_provisional_offers", None)
+    state.route_fiche = fiche
+
+
+def browser_accessibility():
+    """Small same-origin bridge for document language and post-pagination focus."""
+    target = json.dumps(st.session_state.pop("results_focus", None))
+    with st.container(key="browser_support"):
+        browser_html("""<script>
+const doc = window.parent.document;
+doc.documentElement.lang = 'fr';
+for (const label of doc.querySelectorAll('button p')) {
+    if (/[\u0600-\u06ff]/u.test(label.textContent)) {
+        label.lang = 'ar';
+        label.dir = 'auto';
+    }
+}
+const target = """ + target + """;
+if (target) {
+    const focusResults = () => {
+        const heading = doc.getElementById(target);
+        if (!heading) return false;
+        heading.tabIndex = -1;
+        heading.focus({preventScroll: true});
+        heading.scrollIntoView({block: 'start'});
+        return true;
+    };
+    if (!focusResults()) {
+        const observer = new MutationObserver(() => {
+            if (focusResults()) observer.disconnect();
+        });
+        observer.observe(doc.body, {childList: true, subtree: true});
+        window.addEventListener('pagehide', () => observer.disconnect(), {once: true});
+    }
+}
+</script>""", height=0, scrolling=False)
+
+
+def render_app() -> None:
     st.html(f"<style>{(ROOT / 'app.css').read_text(encoding='utf-8')}</style>")
+    sync_product_route()
     if "nav" not in st.session_state:
-        if st.query_params.get("mode") == "explorer":
+        if research_enabled() and st.query_params.get("mode") == "explorer":
             st.session_state.nav = "Prédictions"
         elif safe_fiche_parameter(st.query_params.get("fiche")):
             st.session_state.nav = "Produits"
             st.session_state.detail_id = st.query_params["fiche"]
+    pages = PAGES if research_enabled() else PAGES[:3]
+    if st.session_state.get("nav") not in pages:
+        st.session_state.nav = "Accueil"
     with st.container(key="masthead"):
         tag = vector('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">'
                      '<path d="M2 7Q2 2 7 2H20L38 20Q40 22 37 25L25 37Q22 40 19 37L2 20Z" fill="#2055DF"/>'
@@ -834,7 +886,7 @@ def main() -> None:
                      '<path d="m13 22 6 5 9-11" fill="none" stroke="white" stroke-width="3.5" '
                      'stroke-linejoin="round" stroke-linecap="round"/></svg>', "tag")
         st.html(f'<div class="logo">{tag}<span>Soum<b>IQ</b></span></div>')
-        page = st.radio("Navigation", PAGES, horizontal=True, key="nav", label_visibility="collapsed",
+        page = st.radio("Navigation", pages, horizontal=True, key="nav", label_visibility="collapsed",
                         format_func=lambda name: PAGE_LABELS.get(name, name), on_change=navigate)
     if page == "Prédictions":
         show_replay(ROOT)
@@ -875,6 +927,12 @@ def main() -> None:
             show_home(catalog)
         else:
             show_products(catalog)
+
+
+def main() -> None:
+    st.set_page_config(page_title="SoumIQ – Comparateur d’électroménager", layout="wide")
+    render_app()
+    browser_accessibility()
 
 
 if __name__ == "__main__":

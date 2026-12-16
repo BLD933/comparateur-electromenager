@@ -273,14 +273,15 @@ def play_round(row, window, cutoff, challenge, current, deck_info=None):
         replay_chart(window, target, row.currency, revealed,
                      0 if revealed else clamp_reveal_days(current.get("revealed_days", 0)))
         st.caption("Pointillés : objectif de baisse de 10 %. Zone bleue : les 15 jours suivants. "
-                   "Le graphique n’affiche les prix futurs qu’au fil de vos pas ; le verdict reste masqué.")
+                   + ("Les 15 jours et le verdict sont maintenant révélés." if revealed else
+                      "Le graphique révèle les jours intermédiaires pas à pas ; le dernier jour et le verdict restent masqués."))
         if not revealed and (not challenge or answer is not None):
             days = clamp_reveal_days(current.get("revealed_days", 0))
-            st.button(f"Afficher le jour suivant ({days}/{MAX_REVEALED_DAYS})", key="reveal_next_day",
+            st.button(f"Afficher le jour intermédiaire suivant ({days}/{MAX_REVEALED_DAYS})", key="reveal_next_day",
                       on_click=step_reveal_day, disabled=days >= MAX_REVEALED_DAYS,
                       use_container_width=True)
-            st.caption(f"Graphique : {days} / 15 jours visibles. La date de prévision reste fixe. "
-                       "Révélez les 15 jours pour voir le dernier prix et le verdict.")
+            st.caption(f"Jours intermédiaires visibles : {days} / {MAX_REVEALED_DAYS}. La date de prévision reste fixe. "
+                       "Le dernier jour et le verdict se dévoilent avec « Révéler les 15 jours suivants ».")
     with summary, st.container(key="forecast"):
         if challenge and answer is None:
             st.subheader("Votre pronostic", anchor=False)
