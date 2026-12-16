@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from appliance_compare.collection import collect_source, gate_error, load_sources, utc_now, write_run_report
-from appliance_compare.refresh import refresh_known_sources
+from appliance_compare.refresh import PARSER_VERSION, refresh_known_sources
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -29,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-selection-total", type=int, default=300, help="selection cap: max listings total (default 300)")
     parser.add_argument("--source-report-dir", type=Path, help="write one detailed JSON report per source")
     parser.add_argument("--refresh-known", action="store_true", help="refresh known URLs; resume completed daily primary-offer checks")
+    parser.add_argument("--allow-same-day-recheck", action="store_true",
+                        help="targeted reruns only: recheck selected listings even if parsed successfully today (UTC)")
     args = parser.parse_args(argv)
 
     sources = load_sources(args.config)
@@ -83,7 +85,8 @@ def main(argv: list[str] | None = None) -> int:
         reports = refresh_known_sources(selected_sources, args.raw_dir, args.db, args.report,
                                         listing_ids=listing_ids,
                                         max_requests_per_source=args.max_requests_per_source,
-                                        request_counts=counts)
+                                        request_counts=counts,
+                                        allow_same_day_recheck=args.allow_same_day_recheck)
         if args.source_report_dir and listing_ids is not None:
             args.source_report_dir.mkdir(parents=True, exist_ok=True)
             with sqlite3.connect(args.db) as db:
@@ -93,8 +96,16 @@ def main(argv: list[str] | None = None) -> int:
                     placeholders = ",".join("?" for _ in ids)
                     dates = db.execute(
                         f"SELECT MIN(substr(observed_at_utc,1,10)),MAX(substr(observed_at_utc,1,10)) FROM price_observations "
-                        f"WHERE listing_id IN ({placeholders}) AND parser_version='primary_offer_v1' AND observed_at_utc>=?",
-                        [*ids, run_at_utc],
+                        f"WHERE listing_id IN ({placeholders}) AND parser_version=? AND observed_at_utc>=?",
+                        [*ids, PARSER_VERSION, run_at_utc],
+                    ).fetchone()
+                    today = db.execute(
+                        f"SELECT COUNT(DISTINCT CASE WHEN availability_status!='collection_failed' THEN listing_id END),"
+                        f"COUNT(DISTINCT CASE WHEN availability_status='collection_failed' THEN listing_id END),"
+                        f"COUNT(DISTINCT CASE WHEN availability_status!='collection_failed' AND observed_at_utc<? THEN listing_id END) "
+                        f"FROM price_observations WHERE listing_id IN ({placeholders}) "
+                        f"AND parser_version=? AND substr(observed_at_utc,1,10)=?",
+                        [run_at_utc, *ids, PARSER_VERSION, run_at_utc[:10]],
                     ).fetchone()
                     requested = len(ids)
                     detail = {"retailer_id": retailer_id, "source_url": report.source_url,
@@ -103,6 +114,9 @@ def main(argv: list[str] | None = None) -> int:
                               "successful_parses": report.listing_count,
                               "failed_listings": report.observation_count - report.listing_count,
                               "skipped_listings": requested - report.observation_count,
+                              "successful_today_listings": today[0],
+                              "failed_today_listings": today[1],
+                              "preexisting_successful_today_listings": today[2],
                               "request_status": report.request_status, "error": report.error,
                               "observed_date_range_this_run": list(dates)}
                     path = args.source_report_dir / f"{retailer_id}.json"

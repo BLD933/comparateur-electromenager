@@ -1,0 +1,71 @@
+{
+  "generated_at_utc": "2026-12-14T15:08:48.786495+00:00",
+  "retailers": {
+    "digitronics": {
+      "category_pages_fetched": 4,
+      "matched_links": 19,
+      "seeds_written": 19,
+      "stopped_status": null
+    },
+    "electro_bousfiha": {
+      "category_pages_fetched": 40,
+      "matched_links": 56,
+      "seeds_written": 56,
+      "stopped_status": null
+    },
+    "electroclub": {
+      "category_pages_fetched": 4,
+      "matched_links": 31,
+      "seeds_written": 31,
+      "stopped_status": null
+    },
+    "electrokoban": {
+      "category_pages_fetched": 4,
+      "matched_links": 4,
+      "seeds_written": 4,
+      "stopped_status": null
+    },
+    "electromall": {
+      "category_pages_fetched": 4,
+      "matched_links": 6,
+      "seeds_written": 6,
+      "stopped_status": null
+    },
+    "electromax": {
+      "category_pages_fetched": 4,
+      "matched_links": 18,
+      "seeds_written": 18,
+      "stopped_status": null
+    },
+    "electroplace": {
+      "category_pages_fetched": 5,
+      "matched_links": 27,
+      "seeds_written": 27,
+      "stopped_status": null
+    },
+    "electroplus": {
+      "category_pages_fetched": 4,
+      "matched_links": 25,
+      "seeds_written": 25,
+      "stopped_status": null
+    },
+    "goldvision": {
+      "category_pages_fetched": 3,
+      "matched_links": 5,
+      "seeds_written": 5,
+      "stopped_status": null
+    },
+    "switch_electro": {
+      "category_pages_fetched": 4,
+      "matched_links": 23,
+      "seeds_written": 23,
+      "stopped_status": null
+    },
+    "tangerois": {
+      "category_pages_fetched": 17,
+      "matched_links": 55,
+      "seeds_written": 55,
+      "stopped_status": null
+    }
+  }
+}

@@ -1,0 +1,764 @@
+{
+  "started_at_utc": "2026-12-14T14:58:05Z",
+  "finished_at_utc": "2026-12-14T15:01:06Z",
+  "source_db": "data/processed/catalog_expanded_run14.sqlite",
+  "output_db": "data/processed/catalog_smart15.sqlite",
+  "canonical_assignments_created": 0,
+  "historical_outcomes_created": 0,
+  "allowed_categories": null,
+  "rejected_seeds": [],
+  "retailers": [
+    {
+      "retailer_id": "digitronics",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 1,
+        "scope_excluded": 1
+      },
+      "discovered_seeds": 2,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "digitronics",
+          "target_url": "https://digitronics.ma/fr/prix/refrigerateurs",
+          "raw_path": "data/raw/digitronics/2026-12-14/145808_ee7db2c5c5bf4c63bb331ab41bc35750.html",
+          "observed_at_utc": "2026-12-14T14:58:08.655633Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "digitronics",
+          "target_url": "https://digitronics.ma/fr/produit/tcl-f120sd-refrigerateur-90-l-classe-a-compact-et-silencieux",
+          "raw_path": "data/raw/digitronics/2026-12-14/145812_a00f8d8e113a4c9eb42b2a5a1b85ddc1.html",
+          "observed_at_utc": "2026-12-14T14:58:12.063065Z",
+          "status": "scope_excluded",
+          "scope_reason": "category_unresolved",
+          "raw_title": "Mini Bar TCL 90 Litres Silver (F120SD)"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electro_bousfiha",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 4,
+        "accepted": 6
+      },
+      "discovered_seeds": 10,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/137-refrigerateur-",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/145809_d020fbd7c25847fb965e2e36fcd38d53.html",
+          "observed_at_utc": "2026-12-14T14:58:09.042708Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/398-accessoires-de-refrigerateur-",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/145810_07d60945e973456fbd2b4c1b341b3275.html",
+          "observed_at_utc": "2026-12-14T14:58:10.317792Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/9110-refrigerateur-candy-combine-70cm-gris.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/145813_b67aaf94f2404ca7a55ffcb99fe69c43.html",
+          "observed_at_utc": "2026-12-14T14:58:13.192854Z",
+          "status": "accepted",
+          "listing_id": "seed_7c316f978df65bdd2176",
+          "resolved_url": "https://electrobousfiha.com/combine/9110-refrigerateur-candy-combine-70cm-gris.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/9112-refrigerateur-candy-combine-279-l-net-55cm-nfrost-inox.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/145817_70a364e4dfe74c6e8f59ff6df799c5ef.html",
+          "observed_at_utc": "2026-12-14T14:58:17.045259Z",
+          "status": "accepted",
+          "listing_id": "seed_8a877c58c910c02adf7f",
+          "resolved_url": "https://electrobousfiha.com/combine/9112-refrigerateur-candy-combine-279-l-net-55cm-nfrost-inox.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/combine/9347-refrigerateur-schneider-combine-a-432-l-no-frost-inox-avec-afficheur.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/145820_1a8d1cbca25c4f659bc22998b503a2d4.html",
+          "observed_at_utc": "2026-12-14T14:58:20.094729Z",
+          "status": "accepted",
+          "listing_id": "seed_c35d02b84120393d93cb",
+          "resolved_url": "https://electrobousfiha.com/combine/9347-refrigerateur-schneider-combine-a-432-l-no-frost-inox-avec-afficheur.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/lavage/23846-mal-bosch-9kg-1400tr-inox.html",
+          "status": "collection_failed",
+          "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+          "raw_path": null
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/lavage/24067-machine-a-laver-beko-105-kg-1400tr-gris.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/145826_23062dac055b46f0995a5f6c19eed692.html",
+          "observed_at_utc": "2026-12-14T14:58:26.105427Z",
+          "status": "accepted",
+          "listing_id": "seed_d71968318ce6c798bb7b",
+          "resolved_url": "https://electrobousfiha.com/lavage/24067-machine-a-laver-beko-105-kg-1400tr-gris.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/machine-a-laver-automatique-/7778-machine-a-laver-schneider-7kg-1200-trs-inverter-gris.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/145828_f8e1ef58bb264f74b1404c7a8c079741.html",
+          "observed_at_utc": "2026-12-14T14:58:28.545207Z",
+          "status": "accepted",
+          "listing_id": "seed_951a1983252c16238a30",
+          "resolved_url": "https://electrobousfiha.com/machine-a-laver-automatique-/7778-machine-a-laver-schneider-7kg-1200-trs-inverter-gris.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/machine-a-laver-automatique-/8187-machine-a-laver-beko-8kg-1200tr-gris.html",
+          "raw_path": "data/raw/electro_bousfiha/2026-12-14/145832_27f865ee5ca745018e08dd0e97c0c63d.html",
+          "observed_at_utc": "2026-12-14T14:58:32.705487Z",
+          "status": "accepted",
+          "listing_id": "seed_fe5af29eb69bac3a6c7c",
+          "resolved_url": "https://electrobousfiha.com/machine-a-laver-automatique-/8187-machine-a-laver-beko-8kg-1200tr-gris.html",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electro_bousfiha",
+          "target_url": "https://electrobousfiha.com/side-by-side/7167-refrigerateur-schneider-side-by-side-521l-net-miroir-noir.html",
+          "status": "collection_failed",
+          "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+          "raw_path": null
+        }
+      ]
+    },
+    {
+      "retailer_id": "electroclub",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 6,
+        "accepted": 31
+      },
+      "discovered_seeds": 37,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs",
+          "raw_path": "data/raw/electroclub/2026-12-14/145807_6e89e08c28924481a639012869bc51c7.html",
+          "observed_at_utc": "2026-12-14T14:58:07.317778Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-4-portes",
+          "raw_path": "data/raw/electroclub/2026-12-14/145811_a0f5325f125d41169829838c1fb6d2cb.html",
+          "observed_at_utc": "2026-12-14T14:58:11.507825Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-combines",
+          "raw_path": "data/raw/electroclub/2026-12-14/145816_10d736a3bfb64bc19cc427628f9c9cbb.html",
+          "observed_at_utc": "2026-12-14T14:58:16.529079Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-congelateurs",
+          "raw_path": "data/raw/electroclub/2026-12-14/145821_ab9296e19e1d4ae88ff1586c4edbbca4.html",
+          "observed_at_utc": "2026-12-14T14:58:21.787049Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-duo",
+          "raw_path": "data/raw/electroclub/2026-12-14/145826_a980be810610457a9efb601ce2e329f4.html",
+          "observed_at_utc": "2026-12-14T14:58:26.433107Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/collections/refrigerateurs-side-by-side",
+          "raw_path": "data/raw/electroclub/2026-12-14/145831_9fb45c6a098a46c3af4d965e9ef19ac7.html",
+          "observed_at_utc": "2026-12-14T14:58:31.735817Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/haier-refrigerateur-330-l-no-frost-panneau-de-controle-led-hdpr3618dnpk",
+          "raw_path": "data/raw/electroclub/2026-12-14/145836_7d1d1d1b699546aa8f23c8787dcc7930.html",
+          "observed_at_utc": "2026-12-14T14:58:36.669250Z",
+          "status": "accepted",
+          "listing_id": "seed_8d1c585593ed3cc8d092",
+          "resolved_url": "https://electroclub.ma/products/haier-refrigerateur-330-l-no-frost-panneau-de-controle-led-hdpr3618dnpk",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/lave-linge-bosch-8-kg-1200-trs-min-wan2420xme",
+          "raw_path": "data/raw/electroclub/2026-12-14/145841_6e2b0dd28074436baeb8d7fb92452d13.html",
+          "observed_at_utc": "2026-12-14T14:58:41.648121Z",
+          "status": "accepted",
+          "listing_id": "seed_0f98b05b9f2a69765996",
+          "resolved_url": "https://electroclub.ma/products/lave-linge-bosch-8-kg-1200-trs-min-wan2420xme",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/lave-linge-candy-7-kg-1200-tr-min-prowash-100-inverter-bpm-vapeur-ey27sb7g-s",
+          "raw_path": "data/raw/electroclub/2026-12-14/145846_8ffced1e7deb4f0d9a010bd5f18806bc.html",
+          "observed_at_utc": "2026-12-14T14:58:46.682394Z",
+          "status": "accepted",
+          "listing_id": "seed_cadba6a88af7b71fa950",
+          "resolved_url": "https://electroclub.ma/products/lave-linge-candy-7-kg-1200-tr-min-prowash-100-inverter-bpm-vapeur-ey27sb7g-s",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/lave-linge-samsung-8-kg-1-200-tr-min-ai-ecobubble-bubble-shot-wi-fi-ww80fg5l32",
+          "raw_path": "data/raw/electroclub/2026-12-14/145851_59c569bee2d2469e9f72d347056bddd9.html",
+          "observed_at_utc": "2026-12-14T14:58:51.595089Z",
+          "status": "accepted",
+          "listing_id": "seed_be1dc334d5d2b5d613c5",
+          "resolved_url": "https://electroclub.ma/products/lave-linge-samsung-8-kg-1-200-tr-min-ai-ecobubble-bubble-shot-wi-fi-ww80fg5l32",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/lave-linge-samsung-bespoke-front-load-ai-ecobubble-11-kg-1400-tr-min-auto",
+          "raw_path": "data/raw/electroclub/2026-12-14/145856_f0eb3fe55386441b9280ac10503961de.html",
+          "observed_at_utc": "2026-12-14T14:58:56.585221Z",
+          "status": "accepted",
+          "listing_id": "seed_063b26e8280f307db577",
+          "resolved_url": "https://electroclub.ma/products/lave-linge-samsung-bespoke-front-load-ai-ecobubble-11-kg-1400-tr-min-auto",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/lave-linge-taurus-8-kg-1-200-tr-min-inverter-bldc-vapeur-12-programmes-wm-80-wm-80-a212",
+          "raw_path": "data/raw/electroclub/2026-12-14/145901_84fd8c68ae6c47f1990d9a5198eeb695.html",
+          "observed_at_utc": "2026-12-14T14:59:01.452192Z",
+          "status": "accepted",
+          "listing_id": "seed_e5ddaa8d68ae91f11282",
+          "resolved_url": "https://electroclub.ma/products/lave-linge-taurus-8-kg-1-200-tr-min-inverter-bldc-vapeur-12-programmes-wm-80-wm-80-a212",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/lave-vaisselle-samsung-argent-pose-libre-14-couverts-dw60m5070f",
+          "raw_path": "data/raw/electroclub/2026-12-14/145906_1ae3037bff1a45309246d3085e12e582.html",
+          "observed_at_utc": "2026-12-14T14:59:06.472658Z",
+          "status": "accepted",
+          "listing_id": "seed_54c58171091c85110c44",
+          "resolved_url": "https://electroclub.ma/products/lave-vaisselle-samsung-argent-pose-libre-14-couverts-dw60m5070f",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/lave-vaisselle-whirlpool-inox-10-couverts-wsfo-3o23-pf-x",
+          "raw_path": "data/raw/electroclub/2026-12-14/145911_d153957e1534495a8db4e42d7cee44da.html",
+          "observed_at_utc": "2026-12-14T14:59:11.382285Z",
+          "status": "accepted",
+          "listing_id": "seed_372cf6e70788ff3b74a3",
+          "resolved_url": "https://electroclub.ma/products/lave-vaisselle-whirlpool-inox-10-couverts-wsfo-3o23-pf-x",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/lg-refrigerateur-2-portes-no-frost-424-l-compresseur-inverter-eclairage-led-gr-b522mqbm",
+          "raw_path": "data/raw/electroclub/2026-12-14/145916_6d2e29f8d223466788d0b7a8afbf0398.html",
+          "observed_at_utc": "2026-12-14T14:59:16.376385Z",
+          "status": "accepted",
+          "listing_id": "seed_39d347d660938cc93b17",
+          "resolved_url": "https://electroclub.ma/products/lg-refrigerateur-2-portes-no-frost-424-l-compresseur-inverter-eclairage-led-gr-b522mqbm",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/lg-refrigerateur-2-portes-no-frost-461-l-doorcooling-linearcooling-smart-gr-b582pfbq",
+          "raw_path": "data/raw/electroclub/2026-12-14/145921_0e59014749b34627bf126dd46b0fbd01.html",
+          "observed_at_utc": "2026-12-14T14:59:21.417991Z",
+          "status": "accepted",
+          "listing_id": "seed_cad4831ec77827627ab1",
+          "resolved_url": "https://electroclub.ma/products/lg-refrigerateur-2-portes-no-frost-461-l-doorcooling-linearcooling-smart-gr-b582pfbq",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/mini-bar-refrigerateur-candy-42-l-chasd4351ebc",
+          "raw_path": "data/raw/electroclub/2026-12-14/145926_a030fb0e7c5a4c7a8fad78abd4f365a9.html",
+          "observed_at_utc": "2026-12-14T14:59:26.381304Z",
+          "status": "accepted",
+          "listing_id": "seed_9e96718c47b0c4f5e9f4",
+          "resolved_url": "https://electroclub.ma/products/mini-bar-refrigerateur-candy-42-l-chasd4351ebc",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/mini-refrigerateur-lg-92-l-gl-131slqp",
+          "raw_path": "data/raw/electroclub/2026-12-14/145931_8304379d7d004ea79c6210c76bf6691e.html",
+          "observed_at_utc": "2026-12-14T14:59:31.729001Z",
+          "status": "accepted",
+          "listing_id": "seed_b252469296cf7d8aafea",
+          "resolved_url": "https://electroclub.ma/products/mini-refrigerateur-lg-92-l-gl-131slqp",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-bosch-485-l-kdn55nl2m8",
+          "raw_path": "data/raw/electroclub/2026-12-14/145936_9dfa1b59ff0c4384ad453b7c370aa4b9.html",
+          "observed_at_utc": "2026-12-14T14:59:36.372928Z",
+          "status": "accepted",
+          "listing_id": "seed_eaad69d88c4efd7e791e",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-bosch-485-l-kdn55nl2m8",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-bosch-no-frost-348-l-ksv36vl30u",
+          "raw_path": "data/raw/electroclub/2026-12-14/145941_a6e9af756b21420e8322296cfc2fef73.html",
+          "observed_at_utc": "2026-12-14T14:59:41.362723Z",
+          "status": "accepted",
+          "listing_id": "seed_eaba778ba9a5885c347a",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-bosch-no-frost-348-l-ksv36vl30u",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-bosch-no-frost-365-l-kdn43vl2m8",
+          "raw_path": "data/raw/electroclub/2026-12-14/145946_3e7af53bb266486db1a3d4d720580f90.html",
+          "observed_at_utc": "2026-12-14T14:59:46.597277Z",
+          "status": "accepted",
+          "listing_id": "seed_9c6ba703c40c7cb6887d",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-bosch-no-frost-365-l-kdn43vl2m8",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-bosch-no-frost-641-l-kdn86ai3m9",
+          "raw_path": "data/raw/electroclub/2026-12-14/145952_3af4f1073a5041ef80c2c657becd0e64.html",
+          "observed_at_utc": "2026-12-14T14:59:52.269358Z",
+          "status": "accepted",
+          "listing_id": "seed_cecc9cd7224a155a3289",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-bosch-no-frost-641-l-kdn86ai3m9",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-lg-2-portes-315-l-smart-inverter-linear-cooling-gr-b402plgb",
+          "raw_path": "data/raw/electroclub/2026-12-14/145956_3593e7ca0fa540a1ad143a93da5b6a94.html",
+          "observed_at_utc": "2026-12-14T14:59:56.528831Z",
+          "status": "accepted",
+          "listing_id": "seed_7a2de72b6552979ca09f",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-lg-2-portes-315-l-smart-inverter-linear-cooling-gr-b402plgb",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-274-l-gr-b342plgb",
+          "raw_path": "data/raw/electroclub/2026-12-14/150001_ff7339a093704265913b68d9420373f6.html",
+          "observed_at_utc": "2026-12-14T15:00:01.416006Z",
+          "status": "accepted",
+          "listing_id": "seed_3fb02589d4af8e82c427",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-274-l-gr-b342plgb",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-393-l-gr-c562hlcl",
+          "raw_path": "data/raw/electroclub/2026-12-14/150006_b16ccfaa33ee464c9dcf4744e501477f.html",
+          "observed_at_utc": "2026-12-14T15:00:06.551373Z",
+          "status": "accepted",
+          "listing_id": "seed_12a7439825a771baf699",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-393-l-gr-c562hlcl",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-410-l-gr-c502hlcu",
+          "raw_path": "data/raw/electroclub/2026-12-14/150011_80995db5528e45f08e6a1de0254210d5.html",
+          "observed_at_utc": "2026-12-14T15:00:11.661895Z",
+          "status": "accepted",
+          "listing_id": "seed_4bb568a3c5e4641271e4",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-410-l-gr-c502hlcu",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-438-l-gr-h572hlhu",
+          "raw_path": "data/raw/electroclub/2026-12-14/150016_508b9bffc8a347a9baaf27a3b492c393.html",
+          "observed_at_utc": "2026-12-14T15:00:16.462383Z",
+          "status": "accepted",
+          "listing_id": "seed_28186ed59d9ae662573a",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-438-l-gr-h572hlhu",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-547-l-gr-h702hlhu",
+          "raw_path": "data/raw/electroclub/2026-12-14/150021_dc3cd40d4b1c4ed9a4ab99ed605d1101.html",
+          "observed_at_utc": "2026-12-14T15:00:21.510912Z",
+          "status": "accepted",
+          "listing_id": "seed_9e2e765ee55f0a2ef74a",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-547-l-gr-h702hlhu",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-800-l-gr-h802hlhm",
+          "raw_path": "data/raw/electroclub/2026-12-14/150026_5559370726d04ef18fdd6f7ef9f8c214.html",
+          "observed_at_utc": "2026-12-14T15:00:26.426178Z",
+          "status": "accepted",
+          "listing_id": "seed_ba418c9e30b205e67f07",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-lg-no-frost-800-l-gr-h802hlhm",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-lg-top-freezer-423-l-smart-inverter-linear-cooling-door-cooling-gr-gr-b460plgb",
+          "raw_path": "data/raw/electroclub/2026-12-14/150032_cec1775f72a04a938cecbd189feb104c.html",
+          "observed_at_utc": "2026-12-14T15:00:32.419541Z",
+          "status": "accepted",
+          "listing_id": "seed_dc14f6dfefe38b9cd396",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-lg-top-freezer-423-l-smart-inverter-linear-cooling-door-cooling-gr-gr-b460plgb",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-303-l-rt30a3100sa-m",
+          "raw_path": "data/raw/electroclub/2026-12-14/150036_ffeb702bab79411a85b727de95289f67.html",
+          "observed_at_utc": "2026-12-14T15:00:36.432494Z",
+          "status": "accepted",
+          "listing_id": "seed_a3f6dfc45ab63c23a221",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-303-l-rt30a3100sa-m",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-345-l-net-rt35cg5400s9",
+          "raw_path": "data/raw/electroclub/2026-12-14/150041_cf202303ae68448b9e46d00ae1361b6c.html",
+          "observed_at_utc": "2026-12-14T15:00:41.607224Z",
+          "status": "accepted",
+          "listing_id": "seed_9d289384d70a159d2093",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-345-l-net-rt35cg5400s9",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-384-l-rt38b5152s8",
+          "raw_path": "data/raw/electroclub/2026-12-14/150046_18c0461541144ead8f23616b0ba03af0.html",
+          "observed_at_utc": "2026-12-14T15:00:46.598136Z",
+          "status": "accepted",
+          "listing_id": "seed_f6f7b3e7837a1da5e4c5",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-384-l-rt38b5152s8",
+          "availability_status": "unavailable"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-460-l-deux-portes-rt47cb663222",
+          "raw_path": "data/raw/electroclub/2026-12-14/150051_ab485b7c7b164741b5290b7111ef5cd1.html",
+          "observed_at_utc": "2026-12-14T15:00:51.444267Z",
+          "status": "accepted",
+          "listing_id": "seed_3af15e2c09ed5ec8fcea",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-460-l-deux-portes-rt47cb663222",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-462-l-rb50dg601es9",
+          "raw_path": "data/raw/electroclub/2026-12-14/150056_eed0b54c14e44337bd1d2fe3e75a9348.html",
+          "observed_at_utc": "2026-12-14T15:00:56.613725Z",
+          "status": "accepted",
+          "listing_id": "seed_5ba2f9e5b343744c0d1e",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-462-l-rb50dg601es9",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-528-l-inox-silver-rt53dg7a10s9",
+          "raw_path": "data/raw/electroclub/2026-12-14/150101_979b48534d2c447cb6aca2408dc771fa.html",
+          "observed_at_utc": "2026-12-14T15:01:01.550995Z",
+          "status": "accepted",
+          "listing_id": "seed_00f98580923424567d32",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-528-l-inox-silver-rt53dg7a10s9",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroclub",
+          "target_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-585-l-silver-rt58k7000sl",
+          "raw_path": "data/raw/electroclub/2026-12-14/150106_6dcd39d777f548f6a795b5d74ba935ee.html",
+          "observed_at_utc": "2026-12-14T15:01:06.383485Z",
+          "status": "accepted",
+          "listing_id": "seed_7aabe3fbfb3133dfe7b5",
+          "resolved_url": "https://electroclub.ma/products/refrigerateur-samsung-no-frost-585-l-silver-rt58k7000sl",
+          "availability_status": "available"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electrokoban",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 3
+      },
+      "discovered_seeds": 3,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electrokoban",
+          "target_url": "https://electrokoban.ma/product-category/gros-electromenager/froid/accessoires-de-refrigerateur/",
+          "raw_path": "data/raw/electrokoban/2026-12-14/145808_5fcb401715fd4745b0bffc546bf6d951.html",
+          "observed_at_utc": "2026-12-14T14:58:08.023174Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electrokoban",
+          "target_url": "https://electrokoban.ma/product-category/gros-electromenager/froid/refrigerateur/",
+          "raw_path": "data/raw/electrokoban/2026-12-14/145809_4a928908c7f94b938707f9653af913ad.html",
+          "observed_at_utc": "2026-12-14T14:58:09.950011Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electrokoban",
+          "target_url": "https://electrokoban.ma/product/candy-lave-vaisselle-16-couverts-cf6c4f0x-2-paniers-inox/",
+          "raw_path": "data/raw/electrokoban/2026-12-14/145812_53149000561a4be68ac0901a9657cb31.html",
+          "observed_at_utc": "2026-12-14T14:58:12.634836Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electromall",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 1,
+        "accepted": 1
+      },
+      "discovered_seeds": 2,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electromall",
+          "target_url": "https://electromall.ma/produit/lave-vaisselle-krohler-klv-y-1d-g-12-13-couverts/",
+          "raw_path": "data/raw/electromall/2026-12-14/145807_0e149fcb5c514049903d7b9e2f56f459.html",
+          "observed_at_utc": "2026-12-14T14:58:07.711959Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "electromall",
+          "target_url": "https://electromall.ma/produit/lave-vaisselle-wqp6-3602h-schneider-6cv-8p-a-table-top-silver/",
+          "raw_path": "data/raw/electromall/2026-12-14/145809_bff76095cb2841e0aa8bcbfa1dcd259a.html",
+          "observed_at_utc": "2026-12-14T14:58:09.533199Z",
+          "status": "accepted",
+          "listing_id": "seed_0b4904b2c4ffe862bbcd",
+          "resolved_url": "https://electromall.ma/produit/lave-vaisselle-wqp6-3602h-schneider-6cv-8p-a-table-top-silver/",
+          "availability_status": "available"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electromax",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 6
+      },
+      "discovered_seeds": 6,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/lave-linge-lg-f2v3hypkp-7-kg/",
+          "raw_path": "data/raw/electromax/2026-12-14/145807_35026d4f16b94a77bee70556a1447374.html",
+          "observed_at_utc": "2026-12-14T14:58:07.820467Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        },
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/mal-wfvb6010mu-6kg-kelon-wfvb6010mu/",
+          "raw_path": "data/raw/electromax/2026-12-14/145811_f31a3b1bc12f4b1c8494a075699dc3b1.html",
+          "observed_at_utc": "2026-12-14T14:58:11.355957Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        },
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/mal-wfvb7012mu-7kg-kelon-wfvb7012mu-7kg/",
+          "raw_path": "data/raw/electromax/2026-12-14/145816_4e5c77d0608643f3948519f49b3340a6.html",
+          "observed_at_utc": "2026-12-14T14:58:16.298370Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        },
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/refrigerateur-combine-lg-gr-b509nlcm-384l/",
+          "raw_path": "data/raw/electromax/2026-12-14/145821_4e0fc6fdb96d4e96a8fbfe0415828a7f.html",
+          "observed_at_utc": "2026-12-14T14:58:21.428119Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        },
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/refrigerateur-haier-s5-70cm-464l-noir-brosse-hpr5718enmb/",
+          "raw_path": "data/raw/electromax/2026-12-14/145826_371e04ac48e14cafa26dcf816a09174d.html",
+          "observed_at_utc": "2026-12-14T14:58:26.380476Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        },
+        {
+          "retailer_id": "electromax",
+          "target_url": "https://electromax.ma/product/refrigerateur-lg-gr-b499nqlm-combine-333-l-inox-gr-b499nqlm/",
+          "raw_path": "data/raw/electromax/2026-12-14/145831_8a3f951f56284fdd923acad837604340.html",
+          "observed_at_utc": "2026-12-14T14:58:31.551849Z",
+          "status": "collection_failed",
+          "error": "ValueError: explicit tax-exclusive offer; TTC comparability unresolved"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electroplace",
+      "status": "success",
+      "counts": {
+        "scope_excluded": 2,
+        "accepted": 1
+      },
+      "discovered_seeds": 3,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electroplace",
+          "target_url": "https://electroplace.ma/products/four-franke-fma-86-h-xs-maris-cristal-noir",
+          "raw_path": "data/raw/electroplace/2026-12-14/145808_2b196daaf26f4149b569cd3e89ed7989.html",
+          "observed_at_utc": "2026-12-14T14:58:08.240499Z",
+          "status": "scope_excluded",
+          "scope_reason": "category_unresolved",
+          "raw_title": "Franke FMA 86 H XS Maris Cristal inox et verre noir"
+        },
+        {
+          "retailer_id": "electroplace",
+          "target_url": "https://electroplace.ma/products/lave-vaisselle-siera-x13-silver-13-couverts",
+          "raw_path": "data/raw/electroplace/2026-12-14/145811_eb76015f2b174af694e956c914f41529.html",
+          "observed_at_utc": "2026-12-14T14:58:11.591911Z",
+          "status": "accepted",
+          "listing_id": "seed_978ff5fac4bc9dbc77b5",
+          "resolved_url": "https://electroplace.ma/products/lave-vaisselle-siera-x13-silver-13-couverts",
+          "availability_status": "available"
+        },
+        {
+          "retailer_id": "electroplace",
+          "target_url": "https://electroplace.ma/products/mini-bar-midea-mdrd86slf01-47-l-blanc",
+          "raw_path": "data/raw/electroplace/2026-12-14/145816_98090c1084e646ea8e2a90bae5a7c0a4.html",
+          "observed_at_utc": "2026-12-14T14:58:16.760479Z",
+          "status": "scope_excluded",
+          "scope_reason": "category_unresolved",
+          "raw_title": "Mini-bar Midea MDRD86SLF01 47 L Blanc"
+        }
+      ]
+    },
+    {
+      "retailer_id": "electroplus",
+      "status": "no_new_listings",
+      "counts": {
+        "scope_excluded": 1
+      },
+      "discovered_seeds": 1,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "electroplus",
+          "target_url": "https://electroplus.ma/products/bosch-trio-cuisson-four-76-l-air-fry-plaque-gaz-75-cm-hotte-60-cm-hua736er0-pcq7a5i90-dhu635hza",
+          "raw_path": "data/raw/electroplus/2026-12-14/145810_afce77c3e6864e2eae2ce4f9696d2e8f.html",
+          "observed_at_utc": "2026-12-14T14:58:10.270118Z",
+          "status": "scope_excluded",
+          "scope_reason": "bundle",
+          "raw_title": "Bosch Trio Cuisson - Four 76 L Air Fry, Plaque gaz 75 cm, Hotte 60 cm - HUA736ER0 + PCQ7A5I90 + DHU635HZA"
+        }
+      ]
+    },
+    {
+      "retailer_id": "goldvision",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 1
+      },
+      "discovered_seeds": 1,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "goldvision",
+          "target_url": "https://goldvision.store/collections/refrigerateur",
+          "raw_path": "data/raw/goldvision/2026-12-14/145811_f0c42d49793b4a9b9995e551b7b95311.html",
+          "observed_at_utc": "2026-12-14T14:58:11.924149Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        }
+      ]
+    },
+    {
+      "retailer_id": "switch_electro",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 1
+      },
+      "discovered_seeds": 1,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "switch_electro",
+          "target_url": "https://switchelectro.ma/collections/refrigerateur",
+          "raw_path": "data/raw/switch_electro/2026-12-14/145808_076434a1a96d4e5b8ddc4e22270714df.html",
+          "observed_at_utc": "2026-12-14T14:58:08.315656Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        }
+      ]
+    },
+    {
+      "retailer_id": "tangerois",
+      "status": "partial",
+      "counts": {
+        "collection_failed": 1,
+        "scope_excluded": 1
+      },
+      "discovered_seeds": 2,
+      "stopped_on_access_response": false,
+      "outcomes": [
+        {
+          "retailer_id": "tangerois",
+          "target_url": "https://tangerois.ma/57-refrigerateur",
+          "raw_path": "data/raw/tangerois/2026-12-14/145808_f69fb6edcc624eeaa6e6419be4fe0594.html",
+          "observed_at_utc": "2026-12-14T14:58:08.955462Z",
+          "status": "collection_failed",
+          "error": "ValueError: no unambiguous primary product offer"
+        },
+        {
+          "retailer_id": "tangerois",
+          "target_url": "https://tangerois.ma/Airfryer/97312-friteuse-sans-huile-6-5l-1600w-sencor.html",
+          "raw_path": "data/raw/tangerois/2026-12-14/145810_b28673143ece46b9b3090528e49affa1.html",
+          "observed_at_utc": "2026-12-14T14:58:10.749545Z",
+          "status": "scope_excluded",
+          "scope_reason": "out_of_scope",
+          "raw_title": "FRITEUSE SANS HUILE 6.5L 1600W SENCOR"
+        }
+      ]
+    }
+  ]
+}

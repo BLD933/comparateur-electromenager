@@ -1,0 +1,4269 @@
+{
+  "acquisition": {
+    "additional_strict_identities_after_run13_ceiling": 276,
+    "assumptions": [
+      "One distinct permitted retailer offer per existing usable singleton can add at most one strict identity.",
+      "Each offer must be positive-priced, available, identity-coherent, within source policy, pass variant checks and receive independent review.",
+      "Yield percentages are conditional scenarios, not forecasts."
+    ],
+    "current_gate_passing_strict_identities": 120,
+    "minimum_new_qualifying_retailer_offers_at_100_percent_yield": 276,
+    "usable_single_retailer_identity_pool": 621,
+    "wholly_new_identity_minimum_offers": 552,
+    "yield_scenarios": {
+      "100": 276,
+      "50": 552,
+      "60": 460,
+      "80": 345
+    }
+  },
+  "annotation_diagnostics": "annotation_diagnostics.json",
+  "annotation_full_file_gate_counts": {
+    "run13": {
+      "full_file_error": "",
+      "full_file_gate": "PASS",
+      "gate_passing_groups": 121,
+      "loose": 121,
+      "loose_identity_keys": [
+        [
+          "aeg",
+          "dishwasher",
+          "ffb73908zm"
+        ],
+        [
+          "aeg",
+          "oven",
+          "oa5ae23ab"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "aff1360vsa"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "asa47301sx"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "ass47311sx"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "asz89300sx"
+        ],
+        [
+          "arthur martin",
+          "oven",
+          "azb2h00bk"
+        ],
+        [
+          "arthur martin",
+          "refrigerator",
+          "rte3400aa"
+        ],
+        [
+          "arthur martin",
+          "refrigerator",
+          "rtm4302cs"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "aw6f3844bb"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "aw6f4742ab"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "aw7f3846hs"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf1042r7sb"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf6028m6ga"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf7024d3sc"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf7024m3sb"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf7028m6ga"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf8024d3sc"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf8240sb5"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "bdfn38640xc"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "din34322"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "dvn05321b"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "dvn05321s"
+        ],
+        [
+          "beko",
+          "oven",
+          "bbie12100xd"
+        ],
+        [
+          "beko",
+          "oven",
+          "bmof45b"
+        ],
+        [
+          "beko",
+          "refrigerator",
+          "rdne710e40sxp"
+        ],
+        [
+          "beko",
+          "refrigerator",
+          "rdng491m20sxb"
+        ],
+        [
+          "beko",
+          "refrigerator",
+          "rdng551m20tsx"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "b5wft68420mg"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "bm1wfu37200bs"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "bm3wft38200bs"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "wtv7513bb"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "smp6emi86q"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms45di10q"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms46nb20v"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms46ni01q"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms4emi60v"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms4hmb62t"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms4ikc62t"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms6emi62v"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "smv4imx62t"
+        ],
+        [
+          "bosch",
+          "oven",
+          "hbf512bb1t"
+        ],
+        [
+          "bosch",
+          "oven",
+          "hua736ea0t"
+        ],
+        [
+          "bosch",
+          "oven",
+          "hua736er0"
+        ],
+        [
+          "bosch",
+          "refrigerator",
+          "kdn57nlem8"
+        ],
+        [
+          "bosch",
+          "refrigerator",
+          "kgn497ict"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wan2420xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga2440xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga2441xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga244zreg"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga2540xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wgk244zxme"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf3e7l0s"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf3e9l0b"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf3e9l0b80"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf6b4s1px"
+        ],
+        [
+          "candy",
+          "oven",
+          "fct612x"
+        ],
+        [
+          "candy",
+          "oven",
+          "fidcx602"
+        ],
+        [
+          "candy",
+          "refrigerator",
+          "chsvn174x"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "bp410bl8g15"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "crtl78bg15"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "cs1082dbb"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "cs1082dgg115"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "cso284twmbg115"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "ey08sb8g15"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "gd49b10gc15"
+        ],
+        [
+          "haier",
+          "dishwasher",
+          "xf4a4m4pb"
+        ],
+        [
+          "haier",
+          "dishwasher",
+          "xf6c2m1px"
+        ],
+        [
+          "haier",
+          "oven",
+          "h6id23b3htb"
+        ],
+        [
+          "haier",
+          "refrigerator",
+          "hbqw5519e"
+        ],
+        [
+          "haier",
+          "refrigerator",
+          "hfr3718enmm"
+        ],
+        [
+          "haier",
+          "refrigerator",
+          "hpr5718enmb"
+        ],
+        [
+          "haier",
+          "washing machine",
+          "hw90bp14929as"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfb325hs"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfb512fp"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc287hvs"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc435fp"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc532fp"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc811fl"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb460plgb"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb499nqla"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb507pqam"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb582pfbq"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grc562hlcl"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2v3pypkp"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2x5pyny6"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2x5pyny7"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2y1hyp6j"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2y1typ6j"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2y1vyp6j"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f4v5ryp2t"
+        ],
+        [
+          "midea",
+          "dishwasher",
+          "wqp14w7633c"
+        ],
+        [
+          "midea",
+          "refrigerator",
+          "mdrd142slf01"
+        ],
+        [
+          "midea",
+          "refrigerator",
+          "mdrt134fgc50"
+        ],
+        [
+          "revolution",
+          "dishwasher",
+          "rvdw503"
+        ],
+        [
+          "revolution",
+          "dishwasher",
+          "rvdw504"
+        ],
+        [
+          "samsung",
+          "dishwasher",
+          "dw60m5050fs"
+        ],
+        [
+          "samsung",
+          "dishwasher",
+          "dw60m5070fs"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rr39c7df5s9"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt35cg5400s9ma"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt38cg6400s9ma"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt42cg6420s9"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt47cb663222"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt53dg7a10s9"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt58k7000sl"
+        ],
+        [
+          "samsung",
+          "washing machine",
+          "ww90dg5u34abmf"
+        ],
+        [
+          "samsung",
+          "washing machine",
+          "ww90dg6u34lx"
+        ],
+        [
+          "schneider",
+          "oven",
+          "fpl18bksch"
+        ],
+        [
+          "schneider",
+          "oven",
+          "fpl50bksch"
+        ],
+        [
+          "schneider",
+          "oven",
+          "fpl65bksch"
+        ],
+        [
+          "tcl",
+          "washing machine",
+          "c2110flg"
+        ],
+        [
+          "tcl",
+          "washing machine",
+          "c512flg"
+        ],
+        [
+          "tcl",
+          "washing machine",
+          "f708tlg"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "w7fhs41x"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wfc3b19x"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wfo3o33plx"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wfo3t133p65x"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wi7020pf"
+        ],
+        [
+          "whirlpool",
+          "refrigerator",
+          "wtmf836633xna"
+        ],
+        [
+          "whirlpool",
+          "washing machine",
+          "ffws7235sbna"
+        ],
+        [
+          "whirlpool",
+          "washing machine",
+          "wmta6101sna"
+        ]
+      ],
+      "loose_unpriced": 0,
+      "priced": 121,
+      "priced_identity_keys": [
+        [
+          "aeg",
+          "dishwasher",
+          "ffb73908zm"
+        ],
+        [
+          "aeg",
+          "oven",
+          "oa5ae23ab"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "aff1360vsa"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "asa47301sx"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "ass47311sx"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "asz89300sx"
+        ],
+        [
+          "arthur martin",
+          "oven",
+          "azb2h00bk"
+        ],
+        [
+          "arthur martin",
+          "refrigerator",
+          "rte3400aa"
+        ],
+        [
+          "arthur martin",
+          "refrigerator",
+          "rtm4302cs"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "aw6f3844bb"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "aw6f4742ab"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "aw7f3846hs"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf1042r7sb"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf6028m6ga"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf7024d3sc"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf7024m3sb"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf7028m6ga"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf8024d3sc"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf8240sb5"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "bdfn38640xc"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "din34322"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "dvn05321b"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "dvn05321s"
+        ],
+        [
+          "beko",
+          "oven",
+          "bbie12100xd"
+        ],
+        [
+          "beko",
+          "oven",
+          "bmof45b"
+        ],
+        [
+          "beko",
+          "refrigerator",
+          "rdne710e40sxp"
+        ],
+        [
+          "beko",
+          "refrigerator",
+          "rdng491m20sxb"
+        ],
+        [
+          "beko",
+          "refrigerator",
+          "rdng551m20tsx"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "b5wft68420mg"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "bm1wfu37200bs"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "bm3wft38200bs"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "wtv7513bb"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "smp6emi86q"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms45di10q"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms46nb20v"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms46ni01q"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms4emi60v"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms4hmb62t"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms4ikc62t"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms6emi62v"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "smv4imx62t"
+        ],
+        [
+          "bosch",
+          "oven",
+          "hbf512bb1t"
+        ],
+        [
+          "bosch",
+          "oven",
+          "hua736ea0t"
+        ],
+        [
+          "bosch",
+          "oven",
+          "hua736er0"
+        ],
+        [
+          "bosch",
+          "refrigerator",
+          "kdn57nlem8"
+        ],
+        [
+          "bosch",
+          "refrigerator",
+          "kgn497ict"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wan2420xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga2440xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga2441xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga244zreg"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga2540xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wgk244zxme"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf3e7l0s"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf3e9l0b"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf3e9l0b80"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf6b4s1px"
+        ],
+        [
+          "candy",
+          "oven",
+          "fct612x"
+        ],
+        [
+          "candy",
+          "oven",
+          "fidcx602"
+        ],
+        [
+          "candy",
+          "refrigerator",
+          "chsvn174x"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "bp410bl8g15"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "crtl78bg15"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "cs1082dbb"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "cs1082dgg115"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "cso284twmbg115"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "ey08sb8g15"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "gd49b10gc15"
+        ],
+        [
+          "haier",
+          "dishwasher",
+          "xf4a4m4pb"
+        ],
+        [
+          "haier",
+          "dishwasher",
+          "xf6c2m1px"
+        ],
+        [
+          "haier",
+          "oven",
+          "h6id23b3htb"
+        ],
+        [
+          "haier",
+          "refrigerator",
+          "hbqw5519e"
+        ],
+        [
+          "haier",
+          "refrigerator",
+          "hfr3718enmm"
+        ],
+        [
+          "haier",
+          "refrigerator",
+          "hpr5718enmb"
+        ],
+        [
+          "haier",
+          "washing machine",
+          "hw90bp14929as"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfb325hs"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfb512fp"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc287hvs"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc435fp"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc532fp"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc811fl"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb460plgb"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb499nqla"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb507pqam"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb582pfbq"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grc562hlcl"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2v3pypkp"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2x5pyny6"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2x5pyny7"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2y1hyp6j"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2y1typ6j"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2y1vyp6j"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f4v5ryp2t"
+        ],
+        [
+          "midea",
+          "dishwasher",
+          "wqp14w7633c"
+        ],
+        [
+          "midea",
+          "refrigerator",
+          "mdrd142slf01"
+        ],
+        [
+          "midea",
+          "refrigerator",
+          "mdrt134fgc50"
+        ],
+        [
+          "revolution",
+          "dishwasher",
+          "rvdw503"
+        ],
+        [
+          "revolution",
+          "dishwasher",
+          "rvdw504"
+        ],
+        [
+          "samsung",
+          "dishwasher",
+          "dw60m5050fs"
+        ],
+        [
+          "samsung",
+          "dishwasher",
+          "dw60m5070fs"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rr39c7df5s9"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt35cg5400s9ma"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt38cg6400s9ma"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt42cg6420s9"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt47cb663222"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt53dg7a10s9"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt58k7000sl"
+        ],
+        [
+          "samsung",
+          "washing machine",
+          "ww90dg5u34abmf"
+        ],
+        [
+          "samsung",
+          "washing machine",
+          "ww90dg6u34lx"
+        ],
+        [
+          "schneider",
+          "oven",
+          "fpl18bksch"
+        ],
+        [
+          "schneider",
+          "oven",
+          "fpl50bksch"
+        ],
+        [
+          "schneider",
+          "oven",
+          "fpl65bksch"
+        ],
+        [
+          "tcl",
+          "washing machine",
+          "c2110flg"
+        ],
+        [
+          "tcl",
+          "washing machine",
+          "c512flg"
+        ],
+        [
+          "tcl",
+          "washing machine",
+          "f708tlg"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "w7fhs41x"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wfc3b19x"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wfo3o33plx"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wfo3t133p65x"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wi7020pf"
+        ],
+        [
+          "whirlpool",
+          "refrigerator",
+          "wtmf836633xna"
+        ],
+        [
+          "whirlpool",
+          "washing machine",
+          "ffws7235sbna"
+        ],
+        [
+          "whirlpool",
+          "washing machine",
+          "wmta6101sna"
+        ]
+      ],
+      "priced_not_strict": 1,
+      "strict": 120,
+      "strict_identity_keys": [
+        [
+          "aeg",
+          "dishwasher",
+          "ffb73908zm"
+        ],
+        [
+          "aeg",
+          "oven",
+          "oa5ae23ab"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "aff1360vsa"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "asa47301sx"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "ass47311sx"
+        ],
+        [
+          "arthur martin",
+          "dishwasher",
+          "asz89300sx"
+        ],
+        [
+          "arthur martin",
+          "oven",
+          "azb2h00bk"
+        ],
+        [
+          "arthur martin",
+          "refrigerator",
+          "rte3400aa"
+        ],
+        [
+          "arthur martin",
+          "refrigerator",
+          "rtm4302cs"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "aw6f3844bb"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "aw6f4742ab"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "aw7f3846hs"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf1042r7sb"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf6028m6ga"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf7024d3sc"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf7024m3sb"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf7028m6ga"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf8024d3sc"
+        ],
+        [
+          "arthur martin",
+          "washing machine",
+          "awf8240sb5"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "bdfn38640xc"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "din34322"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "dvn05321b"
+        ],
+        [
+          "beko",
+          "dishwasher",
+          "dvn05321s"
+        ],
+        [
+          "beko",
+          "oven",
+          "bbie12100xd"
+        ],
+        [
+          "beko",
+          "oven",
+          "bmof45b"
+        ],
+        [
+          "beko",
+          "refrigerator",
+          "rdne710e40sxp"
+        ],
+        [
+          "beko",
+          "refrigerator",
+          "rdng491m20sxb"
+        ],
+        [
+          "beko",
+          "refrigerator",
+          "rdng551m20tsx"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "b5wft68420mg"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "bm1wfu37200bs"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "bm3wft38200bs"
+        ],
+        [
+          "beko",
+          "washing machine",
+          "wtv7513bb"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "smp6emi86q"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms45di10q"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms46nb20v"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms46ni01q"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms4emi60v"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms4hmb62t"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms4ikc62t"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "sms6emi62v"
+        ],
+        [
+          "bosch",
+          "dishwasher",
+          "smv4imx62t"
+        ],
+        [
+          "bosch",
+          "oven",
+          "hbf512bb1t"
+        ],
+        [
+          "bosch",
+          "oven",
+          "hua736ea0t"
+        ],
+        [
+          "bosch",
+          "oven",
+          "hua736er0"
+        ],
+        [
+          "bosch",
+          "refrigerator",
+          "kdn57nlem8"
+        ],
+        [
+          "bosch",
+          "refrigerator",
+          "kgn497ict"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wan2420xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga2440xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga2441xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga244zreg"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wga2540xme"
+        ],
+        [
+          "bosch",
+          "washing machine",
+          "wgk244zxme"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf3e7l0s"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf3e9l0b80"
+        ],
+        [
+          "candy",
+          "dishwasher",
+          "cf6b4s1px"
+        ],
+        [
+          "candy",
+          "oven",
+          "fct612x"
+        ],
+        [
+          "candy",
+          "oven",
+          "fidcx602"
+        ],
+        [
+          "candy",
+          "refrigerator",
+          "chsvn174x"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "bp410bl8g15"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "crtl78bg15"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "cs1082dbb"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "cs1082dgg115"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "cso284twmbg115"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "ey08sb8g15"
+        ],
+        [
+          "candy",
+          "washing machine",
+          "gd49b10gc15"
+        ],
+        [
+          "haier",
+          "dishwasher",
+          "xf4a4m4pb"
+        ],
+        [
+          "haier",
+          "dishwasher",
+          "xf6c2m1px"
+        ],
+        [
+          "haier",
+          "oven",
+          "h6id23b3htb"
+        ],
+        [
+          "haier",
+          "refrigerator",
+          "hbqw5519e"
+        ],
+        [
+          "haier",
+          "refrigerator",
+          "hfr3718enmm"
+        ],
+        [
+          "haier",
+          "refrigerator",
+          "hpr5718enmb"
+        ],
+        [
+          "haier",
+          "washing machine",
+          "hw90bp14929as"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfb325hs"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfb512fp"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc287hvs"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc435fp"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc532fp"
+        ],
+        [
+          "lg",
+          "dishwasher",
+          "dfc811fl"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb460plgb"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb499nqla"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb507pqam"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grb582pfbq"
+        ],
+        [
+          "lg",
+          "refrigerator",
+          "grc562hlcl"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2v3pypkp"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2x5pyny6"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2x5pyny7"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2y1hyp6j"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2y1typ6j"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f2y1vyp6j"
+        ],
+        [
+          "lg",
+          "washing machine",
+          "f4v5ryp2t"
+        ],
+        [
+          "midea",
+          "dishwasher",
+          "wqp14w7633c"
+        ],
+        [
+          "midea",
+          "refrigerator",
+          "mdrd142slf01"
+        ],
+        [
+          "midea",
+          "refrigerator",
+          "mdrt134fgc50"
+        ],
+        [
+          "revolution",
+          "dishwasher",
+          "rvdw503"
+        ],
+        [
+          "revolution",
+          "dishwasher",
+          "rvdw504"
+        ],
+        [
+          "samsung",
+          "dishwasher",
+          "dw60m5050fs"
+        ],
+        [
+          "samsung",
+          "dishwasher",
+          "dw60m5070fs"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rr39c7df5s9"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt35cg5400s9ma"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt38cg6400s9ma"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt42cg6420s9"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt47cb663222"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt53dg7a10s9"
+        ],
+        [
+          "samsung",
+          "refrigerator",
+          "rt58k7000sl"
+        ],
+        [
+          "samsung",
+          "washing machine",
+          "ww90dg5u34abmf"
+        ],
+        [
+          "samsung",
+          "washing machine",
+          "ww90dg6u34lx"
+        ],
+        [
+          "schneider",
+          "oven",
+          "fpl18bksch"
+        ],
+        [
+          "schneider",
+          "oven",
+          "fpl50bksch"
+        ],
+        [
+          "schneider",
+          "oven",
+          "fpl65bksch"
+        ],
+        [
+          "tcl",
+          "washing machine",
+          "c2110flg"
+        ],
+        [
+          "tcl",
+          "washing machine",
+          "c512flg"
+        ],
+        [
+          "tcl",
+          "washing machine",
+          "f708tlg"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "w7fhs41x"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wfc3b19x"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wfo3o33plx"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wfo3t133p65x"
+        ],
+        [
+          "whirlpool",
+          "dishwasher",
+          "wi7020pf"
+        ],
+        [
+          "whirlpool",
+          "refrigerator",
+          "wtmf836633xna"
+        ],
+        [
+          "whirlpool",
+          "washing machine",
+          "ffws7235sbna"
+        ],
+        [
+          "whirlpool",
+          "washing machine",
+          "wmta6101sna"
+        ]
+      ]
+    },
+    "run14_recovered": {
+      "full_file_error": "invalid confirmation /home/bld/Courses_Vault/40-Data-and-Databases/Data-Science/project/data/processed/matching_review_needed_20261211/confirmed_annotations_merged.csv:2: pair must contain two distinct eligible retailer listings",
+      "full_file_gate": "FAIL",
+      "gate_passing_groups": 0,
+      "loose": 0,
+      "loose_identity_keys": [],
+      "loose_unpriced": 0,
+      "priced": 0,
+      "priced_identity_keys": [],
+      "priced_not_strict": 0,
+      "strict": 0,
+      "strict_identity_keys": []
+    }
+  },
+  "existing_gap_queue": {
+    "composition": {
+      "already_gate_passing_identity_expanded_membership": 60,
+      "fresh_clean_strict_review_candidate": 88,
+      "fresh_salvage_strict_subgroup_review_candidate": 16,
+      "no_clean_strict_candidate_on_run13": 22
+    },
+    "distinct_normalized_identities": 186,
+    "queue_pairs": 524,
+    "queue_products": 186
+  },
+  "generated_at": "2026-12-15",
+  "interpretation": "No independent confirmations were manufactured. Structural candidates require independent review.",
+  "proposal_reconciliation": {
+    "assistant_batch_pair_rows": 23519,
+    "assistant_positive_exact_reference_pairs": 652,
+    "incremental_identities": 0,
+    "interpretation": "Assistant-generated review proposals only. Pair counts do not add confirmed products.",
+    "pair_sets_equal": true,
+    "positive_exact_proposals_missing_from_sheet": [],
+    "run13": {
+      "distinct_retained_same_key_identities": 356,
+      "distinct_same_key_identities_outside_retained_funnel": 0,
+      "eligible_same_retained_identity_compatible_pair": 625,
+      "eligible_same_retained_identity_conflicting_pair": 16,
+      "incremental_retained_identities": 0,
+      "member_not_eligible": 11
+    },
+    "run14_recovered": {
+      "distinct_retained_same_key_identities": 321,
+      "distinct_same_key_identities_outside_retained_funnel": 0,
+      "eligible_same_retained_identity_compatible_pair": 512,
+      "eligible_same_retained_identity_conflicting_pair": 16,
+      "incremental_retained_identities": 0,
+      "member_not_eligible": 124
+    },
+    "sheet_pairs": 652,
+    "sheet_pairs_missing_from_positive_exact_proposals": []
+  },
+  "provenance": {
+    "assistant_proposal_csv_sha256": "5dd85d6b62dc597ddcfd2942640644521b223eedc7fe52b3ecc2dc0c96cc18ad",
+    "exact_reference_sheet_sha256": "f5f9477e0ea4c78b1a9e18918ec7cdeb0a74758371a80bcaaf23b9902f15812a",
+    "read_only_database": true,
+    "run13_db": {
+      "path": "/home/bld/Courses_Vault/40-Data-and-Databases/Data-Science/project/data/processed/catalog_expanded_run13.sqlite",
+      "sha256": "f7fe97c34f107d8e0c336a7ae47fba13a140bae29c8085a33f7f89fad639f569"
+    },
+    "run14_recovered_db": {
+      "path": "/tmp/run14_recovered_18c3afd.sqlite",
+      "recovered_from_git_commit": "18c3afdb8057f2951633743ee960b7c2924962e4",
+      "sha256": "edfc53a701e33bf6eeda1dbe64c78a9d7112946dfc24d536cfaff8725ac2bd16"
+    }
+  },
+  "report_type": "offline_structural_feasibility_audit",
+  "review_workload": {
+    "candidate_status": "unconfirmed structural review opportunities",
+    "exhaustive_cross_retailer_pairs": 194,
+    "minimum_edges_per_identity": "n-1 edges for n chosen members; all pairwise variants still require inspection",
+    "minimum_spanning_positive_edges": 145,
+    "review_rows_all_annotation_fields_blank": true,
+    "unresolved_strict_identities": 104
+  },
+  "snapshots": {
+    "run13": {
+      "catalog_summary_hash": "42de1636ca546e27c0c2df6236f4bf9e88b65ff02b6264ab11d747585351118e",
+      "coverage": {
+        "accepted_gate_passing": {
+          "full_file_error": "",
+          "full_file_gate": "PASS",
+          "gate_passing_groups": 121,
+          "loose": 121,
+          "loose_identity_keys": [
+            [
+              "aeg",
+              "dishwasher",
+              "ffb73908zm"
+            ],
+            [
+              "aeg",
+              "oven",
+              "oa5ae23ab"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "aff1360vsa"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "asa47301sx"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "ass47311sx"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "asz89300sx"
+            ],
+            [
+              "arthur martin",
+              "oven",
+              "azb2h00bk"
+            ],
+            [
+              "arthur martin",
+              "refrigerator",
+              "rte3400aa"
+            ],
+            [
+              "arthur martin",
+              "refrigerator",
+              "rtm4302cs"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "aw6f3844bb"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "aw6f4742ab"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "aw7f3846hs"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf1042r7sb"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf6028m6ga"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf7024d3sc"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf7024m3sb"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf7028m6ga"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf8024d3sc"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf8240sb5"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "bdfn38640xc"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "din34322"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "dvn05321b"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "dvn05321s"
+            ],
+            [
+              "beko",
+              "oven",
+              "bbie12100xd"
+            ],
+            [
+              "beko",
+              "oven",
+              "bmof45b"
+            ],
+            [
+              "beko",
+              "refrigerator",
+              "rdne710e40sxp"
+            ],
+            [
+              "beko",
+              "refrigerator",
+              "rdng491m20sxb"
+            ],
+            [
+              "beko",
+              "refrigerator",
+              "rdng551m20tsx"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "b5wft68420mg"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "bm1wfu37200bs"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "bm3wft38200bs"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "wtv7513bb"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "smp6emi86q"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms45di10q"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms46nb20v"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms46ni01q"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms4emi60v"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms4hmb62t"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms4ikc62t"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms6emi62v"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "smv4imx62t"
+            ],
+            [
+              "bosch",
+              "oven",
+              "hbf512bb1t"
+            ],
+            [
+              "bosch",
+              "oven",
+              "hua736ea0t"
+            ],
+            [
+              "bosch",
+              "oven",
+              "hua736er0"
+            ],
+            [
+              "bosch",
+              "refrigerator",
+              "kdn57nlem8"
+            ],
+            [
+              "bosch",
+              "refrigerator",
+              "kgn497ict"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wan2420xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga2440xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga2441xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga244zreg"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga2540xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wgk244zxme"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf3e7l0s"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf3e9l0b"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf3e9l0b80"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf6b4s1px"
+            ],
+            [
+              "candy",
+              "oven",
+              "fct612x"
+            ],
+            [
+              "candy",
+              "oven",
+              "fidcx602"
+            ],
+            [
+              "candy",
+              "refrigerator",
+              "chsvn174x"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "bp410bl8g15"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "crtl78bg15"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "cs1082dbb"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "cs1082dgg115"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "cso284twmbg115"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "ey08sb8g15"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "gd49b10gc15"
+            ],
+            [
+              "haier",
+              "dishwasher",
+              "xf4a4m4pb"
+            ],
+            [
+              "haier",
+              "dishwasher",
+              "xf6c2m1px"
+            ],
+            [
+              "haier",
+              "oven",
+              "h6id23b3htb"
+            ],
+            [
+              "haier",
+              "refrigerator",
+              "hbqw5519e"
+            ],
+            [
+              "haier",
+              "refrigerator",
+              "hfr3718enmm"
+            ],
+            [
+              "haier",
+              "refrigerator",
+              "hpr5718enmb"
+            ],
+            [
+              "haier",
+              "washing machine",
+              "hw90bp14929as"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfb325hs"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfb512fp"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc287hvs"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc435fp"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc532fp"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc811fl"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb460plgb"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb499nqla"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb507pqam"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb582pfbq"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grc562hlcl"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2v3pypkp"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2x5pyny6"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2x5pyny7"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2y1hyp6j"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2y1typ6j"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2y1vyp6j"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f4v5ryp2t"
+            ],
+            [
+              "midea",
+              "dishwasher",
+              "wqp14w7633c"
+            ],
+            [
+              "midea",
+              "refrigerator",
+              "mdrd142slf01"
+            ],
+            [
+              "midea",
+              "refrigerator",
+              "mdrt134fgc50"
+            ],
+            [
+              "revolution",
+              "dishwasher",
+              "rvdw503"
+            ],
+            [
+              "revolution",
+              "dishwasher",
+              "rvdw504"
+            ],
+            [
+              "samsung",
+              "dishwasher",
+              "dw60m5050fs"
+            ],
+            [
+              "samsung",
+              "dishwasher",
+              "dw60m5070fs"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rr39c7df5s9"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt35cg5400s9ma"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt38cg6400s9ma"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt42cg6420s9"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt47cb663222"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt53dg7a10s9"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt58k7000sl"
+            ],
+            [
+              "samsung",
+              "washing machine",
+              "ww90dg5u34abmf"
+            ],
+            [
+              "samsung",
+              "washing machine",
+              "ww90dg6u34lx"
+            ],
+            [
+              "schneider",
+              "oven",
+              "fpl18bksch"
+            ],
+            [
+              "schneider",
+              "oven",
+              "fpl50bksch"
+            ],
+            [
+              "schneider",
+              "oven",
+              "fpl65bksch"
+            ],
+            [
+              "tcl",
+              "washing machine",
+              "c2110flg"
+            ],
+            [
+              "tcl",
+              "washing machine",
+              "c512flg"
+            ],
+            [
+              "tcl",
+              "washing machine",
+              "f708tlg"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "w7fhs41x"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wfc3b19x"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wfo3o33plx"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wfo3t133p65x"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wi7020pf"
+            ],
+            [
+              "whirlpool",
+              "refrigerator",
+              "wtmf836633xna"
+            ],
+            [
+              "whirlpool",
+              "washing machine",
+              "ffws7235sbna"
+            ],
+            [
+              "whirlpool",
+              "washing machine",
+              "wmta6101sna"
+            ]
+          ],
+          "loose_unpriced": 0,
+          "priced": 121,
+          "priced_identity_keys": [
+            [
+              "aeg",
+              "dishwasher",
+              "ffb73908zm"
+            ],
+            [
+              "aeg",
+              "oven",
+              "oa5ae23ab"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "aff1360vsa"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "asa47301sx"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "ass47311sx"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "asz89300sx"
+            ],
+            [
+              "arthur martin",
+              "oven",
+              "azb2h00bk"
+            ],
+            [
+              "arthur martin",
+              "refrigerator",
+              "rte3400aa"
+            ],
+            [
+              "arthur martin",
+              "refrigerator",
+              "rtm4302cs"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "aw6f3844bb"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "aw6f4742ab"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "aw7f3846hs"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf1042r7sb"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf6028m6ga"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf7024d3sc"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf7024m3sb"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf7028m6ga"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf8024d3sc"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf8240sb5"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "bdfn38640xc"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "din34322"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "dvn05321b"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "dvn05321s"
+            ],
+            [
+              "beko",
+              "oven",
+              "bbie12100xd"
+            ],
+            [
+              "beko",
+              "oven",
+              "bmof45b"
+            ],
+            [
+              "beko",
+              "refrigerator",
+              "rdne710e40sxp"
+            ],
+            [
+              "beko",
+              "refrigerator",
+              "rdng491m20sxb"
+            ],
+            [
+              "beko",
+              "refrigerator",
+              "rdng551m20tsx"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "b5wft68420mg"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "bm1wfu37200bs"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "bm3wft38200bs"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "wtv7513bb"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "smp6emi86q"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms45di10q"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms46nb20v"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms46ni01q"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms4emi60v"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms4hmb62t"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms4ikc62t"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms6emi62v"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "smv4imx62t"
+            ],
+            [
+              "bosch",
+              "oven",
+              "hbf512bb1t"
+            ],
+            [
+              "bosch",
+              "oven",
+              "hua736ea0t"
+            ],
+            [
+              "bosch",
+              "oven",
+              "hua736er0"
+            ],
+            [
+              "bosch",
+              "refrigerator",
+              "kdn57nlem8"
+            ],
+            [
+              "bosch",
+              "refrigerator",
+              "kgn497ict"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wan2420xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga2440xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga2441xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga244zreg"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga2540xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wgk244zxme"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf3e7l0s"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf3e9l0b"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf3e9l0b80"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf6b4s1px"
+            ],
+            [
+              "candy",
+              "oven",
+              "fct612x"
+            ],
+            [
+              "candy",
+              "oven",
+              "fidcx602"
+            ],
+            [
+              "candy",
+              "refrigerator",
+              "chsvn174x"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "bp410bl8g15"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "crtl78bg15"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "cs1082dbb"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "cs1082dgg115"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "cso284twmbg115"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "ey08sb8g15"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "gd49b10gc15"
+            ],
+            [
+              "haier",
+              "dishwasher",
+              "xf4a4m4pb"
+            ],
+            [
+              "haier",
+              "dishwasher",
+              "xf6c2m1px"
+            ],
+            [
+              "haier",
+              "oven",
+              "h6id23b3htb"
+            ],
+            [
+              "haier",
+              "refrigerator",
+              "hbqw5519e"
+            ],
+            [
+              "haier",
+              "refrigerator",
+              "hfr3718enmm"
+            ],
+            [
+              "haier",
+              "refrigerator",
+              "hpr5718enmb"
+            ],
+            [
+              "haier",
+              "washing machine",
+              "hw90bp14929as"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfb325hs"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfb512fp"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc287hvs"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc435fp"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc532fp"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc811fl"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb460plgb"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb499nqla"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb507pqam"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb582pfbq"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grc562hlcl"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2v3pypkp"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2x5pyny6"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2x5pyny7"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2y1hyp6j"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2y1typ6j"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2y1vyp6j"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f4v5ryp2t"
+            ],
+            [
+              "midea",
+              "dishwasher",
+              "wqp14w7633c"
+            ],
+            [
+              "midea",
+              "refrigerator",
+              "mdrd142slf01"
+            ],
+            [
+              "midea",
+              "refrigerator",
+              "mdrt134fgc50"
+            ],
+            [
+              "revolution",
+              "dishwasher",
+              "rvdw503"
+            ],
+            [
+              "revolution",
+              "dishwasher",
+              "rvdw504"
+            ],
+            [
+              "samsung",
+              "dishwasher",
+              "dw60m5050fs"
+            ],
+            [
+              "samsung",
+              "dishwasher",
+              "dw60m5070fs"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rr39c7df5s9"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt35cg5400s9ma"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt38cg6400s9ma"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt42cg6420s9"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt47cb663222"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt53dg7a10s9"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt58k7000sl"
+            ],
+            [
+              "samsung",
+              "washing machine",
+              "ww90dg5u34abmf"
+            ],
+            [
+              "samsung",
+              "washing machine",
+              "ww90dg6u34lx"
+            ],
+            [
+              "schneider",
+              "oven",
+              "fpl18bksch"
+            ],
+            [
+              "schneider",
+              "oven",
+              "fpl50bksch"
+            ],
+            [
+              "schneider",
+              "oven",
+              "fpl65bksch"
+            ],
+            [
+              "tcl",
+              "washing machine",
+              "c2110flg"
+            ],
+            [
+              "tcl",
+              "washing machine",
+              "c512flg"
+            ],
+            [
+              "tcl",
+              "washing machine",
+              "f708tlg"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "w7fhs41x"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wfc3b19x"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wfo3o33plx"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wfo3t133p65x"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wi7020pf"
+            ],
+            [
+              "whirlpool",
+              "refrigerator",
+              "wtmf836633xna"
+            ],
+            [
+              "whirlpool",
+              "washing machine",
+              "ffws7235sbna"
+            ],
+            [
+              "whirlpool",
+              "washing machine",
+              "wmta6101sna"
+            ]
+          ],
+          "priced_not_strict": 1,
+          "strict": 120,
+          "strict_identity_keys": [
+            [
+              "aeg",
+              "dishwasher",
+              "ffb73908zm"
+            ],
+            [
+              "aeg",
+              "oven",
+              "oa5ae23ab"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "aff1360vsa"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "asa47301sx"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "ass47311sx"
+            ],
+            [
+              "arthur martin",
+              "dishwasher",
+              "asz89300sx"
+            ],
+            [
+              "arthur martin",
+              "oven",
+              "azb2h00bk"
+            ],
+            [
+              "arthur martin",
+              "refrigerator",
+              "rte3400aa"
+            ],
+            [
+              "arthur martin",
+              "refrigerator",
+              "rtm4302cs"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "aw6f3844bb"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "aw6f4742ab"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "aw7f3846hs"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf1042r7sb"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf6028m6ga"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf7024d3sc"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf7024m3sb"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf7028m6ga"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf8024d3sc"
+            ],
+            [
+              "arthur martin",
+              "washing machine",
+              "awf8240sb5"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "bdfn38640xc"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "din34322"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "dvn05321b"
+            ],
+            [
+              "beko",
+              "dishwasher",
+              "dvn05321s"
+            ],
+            [
+              "beko",
+              "oven",
+              "bbie12100xd"
+            ],
+            [
+              "beko",
+              "oven",
+              "bmof45b"
+            ],
+            [
+              "beko",
+              "refrigerator",
+              "rdne710e40sxp"
+            ],
+            [
+              "beko",
+              "refrigerator",
+              "rdng491m20sxb"
+            ],
+            [
+              "beko",
+              "refrigerator",
+              "rdng551m20tsx"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "b5wft68420mg"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "bm1wfu37200bs"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "bm3wft38200bs"
+            ],
+            [
+              "beko",
+              "washing machine",
+              "wtv7513bb"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "smp6emi86q"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms45di10q"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms46nb20v"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms46ni01q"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms4emi60v"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms4hmb62t"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms4ikc62t"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "sms6emi62v"
+            ],
+            [
+              "bosch",
+              "dishwasher",
+              "smv4imx62t"
+            ],
+            [
+              "bosch",
+              "oven",
+              "hbf512bb1t"
+            ],
+            [
+              "bosch",
+              "oven",
+              "hua736ea0t"
+            ],
+            [
+              "bosch",
+              "oven",
+              "hua736er0"
+            ],
+            [
+              "bosch",
+              "refrigerator",
+              "kdn57nlem8"
+            ],
+            [
+              "bosch",
+              "refrigerator",
+              "kgn497ict"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wan2420xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga2440xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga2441xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga244zreg"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wga2540xme"
+            ],
+            [
+              "bosch",
+              "washing machine",
+              "wgk244zxme"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf3e7l0s"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf3e9l0b80"
+            ],
+            [
+              "candy",
+              "dishwasher",
+              "cf6b4s1px"
+            ],
+            [
+              "candy",
+              "oven",
+              "fct612x"
+            ],
+            [
+              "candy",
+              "oven",
+              "fidcx602"
+            ],
+            [
+              "candy",
+              "refrigerator",
+              "chsvn174x"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "bp410bl8g15"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "crtl78bg15"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "cs1082dbb"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "cs1082dgg115"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "cso284twmbg115"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "ey08sb8g15"
+            ],
+            [
+              "candy",
+              "washing machine",
+              "gd49b10gc15"
+            ],
+            [
+              "haier",
+              "dishwasher",
+              "xf4a4m4pb"
+            ],
+            [
+              "haier",
+              "dishwasher",
+              "xf6c2m1px"
+            ],
+            [
+              "haier",
+              "oven",
+              "h6id23b3htb"
+            ],
+            [
+              "haier",
+              "refrigerator",
+              "hbqw5519e"
+            ],
+            [
+              "haier",
+              "refrigerator",
+              "hfr3718enmm"
+            ],
+            [
+              "haier",
+              "refrigerator",
+              "hpr5718enmb"
+            ],
+            [
+              "haier",
+              "washing machine",
+              "hw90bp14929as"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfb325hs"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfb512fp"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc287hvs"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc435fp"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc532fp"
+            ],
+            [
+              "lg",
+              "dishwasher",
+              "dfc811fl"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb460plgb"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb499nqla"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb507pqam"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grb582pfbq"
+            ],
+            [
+              "lg",
+              "refrigerator",
+              "grc562hlcl"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2v3pypkp"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2x5pyny6"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2x5pyny7"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2y1hyp6j"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2y1typ6j"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f2y1vyp6j"
+            ],
+            [
+              "lg",
+              "washing machine",
+              "f4v5ryp2t"
+            ],
+            [
+              "midea",
+              "dishwasher",
+              "wqp14w7633c"
+            ],
+            [
+              "midea",
+              "refrigerator",
+              "mdrd142slf01"
+            ],
+            [
+              "midea",
+              "refrigerator",
+              "mdrt134fgc50"
+            ],
+            [
+              "revolution",
+              "dishwasher",
+              "rvdw503"
+            ],
+            [
+              "revolution",
+              "dishwasher",
+              "rvdw504"
+            ],
+            [
+              "samsung",
+              "dishwasher",
+              "dw60m5050fs"
+            ],
+            [
+              "samsung",
+              "dishwasher",
+              "dw60m5070fs"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rr39c7df5s9"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt35cg5400s9ma"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt38cg6400s9ma"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt42cg6420s9"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt47cb663222"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt53dg7a10s9"
+            ],
+            [
+              "samsung",
+              "refrigerator",
+              "rt58k7000sl"
+            ],
+            [
+              "samsung",
+              "washing machine",
+              "ww90dg5u34abmf"
+            ],
+            [
+              "samsung",
+              "washing machine",
+              "ww90dg6u34lx"
+            ],
+            [
+              "schneider",
+              "oven",
+              "fpl18bksch"
+            ],
+            [
+              "schneider",
+              "oven",
+              "fpl50bksch"
+            ],
+            [
+              "schneider",
+              "oven",
+              "fpl65bksch"
+            ],
+            [
+              "tcl",
+              "washing machine",
+              "c2110flg"
+            ],
+            [
+              "tcl",
+              "washing machine",
+              "c512flg"
+            ],
+            [
+              "tcl",
+              "washing machine",
+              "f708tlg"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "w7fhs41x"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wfc3b19x"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wfo3o33plx"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wfo3t133p65x"
+            ],
+            [
+              "whirlpool",
+              "dishwasher",
+              "wi7020pf"
+            ],
+            [
+              "whirlpool",
+              "refrigerator",
+              "wtmf836633xna"
+            ],
+            [
+              "whirlpool",
+              "washing machine",
+              "ffws7235sbna"
+            ],
+            [
+              "whirlpool",
+              "washing machine",
+              "wmta6101sna"
+            ]
+          ]
+        },
+        "accepted_membership_preserving_ceiling_existence": 224,
+        "accepted_membership_preserving_ceiling_tie_selected": 221,
+        "accepted_membership_preserving_loose_existence": 372,
+        "accepted_membership_preserving_priced_existence": 226,
+        "accepted_membership_preserving_priced_tie_selected": 223,
+        "accepted_strict_clean_parent_identities": 107,
+        "accepted_strict_salvage_parent_identities": 13,
+        "clean_groups": 329,
+        "clean_loose": 329,
+        "clean_priced": 197,
+        "clean_strict": 195,
+        "contradictory_groups": 77,
+        "fresh_clean_strict_identities": 88,
+        "fresh_salvage_strict_existence_identities": 16,
+        "fresh_salvage_strict_tie_selected_identities": 13,
+        "fresh_strict_opportunities_existence": 104,
+        "fresh_strict_opportunities_tie_selected": 101,
+        "identity_set_counts": {
+          "accepted_strict_with_existence_membership": 120,
+          "accepted_strict_with_tie_structural_membership": 117,
+          "fresh_clean_strict": 88,
+          "fresh_salvage_strict_existence": 16,
+          "fresh_salvage_strict_tie_selected": 13
+        },
+        "loose_ceiling": {
+          "existence": 372
+        },
+        "priced_ceiling": {
+          "existence": 226,
+          "tie_selected": 220
+        },
+        "salvage": {
+          "identity": 43,
+          "priced": 29,
+          "strict": 29,
+          "tie_identity": 43,
+          "tie_priced": 23,
+          "tie_strict": 23
+        },
+        "strict_ceiling": {
+          "existence": 224,
+          "tie_selected": 218
+        }
+      },
+      "db_hash": "f7fe97c34f107d8e0c336a7ae47fba13a140bae29c8085a33f7f89fad639f569",
+      "funnel": {
+        "after_allowed_category_multiretailer_groups": 406,
+        "after_brand_conflict_multiretailer_groups": 406,
+        "allowed_category_complete_key_listings": 2074,
+        "clean_multi_retailer_groups": 329,
+        "complete_key_buckets_before_export_filters": 1473,
+        "complete_key_eligible_listings": 2074,
+        "contradictory_multi_retailer_groups": 77,
+        "eligible_listings": 2292,
+        "no_brand_conflict_complete_key_listings": 2072,
+        "positive_price_listing_count": 1496,
+        "provisional_multiretailer_groups": 406,
+        "retained_multiretailer_groups": 406,
+        "retained_single_retailer_identity_count": 1007,
+        "retained_single_retailer_priced_identity_count": 635,
+        "retained_single_retailer_usable_identity_count": 621,
+        "scoped_listings": 3165,
+        "usable_priced_listing_count": 1480,
+        "valid_reference_complete_key_listings": 2014
+      },
+      "overlap_summary_hash": "92f9e48d20ba19aaa987ee034a32a4e61881c22d0100b80d5f0867186b7bfb2a",
+      "parent_blocking_flag_counts_distinct_groups": {
+        "capacity_ambiguous": 10,
+        "capacity_conflict": 39,
+        "edition_conflict": 2,
+        "finish_conflict": 37,
+        "spin_speed_conflict": 1
+      },
+      "quality_quarantine_reasons": {
+        "ValueError: explicit tax-exclusive offer; TTC comparability unresolved": 22,
+        "ValueError: latest observation failed; no older observation fallback (HTTP 404)": 1,
+        "ValueError: primary evidence raw_model disagrees with listing identity": 6,
+        "ValueError: primary evidence raw_title disagrees with listing identity": 1,
+        "ValueError: raw metadata timestamp differs from latest observation/collection timestamp": 566
+      }
+    },
+    "run14_recovered": {
+      "catalog_summary_hash": "82c0a3dcf53e061b72201751d3a4a2da442b0f9f04746398475246a207d5899a",
+      "coverage": {
+        "accepted_gate_passing": {
+          "full_file_error": "invalid confirmation /home/bld/Courses_Vault/40-Data-and-Databases/Data-Science/project/data/processed/matching_review_needed_20261211/confirmed_annotations_merged.csv:2: pair must contain two distinct eligible retailer listings",
+          "full_file_gate": "FAIL",
+          "gate_passing_groups": 0,
+          "loose": 0,
+          "loose_identity_keys": [],
+          "loose_unpriced": 0,
+          "priced": 0,
+          "priced_identity_keys": [],
+          "priced_not_strict": 0,
+          "strict": 0,
+          "strict_identity_keys": []
+        },
+        "accepted_membership_preserving_ceiling_existence": 183,
+        "accepted_membership_preserving_ceiling_tie_selected": 179,
+        "accepted_membership_preserving_loose_existence": 335,
+        "accepted_membership_preserving_priced_existence": 183,
+        "accepted_membership_preserving_priced_tie_selected": 179,
+        "accepted_strict_clean_parent_identities": 0,
+        "accepted_strict_salvage_parent_identities": 0,
+        "clean_groups": 301,
+        "clean_loose": 301,
+        "clean_priced": 163,
+        "clean_strict": 163,
+        "contradictory_groups": 68,
+        "fresh_clean_strict_identities": 163,
+        "fresh_salvage_strict_existence_identities": 20,
+        "fresh_salvage_strict_tie_selected_identities": 16,
+        "fresh_strict_opportunities_existence": 183,
+        "fresh_strict_opportunities_tie_selected": 179,
+        "identity_set_counts": {
+          "accepted_strict_with_existence_membership": 0,
+          "accepted_strict_with_tie_structural_membership": 0,
+          "fresh_clean_strict": 163,
+          "fresh_salvage_strict_existence": 20,
+          "fresh_salvage_strict_tie_selected": 16
+        },
+        "loose_ceiling": {
+          "existence": 335
+        },
+        "priced_ceiling": {
+          "existence": 183,
+          "tie_selected": 179
+        },
+        "salvage": {
+          "identity": 34,
+          "priced": 20,
+          "strict": 20,
+          "tie_identity": 34,
+          "tie_priced": 16,
+          "tie_strict": 16
+        },
+        "strict_ceiling": {
+          "existence": 183,
+          "tie_selected": 179
+        }
+      },
+      "db_hash": "edfc53a701e33bf6eeda1dbe64c78a9d7112946dfc24d536cfaff8725ac2bd16",
+      "funnel": {
+        "after_allowed_category_multiretailer_groups": 371,
+        "after_brand_conflict_multiretailer_groups": 371,
+        "allowed_category_complete_key_listings": 1969,
+        "clean_multi_retailer_groups": 301,
+        "complete_key_buckets_before_export_filters": 1449,
+        "complete_key_eligible_listings": 1969,
+        "contradictory_multi_retailer_groups": 68,
+        "eligible_listings": 2095,
+        "no_brand_conflict_complete_key_listings": 1967,
+        "positive_price_listing_count": 1326,
+        "provisional_multiretailer_groups": 371,
+        "retained_multiretailer_groups": 369,
+        "retained_single_retailer_identity_count": 997,
+        "retained_single_retailer_priced_identity_count": 620,
+        "retained_single_retailer_usable_identity_count": 605,
+        "scoped_listings": 3165,
+        "usable_priced_listing_count": 1311,
+        "valid_reference_complete_key_listings": 1884
+      },
+      "overlap_summary_hash": "d6a1174e5109c18db3e7e3f66538809561cbc747c28963578a31be2001c9c203",
+      "parent_blocking_flag_counts_distinct_groups": {
+        "capacity_ambiguous": 10,
+        "capacity_conflict": 31,
+        "edition_conflict": 2,
+        "finish_conflict": 34,
+        "spin_speed_conflict": 1
+      },
+      "quality_quarantine_reasons": {
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/digitronics/2026-12-13/140634_4ce64825da3a499fa6c6c4d6556aad49.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/digitronics/2026-12-13/154236_3d625d6f4af1450db98f26723678ee26.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electro_bousfiha/2026-12-13/154239_b9e7c62e462447428d30e85454a3ebdc.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electro_bousfiha/2026-12-13/154242_d5c1d9a519094b3ea72884b28373fd3b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electro_bousfiha/2026-12-13/154245_70527fa63d3b4230b9f621e6d7e02d2a.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electro_bousfiha/2026-12-13/154255_a1661fd3ec634d3fbe0758a537520da5.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electro_bousfiha/2026-12-13/154258_e822eecb528e4b2a9a3494210178bd8a.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electro_bousfiha/2026-12-13/154301_efd69f3195c541ab8558a8b11a79b8a1.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electro_bousfiha/2026-12-13/154304_e27cef3f0f9c4ce485dd85313b5ecdfa.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electro_bousfiha/2026-12-13/154307_cf056d58f32c4d32bcf31d4158d93b88.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113536574.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113547467.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113558448.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113603777.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113609158.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113614610.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113619933.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113625263.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113646640.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113652106.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113657470.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113702838.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113708167.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113713524.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113718828.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113724224.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113729616.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113734932.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113740241.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113745531.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113750831.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113756239.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113801563.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113807033.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113812357.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113817657.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113822958.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113828292.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113833681.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113838993.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113844373.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113849758.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113855075.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113900369.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroclub/2026-12-12/113905679.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140635_bf57a9713aeb485f9700f78d18134472.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140637_210033a3700b41dc98f261407b0f80c2.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140641_c2f3b6ecce2a473eae69f471a8957f82.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140644_18615d9720964c298c3f2d7a70a8092f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140650_e217f2cc69064ea6a1316bdd152bc28e.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140653_d142abd2ef6042e4bf6b2cf5dadebf3d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140656_92babd2015b34bd3a9fb204a09e18232.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140659_75dbd02a0ec7406d95d77e184784c74f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140702_8254e455b1bf4ca0ba3013de100edcd1.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140705_6443eab2d62948149b8021ed1364f5bb.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140708_0134cba996464c2fb465671c14164c1f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140711_cd797b7909c0438b8b8468ff237c3bb2.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140715_d10f9c1be3fa4764a09703494e01f2ea.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140717_6de53e0def474f89b290213852a9333c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140720_a3c5c8f1fad947b0bdfd9d3df4ae57a2.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140723_99b2c4dc1a3b4432a7190f45629c825f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140726_622ec899af864b3d9960a8dc6c503da6.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140730_07cc98b24baa42dea812e50057638b59.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140733_4b2efc9098174cf0bddaebe4351ed639.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140736_706e2be09c7b4ee4b5f854b7e620afe1.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140739_1ae9bc3d5344424ea682bc11b829d7b9.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140742_15b2c3796ada4af7a87a5a40c3734f18.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140745_7813b37a8d2d4fb9abf3f05147d765e6.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140747_0d12cd9bc3364a2dac6762d9bfc3dde2.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140751_23c1fbb29e164ddfb4318e1967906263.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140754_bb4f127ce9df42ac886395c09fcbe099.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140756_a2657506181b45d797408398fa861293.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140759_7624c579046e4eb5957455e5c0b2d632.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140803_2e4d4a00bbd74817a0b7338e61852387.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140805_7c88c14658054fce8875b64185856eb7.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140809_0c8d2c1212744a3ea2a4a00c9ef0a5d2.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140812_b93ad08701e64a5eab8834de8bec1940.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140815_ffe160eafc4c4e24aadc3100993089b2.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140818_0cb3d61ba7934bb981c4f6738f3a18b5.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140821_177853ab2edf4635a57e90f0de213869.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140824_1d1da4192349477799e353295f447a1d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140828_a6cc9055217c4c738c4e2330864bf079.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140830_20088126cc2e43d0a8c96af5697381ad.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140833_32bcebb214ab4d3ca2280d681067e539.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140837_6c06d7a79fe6489a98614268b2e6f97b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140840_49f7a2df9f1e441497c551a09af519b5.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140843_6134a398033f43e0b1936bf21c9bccfc.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140846_4536facd6db44b6f899b99a4ef14fe65.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140849_123b527b24874b4dbcc5cada743cec41.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140852_5c4e8d86064f4e9686a7cea4178a1d3e.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140855_0121f64ab46c4db88b89d0493b852156.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140858_87cb9bf01e1d43f1bc68edec2764f27f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140901_d9b60f1bacea421c9e652dd6a3f7c353.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140904_398d9a00a78148f0bfdd4f5977b05b05.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140907_ab9ee37fcc744fb2a656f1296a593c62.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140910_3742bde43bf3474a952071f3c6b6d1ef.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140913_09104a4c4a8540db98429d05ba55dc87.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140916_ed79ba75afc24ca282b3c655dc78a361.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140919_93f1cebe4ce4466886314d715568dccb.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140923_06364f10048f4badb57db9891bec9cec.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140925_84a2cf4ed77a4889ba88e314b15b116c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140929_685e1758bd5a4c5eb031664f05758e90.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140932_aa0368d659ed487b90806b28f01b612f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140935_bee5948b72e849af91146e8a423d8488.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140938_4ca41c1909d74ab1a0859f3d45bd9e11.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140941_6b6e88d9e85d49c68d60da20f8a34d7f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140944_64edda8dbef04f9d856656e16acecb36.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140947_27ee55f70ae34eb081618f0342ea627e.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140950_56b04e990bc046f9bbb3217eb8dbbba3.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140953_e85def9fecdb4731b71fb4a79011dc73.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140956_fc36f2e9c2d042fdbf7948046b79d3c8.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/140958_e05ef73e253a47afa792a97a36d15524.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/141002_1d2f899b5e254e5b85a43e7b626200c8.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/141004_0e6a02b185974c43b86733b96e5dff3d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/141008_83d421e8a8d64a9d815e08180f936d3a.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/141011_210f9453e8594288b0a9e5558924f695.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/141014_0b18176fa8e1426e922991ddb54d20de.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/141017_0826adeff7774d2ca8cf9718396df136.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/141020_9aae8179633943c3aa4f933fc2ab87e3.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/141023_957c0abb898a4942a25c8aab7cd4fb67.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154239_c389331f3eb94d77995ca18bdd474fe5.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154242_f1736b0541344e11aa17719c7ff9bff5.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154245_0668c2bbff32488b8bef36b2b0b91368.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154248_5424a1d700ea4261be008dc1122d4bea.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154251_0fdc6a85ed5c4ae390330abd74ba20a6.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154254_4c168553705c4c42934a95239955242d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154257_bcd45055872f4fd7a5093ce596cf2f97.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154300_6014990df9064c5ab2df5ea31377fcbc.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154303_90265e552ccb45cc9a04cd5b8cb9c99e.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154306_e23ae6e4311a4d23a316c323ca191eda.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154309_8988b56a48764bbdace44ca98af5be98.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154312_23fceebead864b77b5cbdf6c0d666ca6.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154315_030d98832ac94f63afc5c8e9ddfd13fb.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154318_ced4621fcfc5450f8fd9b51a26c5a84f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154321_f585d74bf7544019856a7720015f1753.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154324_7a7afb11b50d4c9ca25e4a2884438bf3.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154327_d9805a3f13bb47f3a2a426082f008af1.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154330_c0017b007ec24b5391746f0437d28882.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154334_4473b2a08f814756a9db8fc70600017b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154337_a41702dc8f6746b6a9377087d14f8cf4.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154340_f18e3413fe4f48b58c7c086c6f228d41.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154343_22ecc391feab4b389a10de34c80e7566.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154346_537b609cc55144458007125a85f78bcc.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154349_5b98c5f93bb44303a47b81d5780b1a8f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154352_47a7dcc8a1fd4acbae3a62b9ec4e7774.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154355_229a0285d9154b17852b9b24e3813f28.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154358_0ca26dca9b994b4cbcac757a5e817b86.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154401_8cf32bb99763428b8adfeb01e74795cb.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154404_b4fc4ee6bb134f219665f9b1c0bb04f6.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154407_2e6d8eaafc2040ab957213ca3463f08b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154410_7650d37634f54867ae228acf69e4afef.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154413_8aab433870ea413c9a314caacf7be14a.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154416_326ad23fe047413290d4041c7670efa6.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154419_2f9e8894490a4dfa9df8c679c5853631.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154422_c80b5db61a264de98a4a1f728844e8fa.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154425_3fe64cc25d61423989b018f340c4cf73.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154428_8799695817b24a22bb07e49e990007aa.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154431_c3e21b854d7e4ea4b4f6259b2b45806e.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154435_1038041e260e4bd997c506117da14fd1.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154438_7f0541883d8e4c53886a08139b49d788.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154441_d612188103c744039b698806fa9df4df.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154444_5b8c97aa491541eea077fd6a1859f79d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154447_69db2b1292774a9789eb2ddc830c4145.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154450_d696f185c184426685791c72f9f2c79a.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154453_14fa63b467bc456f9b69496b7d9e35fd.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromall/2026-12-13/154456_d631002c9b8a44ca9fef617c97e4bc52.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/140638_0a110bab4f9e4a00a440a2cf230ce51b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/140642_c11340068cb94fa5b688b5bd02332849.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/140647_433b9f066f8d4e5ca6e64c84d8209545.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154236_f9365521aeda43eb9e0b62d56e79804b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154241_6399f2f1014c4d76944a9b6d171071a7.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154246_38a7e0b1235f4486af773439e84daa30.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154251_cb6b1de27f0c46209b50a14b03a4360d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154301_512b8c7ace2145db8cf5792fe8fba70a.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154306_d14db1ab696643d58ad270dc588168bd.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154311_5eb9a5fc91cd485793503854dcdb49a8.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154316_20bce6e3f3aa4512a032a0243540e048.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154321_70028b16a78f4cbdb36b74482010a385.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154326_fee51bbeb5c54921b4881b9b9761aacb.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154331_d8b66f934a414e948efd68d25a20cb00.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154336_4ea1f2bee5d649018b8751685488e662.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154341_5ba5294ab61540a8b7e00823bf81975b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154346_50ac2de431d64e8a9ba2f3c373ae921b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154351_cd4ab6848cf943cb92c3feec0848789c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154356_39cd189901de43f5bf1fbfb88f985914.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154401_12804d1c01474c509970010916001fb2.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154406_3ea26cf1e6e045bd9f1b56eb7858ca47.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154411_6bd5466c6cca4fb1af4a867dc14f2308.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154416_c7bdf9d52b5744e38b334d23d5f24532.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154421_4a5bf7a2a2dd4c0290f5f6f20a44061a.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154426_9d923dbff69548c5a70bdfae4b1c5278.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154431_aef5f9f607324902a8a37373cc36a9bc.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154436_a6e34ee7584c439d86a908a8dd9362ab.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154441_18b498a9acb64929932d5f457f97703e.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154446_a02fb90769ac44aba39730b92ad84b0f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154451_dea7543a9e404c619fde0dc1ce3b4084.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154456_00fa16d8bdfb41788b65cff506fb34e9.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154501_5a4570f5d47f45e9a6716ca084797c55.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154506_0975b2d7f3484ef084c7dcafeb887dfb.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154511_49c94624309d4ce6be39c98457592442.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154516_730e5aa5a8844b2fb0608cd8ea9ef163.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154521_b041ed6ae25f401b8a3ddc3eca636e4e.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154526_c7621c4948d7470db6bcf80d9cc92e2c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154531_630c7b847b89441881e95783aa2ee2f8.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154536_252e9677f9d64ec89a05f655c6198b45.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154541_3130f207abb6454d87b78b41bb172218.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154546_2afd36fbd00c499d812e947d30423149.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154551_0abbc149cf0d4d4296ac58578c7ff9c8.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154556_9c7d4d032b4045ee98dd64b886fbb330.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154601_4fd15fa65167470083d072d83137110b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154606_e6c3486872d543e38ddc27d61f717df8.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154611_3a55da0b4c3a45e98ded01ec8fc1eaf4.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154616_aea80c909bc44f3c84a4d6bb4ca3b391.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154621_5ce4d014aa6c4a048de15c6e41da7644.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154626_afdd649e4dfa4067a9b96ddef742e3be.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154631_d0ee184d095148a6adb71fa6b3a992ad.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154636_5f5fc7b3afd9468ebc74829ad04b7739.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154646_ec2e34aaba0545998493b41edccdc00e.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154651_5b65f8c14a4b4ffa9ecc03689b7f9b20.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154656_2ccc42ba59f4431289503757f85a747d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154701_ce022840e72f41569bd6869eb30107f0.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154711_fe179254bf034f6bbc52230bb99cbcde.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154716_6d49269c68224904a0aa647278e06188.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154721_621c63258c8c44849e30a7cf46a93bec.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154726_1f0bbfabc8164f9ba18fc1d82d722ff3.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154731_743cf34ca07a4c7c896a000d77344718.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154736_3d36e8e9ae6e4064bdd6231963115fef.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154741_85e6c9b2592644d29661f8c249483eed.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154746_246f6042985b498b92bd5d26c6adbd86.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154751_63f6fe60c0644db6ad8a23695cd6db24.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electromax/2026-12-13/154756_d2d2ef74ec4849b685d00820291cc30c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/140635_c882138c6825460a90a9ae3522577f9b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/140639_fcad8279df6d4597a87d5c8dbf078a30.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/140644_742f2c7ed5734b81ae6847198eca8b3d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/140649_f2888607e5894e0cbc1bdd64931944e8.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/140654_ff23f226bde9486b884aaaa0d2b6b4f3.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/140659_b631a625a8ff4628965ebb35712104eb.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154241_92395b50923349e984ff712af200f42d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154246_14506df9a28d452bbff1f6e5dbce1d86.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154251_d4b58fd4b9bf4836b58b1ad1f22268d9.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154256_3610165e68404b739fc77f620660f8da.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154301_3957b6e87cd247fd9d98e707a6620352.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154306_d9fc89211f6141109bf1df8b5a6adc3d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154311_7ac16b35b12947ac89234e5db6a222e9.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154316_160d7b8a43204f83a488508880bd2cdc.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154321_32edea8b01794e0cb6818550a72fec2d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154326_77cf68cf504d43d6a34d161f4fafdf85.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154331_b6123230588443098fc0d433a6d357c3.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154336_d83aeb34671a46eabd8338c59c35643b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154341_faf0680c572a446a9a0e17a163ee5f91.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154346_c76d75e5a6b644a393a1e83156af8e15.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154351_513d4d5b7f5743b193f001396f09d649.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154356_5f876b5c362044d5b3de35fd476812b7.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154401_d9a436cbd78d4f73af2e0529b30a1b31.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154406_3b5833d981e04f62b52832c3938aa0d7.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154411_3207fefbdc6d40dbbbab62d511f89fc7.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154416_9f97320d712344cebf0b1440accb9e1b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154421_64d3f13377b140388577937f51c5543b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154426_d724ece1fbdc4069b1500be4be9505a0.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplace/2026-12-13/154431_f7273967d5ad42c38ac030da6debe4a3.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154236_f69eba8030ed4b39ba093363248fdfc7.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154239_c31d8ebfc4254137a71ba1eca650aa56.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154242_1848315dddfc4c928282e56774b740ff.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154248_1ad4a3b524bd442297de6dd507cbcd91.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154251_035c7c5668a9423790d9fbbe3f4f2602.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154254_81bb7fa5bd53471096fc0b65b38ed556.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154257_b5abf3d170184160ad68ef0694a52d5a.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154300_063cd6f16cb04b80ba05dd61edd0f244.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154303_06e98ad0aa0343bab8c97b46bd502720.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154306_74be4c94c9974cec81fbab8f4b21b13c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154309_cc0857ff900b4390a784f16b761f34ad.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154312_a3438a1b42f04ceea549d534e8d800f7.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154315_48c4eeb0c4fa44f2af59f0cc772bebc2.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154318_b35b23f25f504257b13ff4c5b38dd988.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154322_8b4e98fc484b4d3cb4d5e3105c1e98aa.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154325_a2e8a6859c4a4211a3cfa400b5ac48d5.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154331_7b690d8215c54444ad9251d40f2dbf3c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/electroplus/2026-12-13/154334_7bed6bd0bf0147c68a1b656758294d0d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/goldvision/2026-12-13/154853374.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/goldvision/2026-12-13/154858508.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/goldvision/2026-12-13/154903643.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/goldvision/2026-12-13/154908777.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/goldvision/2026-12-13/154949852.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/goldvision/2026-12-13/154954986.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/140635_fea832294d1f4ee3a75de3e090a3ac30.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/140640_bc9e8dfae9fd4f90b5795f71a58df079.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/140644_c9fd1bee4aae4c29abdae615c86a402f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/140647_2c39da147266423ca6387343918aa9bc.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/140650_ac1bd83bfb9c40e2ae2ff30cfd2721ee.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/140653_fc613cb837ad4683bf4b1ae25da378a6.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154237_a916bd5d40e9402bba73de5ea390a439.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154240_fb4cc28a6e3e49eabe7ebab6181f84aa.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154242_2632a69847384e07b4f5fc22650030c5.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154246_7a3a99878c6c4e5cad28ded81bc083c6.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154249_58bf883a8d43412e9bf01b2f6251513b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154252_58313ccbb153485f9bda5e973bf5c4ce.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154255_10511683e3554b3faf25ecd281003b14.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154258_adaf008415034849a6519267a4322a7b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154301_9af63d0d9cc1454d80c3b2a8c94f2d41.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154304_62b3554e128941eb93fba8b983698f05.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154307_d1c238ee5d7a4dc293c9d5210f9b5691.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154310_dd2acd1e0e7a4fe2b3b76721cb491e2c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154313_e08d63049d024ff08307ba26b2647cc5.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154316_c6832c934d7b4d389b1c91a11a17eea8.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154319_a8e3ef9937d443998c7ef8a631774183.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154322_9d8702d4acd74245b53b4ce3312f9b15.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154325_d1d895c37212489c85fe0cb6f00c230b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154328_e52f480b17944b66848519244035f27a.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154331_637255549ec0401e91c5fc0e2a902fb4.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154334_ac52c87eb29145aa886ba12968244767.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154337_8e267f1641d647e78dd6ed5bb8602f77.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154340_6b4cd23522fc401fa84d5f11bbc9e08b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154343_34c964caf96b47819a3aeb3cff8814e0.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154359_2eaf04e483f942f59f9d83715bbe9717.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154402_ad667e2572744cddba5a3a67765e5348.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154405_c2fda4b64d6743af9fd291927949a761.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/switch_electro/2026-12-13/154414_b168054dc79a4232bb4d1cca55befa83.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/140636_602d3a68517045e58e63fc66848134da.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/140638_f247ce4e7556427083c8f5b85ad72abc.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/140641_686c0fcebacb40cfb3ee851916b09945.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154237_875d314f443e4c9481c1ebc2ca3b65df.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154239_30ebcfd30fed440a9c5eaf5e77b6858d.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154243_f3d9a479b0144f5ca8c02e2331756ccd.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154246_0de8c59911f840dea305e7e96874a081.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154249_3f491ed72b244cba952afba438b550cc.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154252_72f8460b7ad34ec6ad1526004976ecf1.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154255_2cec35c8cb6049f0a38025b61b78bd20.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154258_82b7cf0c9674496b9189bec70008a4b3.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154301_fa9ec5ab34894131bb5884ce378c505c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154304_29b16f4991684fde8a956a4f9a84475c.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154307_a3f1c0dec5d34cfcbc715439551b1db5.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154310_dd7bb9b2763b47b08f68fa8ef95dcf7b.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154313_95c6deb1c7d64b99b1860c180bd14c3f.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154316_4b94a35adf3d4d72b3f2504e0fd6fcc2.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154319_e83f465432b4488c8be1c4863e8b7613.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154322_4a57728c52e84180aab43682ea3e6906.html'": 1,
+        "FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/tangerois/2026-12-13/154325_a9edd922c1074d2daaac30b4716fe301.html'": 1,
+        "ValueError: explicit tax-exclusive offer; TTC comparability unresolved": 21,
+        "ValueError: latest observation failed; no older observation fallback (HTTP 200)": 1,
+        "ValueError: primary evidence raw_model disagrees with listing identity": 3,
+        "ValueError: raw metadata timestamp differs from latest observation/collection timestamp": 445
+      }
+    }
+  }
+}

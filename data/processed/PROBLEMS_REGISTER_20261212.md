@@ -224,13 +224,17 @@ Evidence key: [VERIFIED] reproduced live from DB/raw/report in this session;
   `amazon_sample_20261212.json`) — licence unspecified, US ≤2023, 0 ref
   overlap with Moroccan catalog. Model test: all scored ≈0 (correct reject).
 
-## P2-5. Verified store map thin (1 marker)
+## P2-5. Store map coverage (95 pins, 69 unresolved)
 
-- **Status:** OPEN (by design — evidence gate).
-- **Evidence [VERIFIED]:** `verified_store_locations.csv` has 1 row
-  (Electro Bousfiha Al Oulfa, official locator coords, verified=1). Brief
-  example wants stores coloured by price/stock; ours plots single marker,
-  online offers uncoloured, no physical stock data (honestly labelled).
+- **Status:** OPEN (partial coverage, tiered evidence).
+- **Evidence [VERIFIED]:** Map loads 95 stores: 1 locator marker + 2 JSON-LD
+  showrooms + 92 frozen rows from `scripts/resolve_store_coordinates.py`
+  (8 official Maps short-link markers, 10 Aswak Assalam published coordinates,
+  1 Electrounivers Store geo, 73 Photon/Nominatim address geocodes accepted
+  only with Morocco + city-field + street-token agreement). 69 candidates
+  have no verifiable coordinates and are named in the UI caption, not pinned.
+  Geocoded pins are labelled approximate in the UI. No physical price/stock
+  data. A clean checkout without ignored `data/raw/` loses official-tier pins.
 
 ## P2-6. Deadline risk on 15-day target (known deviation)
 

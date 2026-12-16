@@ -82,16 +82,17 @@ def _now_utc() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def _save_raw(raw_dir: Path, slug: str, url: str, content: bytes) -> str:
-    day_dir = raw_dir / slug / _now_utc()[:10]
+def _save_raw(raw_dir: Path, slug: str, url: str, content: bytes, collected_at_utc: str | None = None) -> str:
+    collected_at_utc = collected_at_utc or _now_utc()
+    day_dir = raw_dir / slug / collected_at_utc[:10]
     day_dir.mkdir(parents=True, exist_ok=True)
-    stamp = _now_utc()[11:19].replace(":", "") + f"{int(time.time() * 1000) % 1000:03d}"
+    stamp = collected_at_utc[11:19].replace(":", "") + f"{int(time.time() * 1000) % 1000:03d}"
     raw_path = day_dir / f"{stamp}.html"
     raw_path.write_bytes(content)
     import json as _json
     from hashlib import sha256 as _sha256
     try:
-        raw_path.with_suffix(".json").write_text(_json.dumps({"requested_url": url, "response_url": url, "status_code": 200, "collected_at_utc": _now_utc(), "sha256": _sha256(content).hexdigest()}, indent=2) + "\n", encoding="utf-8")
+        raw_path.with_suffix(".json").write_text(_json.dumps({"requested_url": url, "response_url": url, "status_code": 200, "collected_at_utc": collected_at_utc, "sha256": _sha256(content).hexdigest()}, indent=2) + "\n", encoding="utf-8")
     except OSError:
         pass
     return str(raw_path)
@@ -264,7 +265,7 @@ def _upsert_listing(db: sqlite3.Connection, listing: dict[str, Any]) -> None:
 
 
 def _upsert_observation(db: sqlite3.Connection, listing_id: str, obs: dict[str, Any]) -> None:
-    now = _now_utc()
+    collected_at_utc = obs.get("collected_at_utc") or obs["observed_at_utc"]
     obs_id = sha256(f"{listing_id}:{obs['observed_at_utc']}:{obs.get('price_mad_cents')}".encode()).hexdigest()[:24]
     db.execute(
         """
@@ -276,7 +277,7 @@ def _upsert_observation(db: sqlite3.Connection, listing_id: str, obs: dict[str, 
         ON CONFLICT(listing_id, observed_at_utc) DO NOTHING
         """,
         (obs_id, listing_id, obs["observed_at_utc"], obs.get("price_mad_cents"),
-         obs["availability_status"], obs["source_url"], obs.get("raw_path"), now, "digitronics_v1"),
+         obs["availability_status"], obs["source_url"], obs.get("raw_path"), collected_at_utc, "digitronics_v1"),
     )
 
 
@@ -307,6 +308,7 @@ def collect(run_at_utc: str, raw_dir: Path, db_path: Path, max_per_category: int
                 for product_url in urls:
                     try:
                         resp = session.get(product_url, headers=HEADERS, timeout=30)
+                        collected_at_utc = _now_utc()
                         time.sleep(REQUEST_DELAY_S)
                         if resp.status_code in (403, 429):
                             errors.append(f"{product_url}: HTTP {resp.status_code} - stopping host")
@@ -315,7 +317,7 @@ def collect(run_at_utc: str, raw_dir: Path, db_path: Path, max_per_category: int
                         if resp.status_code != 200:
                             errors.append(f"{product_url}: HTTP {resp.status_code}")
                             continue
-                        raw_path = _save_raw(raw_dir, "digitronics", product_url, resp.content)
+                        raw_path = _save_raw(raw_dir, "digitronics", product_url, resp.content, collected_at_utc)
                         product = _extract_product_data(BeautifulSoup(resp.content, "html.parser"), product_url)
                         if product is None:
                             errors.append(f"{product_url}: no structured product data")
@@ -334,7 +336,8 @@ def collect(run_at_utc: str, raw_dir: Path, db_path: Path, max_per_category: int
                             "energy_class": product.get("energy_class"),
                         })
                         obs = {
-                            "observed_at_utc": run_at_utc,
+                            "observed_at_utc": collected_at_utc,
+                            "collected_at_utc": collected_at_utc,
                             "price_mad_cents": product.get("price_mad_cents"),
                             "availability_status": product.get("availability_status") or "unknown",
                             "source_url": product_url,

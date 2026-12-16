@@ -16,15 +16,16 @@ from pathlib import Path
 import sqlite3
 import sys
 import time
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 from uuid import uuid4
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, SoupStrainer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from appliance_compare.collection import gate_error, load_sources, utc_now
-from appliance_compare.preparation import prepare_listing
+from appliance_compare.preparation import CORE_CATEGORIES, EXPANDED_CATEGORIES, prepare_listing, valid_gtin
+from appliance_compare.normalize import normalize_reference
 from appliance_compare.refresh import HEADERS, parse_primary_offer
 
 PARSER_VERSION = "seed_primary_offer_v1"
@@ -42,10 +43,15 @@ def identity(url):
 def require_allowed_url(url, source):
     parts = urlsplit(url)
     if (parts.scheme != "https" or host(url) != host(source["source_url"])
-            or parts.username or parts.password or parts.port not in (None, 443)):
+            or parts.username is not None or parts.password is not None or parts.port not in (None, 443)):
         raise ValueError("insecure or off-host retailer seed/redirect")
-    if parts.query:
-        raise ValueError("query-bearing seed/redirect; canonical query-free product URLs only")
+    if "?" in url or "#" in url:
+        raise ValueError("query-bearing or fragment URL; canonical query-free product URLs only")
+    actions = {"cart", "checkout", "wishlist", "compare", "search", "action", "wc-ajax", "add-to-cart",
+               "add-to-wishlist", "panier", "login", "commande", "my-account"}
+    if (any(ord(c) < 33 or c == "\\" for c in url)
+            or actions.intersection(unquote(parts.path).lower().split("/"))):
+        raise ValueError("invalid or action URL is not eligible for collection")
 
 
 def product_nodes(value):
@@ -61,8 +67,8 @@ def product_nodes(value):
 
 def parse_seed_product(html, url):
     """Require primary identity, MAD offer and comparable tax treatment."""
-    observation = parse_primary_offer(html, url, "retailer")
-    soup = BeautifulSoup(html, "html.parser")
+    soup = BeautifulSoup(html, "html.parser", parse_only=SoupStrainer(["h1", "script"]))
+    observation = parse_primary_offer(soup, url, "retailer")
     heading = soup.select_one("h1")
     metadata = set()
     for script in soup.select('script[type="application/ld+json"]'):
@@ -92,6 +98,15 @@ def parse_seed_product(html, url):
                 if not isinstance(title, str) or not title.strip():
                     continue
                 model = node.get("mpn") or node.get("sku")
+                if not model:
+                    model = node.get("model")
+                    if isinstance(model, dict):
+                        model = model.get("name")
+                if not model:
+                    codes = {str(node.get(field, "")) for field in ("gtin", "gtin8", "gtin12", "gtin13", "gtin14")}
+                    valid = [code for code in codes if valid_gtin(code)]
+                    if len(valid) == 1:
+                        model = valid[0]
                 category = node.get("category")
                 metadata.add((title, str(brand) if brand else None,
                               str(model) if model else None, json.dumps(category, ensure_ascii=False) if category else None))
@@ -104,20 +119,33 @@ def parse_seed_product(html, url):
 
 
 def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_per_retailer=150,
-                  allowed_categories=None):
+                  allowed_categories=None, *, quarantine_catalog=None):
     if not base_db.is_file():
         raise FileNotFoundError(base_db)
     if output_db.exists() or output_db.resolve() == base_db.resolve():
         raise ValueError("choose a NEW output database; source and existing stages are never overwritten")
     if max_per_retailer < 1:
         raise ValueError("max_per_retailer must be positive")
+    if report_path.exists() or report_path.resolve() == output_db.resolve():
+        raise ValueError("choose a NEW collection report path")
     if allowed_categories is not None:
         allowed_categories = frozenset(allowed_categories)
-        if not allowed_categories or allowed_categories - {"refrigerator", "dishwasher", "oven", "washing_machine"}:
-            raise ValueError("choose a nonempty subset of refrigerator,dishwasher,oven,washing_machine")
+        if not allowed_categories or allowed_categories - set(EXPANDED_CATEGORIES):
+            raise ValueError("choose a nonempty subset of permitted appliance categories")
+    expanded = bool(allowed_categories and allowed_categories.difference(CORE_CATEGORIES))
+    quarantined = {}
+    if quarantine_catalog is not None:
+        summary = json.loads((quarantine_catalog / "summary.json").read_text(encoding="utf-8"))
+        if summary["input_db_sha256_after"] != sha256(base_db.read_bytes()).hexdigest():
+            raise ValueError("quarantine export belongs to another database")
+        with (quarantine_catalog / "primary_offer_quality.csv").open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream):
+                if row["primary_offer_status"] == "quarantined" and "metadata timestamp differs" in row["quarantine_reason"]:
+                    quarantined[row["listing_id"]] = row
     source_map = {source["retailer_id"]: source for source in sources}
     with sqlite3.connect(base_db.resolve().as_uri() + "?mode=ro", uri=True) as db:
-        existing = {identity(row[0]) for row in db.execute("SELECT product_url FROM listings")}
+        existing = {identity(url): (rid, lid) for rid, lid, url in db.execute(
+            "SELECT retailer_id,listing_id,product_url FROM listings")}
     grouped, rejected, seen = defaultdict(list), [], set()
     for row in seeds:
         retailer, url = row.get("retailer_id"), row.get("target_url", "")
@@ -134,11 +162,18 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
             rejected.append(dict(retailer_id=retailer, target_url=url, reason=reason))
             continue
         key = identity(url)
-        if key not in existing and key not in seen:
+        refresh_id = row.get("refresh_listing_id")
+        if refresh_id and (refresh_id not in quarantined or existing.get(key) != (retailer, refresh_id)
+                           or quarantined[refresh_id]["product_url"] != url):
+            rejected.append(dict(retailer_id=retailer, target_url=url, reason="not an approved timestamp quarantine"))
+            continue
+        if (key not in existing or refresh_id) and key not in seen:
             grouped[retailer].append(row)
             seen.add(key)
     if not grouped:
         raise ValueError("no new, enabled-retailer seeds; no staging database created")
+    if len({host(source_map[r]["source_url"]) for r in grouped}) != len(grouped):
+        raise ValueError("only one retailer worker per host is permitted")
     output_db.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(base_db.resolve().as_uri() + "?mode=ro", uri=True) as original, sqlite3.connect(output_db) as staged:
         original.backup(staged)
@@ -149,17 +184,21 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
         delay, next_request = max(3.05, 60.0 / source["allowed_requests_per_minute"]), 0.0
         outcomes = []
         known = set(existing)
+        connection_failures = 0
+        access_blocked = False
         with sqlite3.connect(output_db, timeout=30) as db, requests.Session() as session:
             db.execute("PRAGMA foreign_keys=ON")
             for seed in grouped[retailer][:max_per_retailer]:
                 url, target, raw_path, stop = seed["target_url"], seed["target_url"], None, False
                 outcome = dict(retailer_id=retailer, target_url=url)
+                refresh_id = seed.get("refresh_listing_id")
                 try:
                     for _ in range(5):
                         require_allowed_url(target, source)
                         time.sleep(max(0, next_request - time.monotonic()))
                         next_request = time.monotonic() + delay
                         response = session.get(target, headers=HEADERS, timeout=(5, 20), allow_redirects=False)
+                        connection_failures = 0
                         observed = datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
                         directory = raw_dir / retailer / observed[:10]
                         directory.mkdir(parents=True, exist_ok=True)
@@ -172,6 +211,7 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
                                            discovery_evidence=seed), file, ensure_ascii=False)
                         outcome.update(raw_path=str(raw_path), observed_at_utc=observed)
                         stop = response.status_code in (403, 429)
+                        access_blocked = stop
                         response.raise_for_status()
                         if response.status_code in (301, 302, 303, 307, 308) and response.headers.get("Location"):
                             target = urljoin(target, response.headers["Location"])
@@ -181,12 +221,14 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
                         break
                     else:
                         raise ValueError("too many redirects")
-                    if identity(target) in known:
+                    if refresh_id and identity(target) != identity(url):
+                        raise ValueError("quarantined listing redirected to a different product")
+                    if not refresh_id and identity(target) in known:
                         outcome.update(status="already_known_redirect", resolved_url=target)
                         outcomes.append(outcome)
                         continue
                     product = parse_seed_product(response.content, target)
-                    scoped = prepare_listing(dict(listing_id="seed", source_type="retailer", **product))
+                    scoped = prepare_listing(dict(listing_id="seed", source_type="retailer", **product), expanded=expanded)
                     if scoped["scope_status"] != "in_scope":
                         outcome.update(status="scope_excluded", scope_reason=scoped["scope_reason"], raw_title=product["raw_title"])
                         outcomes.append(outcome)
@@ -196,17 +238,33 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
                                        prepared_category=scoped["prepared_category"], raw_title=product["raw_title"])
                         outcomes.append(outcome)
                         continue
-                    listing_id = "seed_" + sha256(f"{retailer}:{identity(target)}".encode()).hexdigest()[:20]
+                    if seed.get("match_basis"):
+                        if (scoped["normalized_brand"] != seed["matched_brand"] or "brand_conflict" in scoped["review_flags"]
+                                or scoped["prepared_category"] != seed["category"]
+                                or scoped["prepared_reference"] != normalize_reference(seed["matched_reference"])):
+                            raise ValueError("primary product does not support inventory match")
+                    if refresh_id:
+                        old = quarantined[refresh_id]
+                        for field in ("raw_title", "raw_brand", "raw_model"):
+                            if old[field] and product[field] and old[field].strip().casefold() != product[field].strip().casefold():
+                                raise ValueError(f"recollection disagrees with quarantined {field}")
+                    listing_id = refresh_id or "seed_" + sha256(f"{retailer}:{identity(target)}".encode()).hexdigest()[:20]
                     observation_id = sha256(f"{listing_id}:{observed}".encode()).hexdigest()[:24]
                     with db:
-                        db.execute("INSERT INTO listings (listing_id,retailer_id,source_product_id,product_url,raw_title,raw_brand,raw_model,raw_category,first_seen_at_utc,last_seen_at_utc) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                                   (listing_id, retailer, listing_id, target, product["raw_title"], product["raw_brand"], product["raw_model"], product["raw_category"], observed, observed))
+                        if refresh_id:
+                            db.execute("UPDATE listings SET last_seen_at_utc=? WHERE listing_id=?", (observed, listing_id))
+                        else:
+                            db.execute("INSERT INTO listings (listing_id,retailer_id,source_product_id,product_url,raw_title,raw_brand,raw_model,raw_category,first_seen_at_utc,last_seen_at_utc) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                                       (listing_id, retailer, listing_id, target, product["raw_title"], product["raw_brand"], product["raw_model"], product["raw_category"], observed, observed))
                         db.execute("INSERT INTO price_observations (observation_id,listing_id,observed_at_utc,price_mad_cents,availability_status,source_url,raw_path,collected_at_utc,parser_version) VALUES (?,?,?,?,?,?,?,?,?)",
                                    (observation_id, listing_id, observed, product["price_mad_cents"], product["availability_status"], target, str(raw_path), observed, PARSER_VERSION))
                     known.add(identity(target))
-                    outcome.update(status="accepted", listing_id=listing_id, resolved_url=target,
+                    outcome.update(status="refreshed" if refresh_id else "accepted", listing_id=listing_id, resolved_url=target,
                                    availability_status=product["availability_status"])
                 except (requests.RequestException, ValueError) as exc:
+                    if isinstance(exc, (requests.ConnectionError, requests.Timeout)):
+                        connection_failures += 1
+                        stop = stop or connection_failures >= 2
                     outcome.update(status="collection_failed", error=f"{type(exc).__name__}: {exc}")
                 outcome["raw_path"] = str(raw_path) if raw_path else None
                 outcomes.append(outcome)
@@ -215,9 +273,10 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
                 if len(outcomes) % 25 == 0:
                     print(f"{retailer}: checked {len(outcomes)}, accepted {sum(item['status']=='accepted' for item in outcomes)}", flush=True)
             counts = dict(Counter(item["status"] for item in outcomes))
-            status = "partial" if counts.get("collection_failed") else "success" if counts.get("accepted") else "no_new_listings"
+            status = "partial" if counts.get("collection_failed") else "success" if counts.get("accepted") or counts.get("refreshed") else "no_new_listings"
             result = dict(retailer_id=retailer, status=status, counts=counts, discovered_seeds=len(grouped[retailer]),
-                          stopped_on_access_response=stop if outcomes else False, outcomes=outcomes)
+                          stopped_on_access_response=access_blocked, stopped_on_connection_failures=connection_failures >= 2,
+                          outcomes=outcomes)
             with db:
                 db.execute("INSERT INTO collection_runs VALUES (?,?,?,?,?,?)", (run_id + "_" + retailer, retailer, started, utc_now(), status, json.dumps(result, ensure_ascii=False)))
             print(f"{retailer}: {counts}", flush=True)
@@ -230,7 +289,8 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
                   allowed_categories=sorted(allowed_categories) if allowed_categories is not None else None,
                   rejected_seeds=rejected, retailers=reports)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with report_path.open("x", encoding="utf-8") as stream:
+        json.dump(report, stream, ensure_ascii=False, indent=2)
     return report
 
 
@@ -241,19 +301,26 @@ def main(argv=None):
     parser.add_argument("--seeds", type=Path, nargs="+", required=True)
     parser.add_argument("--config", type=Path, default=Path("config/sources.toml"))
     parser.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
-    parser.add_argument("--report", type=Path, default=Path("data/processed/discovery/collection_report.json"))
+    parser.add_argument("--report", type=Path, help="NEW report; defaults to a JSON file next to --output-db")
+    parser.add_argument("--quarantine-catalog", type=Path, help="permit explicit timestamp-only rechecks from this primary export")
     parser.add_argument("--max-per-retailer", type=int, default=150)
-    parser.add_argument("--categories", nargs="+", choices=("refrigerator", "dishwasher", "oven", "washing_machine"),
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--expanded", action="store_true", help="collect all thirteen permitted categories")
+    scope.add_argument("--categories", nargs="+", choices=EXPANDED_CATEGORIES,
                         help="restrict parsed product categories; seed category hints never override product evidence")
     args = parser.parse_args(argv)
+    if args.expanded:
+        args.categories = EXPANDED_CATEGORIES
+    if args.report is None:
+        args.report = args.output_db.with_suffix(".collection.json")
     seeds = []
     for path in args.seeds:
         with path.open(encoding="utf-8", newline="") as file:
             seeds.extend(csv.DictReader(file))
     report = collect_seeds(args.db, args.output_db, seeds, load_sources(args.config), args.raw_dir,
-                           args.report, args.max_per_retailer, args.categories)
+                           args.report, args.max_per_retailer, args.categories, quarantine_catalog=args.quarantine_catalog)
     print(args.report)
-    accepted = sum(row["counts"].get("accepted", 0) for row in report["retailers"])
+    accepted = sum(row["counts"].get(key, 0) for row in report["retailers"] for key in ("accepted", "refreshed"))
     return 0 if accepted and all(row["status"] == "success" for row in report["retailers"]) else 2
 
 
