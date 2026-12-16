@@ -261,3 +261,15 @@
 @media(hover:hover) {
     [class*="st-key-grid_"] [class*="st-key-card_"]:hover {box-shadow:0 6px 20px #10234b10}
 }
+.st-key-hero h1 span {color:var(--blue)}
+[data-testid="stMainBlockContainer"] .st-key-destinations {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+[data-testid="stMainBlockContainer"] [class*="st-key-destination_"] {padding:18px 24px; background:#edf4ff; border-radius:18px; gap:8px}
+[data-testid="stMainBlockContainer"] .st-key-destination_Magasins {background:#eaf7f2}
+.st-key-destinations .symbol {float:right; width:22%; max-width:115px; margin:15px 0 8px 14px}
+.st-key-destinations p {color:var(--muted)}
+.st-key-destinations button p {color:var(--blue); font-weight:650}
+[data-testid="stMainBlockContainer"] [class*="st-key-drop_"]:not([class*="st-key-drop_open"]) {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; border-bottom:1px solid var(--rule); padding-bottom:10px}
+@media(max-width:760px) {
+    [data-testid="stMainBlockContainer"] .st-key-destinations {grid-template-columns:1fr}
+    [data-testid="stMainBlockContainer"] .st-key-masthead [role=radiogroup] {justify-content:center; gap:0 12px; flex-wrap:wrap}
+}

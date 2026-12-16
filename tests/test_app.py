@@ -601,7 +601,7 @@ class AppSurfaceTests(unittest.TestCase):
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30)
         app.query_params["mode"] = "explorer"
         app.run()
-        self.assertEqual(app.radio(key="nav").options, ["Accueil", "Comparer les prix", "Magasins"])
+        self.assertEqual(app.radio(key="nav").options, ["Accueil", "Comparer les prix", "Prévisions", "Magasins", "Favoris"])
         app.button(key="quick_SMS46NI20V").click().run()
         app.button(key="open_results_em_14939cc23414").click().run()
         text = "\n".join(el.value for el in (*app.markdown, *app.caption, *app.warning))

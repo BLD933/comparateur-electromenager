@@ -205,7 +205,7 @@ def show_lists(catalog, open_listing):
     if not compare_rows and not favorite_rows:
         return
     title = f"Ma sélection · {len(compare_rows)}/3 à comparer · {len(favorite_rows)} favoris"
-    with st.expander(title, expanded=len(compare_rows) >= 2):
+    with st.expander(title, expanded=st.session_state.get("nav") == "Favoris" or len(compare_rows) >= 2):
         if compare_rows:
             _section_header("shortlist_compare_header",
                             f"Comparer les modèles ({len(compare_rows)}/{MAX_COMPARISON})",

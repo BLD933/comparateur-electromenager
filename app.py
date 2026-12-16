@@ -28,7 +28,7 @@ from appliance_compare.presentation import (
     CATEGORY_NAMES, add_prices, cents, draw, french_date, identity, observation, retailer_label,
 )
 from appliance_compare.branches import STORE_NOTICE, show_stores
-from appliance_compare.laboratory import reset_lab_state, show_replay
+from appliance_compare.laboratory import LAB_URL_PARAMS, reset_lab_state, show_replay
 from appliance_compare.review_audit import discovery_score, show_review_audit
 from appliance_compare.shopping_search import parse_search, suggest_search
 from appliance_compare.shortlist import prepare_lists, show_actions, show_lists
@@ -250,22 +250,67 @@ def recommended(catalog, selected=None, filters=None):
             yield card
 
 
+@st.cache_data(show_spinner=False, max_entries=4)
+def observed_drops(db, stamp):
+    """Compare the last two usable daily observations of each individual listing."""
+    from contextlib import closing
+    from scripts.train_next_check import _daily_records, connect_read_only, load_observations, quarantine_observations
+
+    try:
+        with closing(connect_read_only(db)) as con:
+            rows = load_observations(con)
+        rows["parser_version"] = rows.parser_version.fillna("").str.strip()
+        daily = _daily_records(quarantine_observations(rows[rows.parser_version != ""]))
+        usable = daily[(daily.availability_status == "available") & (daily.price_mad_cents > 0)]
+        pairs = usable.sort_values("_day").groupby("listing_id").tail(2)
+        drops = []
+        for key, group in pairs.groupby("listing_id"):
+            if len(group) != 2:
+                continue
+            before, after = map(int, group.price_mad_cents)
+            if after < before:
+                start, end = group["_day"].dt.date
+                drops.append(((before-after)/before, key, before, after, start, end))
+        return sorted(drops, reverse=True)
+    except (OSError, sqlite3.Error, pd.errors.DatabaseError, ValueError, KeyError):
+        return []
+
+
+def show_drops(catalog, by_id):
+    db = catalog_snapshot_paths(ROOT, catalog.get("snapshot"))["db"]
+    shown = 0
+    for change, key, before, after, start, end in observed_drops(db, file_stamp(db)):
+        row = by_id.get(key)
+        if not row or row["usable_available_offer"] != "1" or cents(row) != after:
+            continue
+        if pd.to_datetime(row["observed_at_utc"], utc=True).date() != end:
+            continue
+        if not shown:
+            st.header("Les plus fortes baisses observées", anchor=False)
+            st.caption("Deux derniers prix disponibles chez la même enseigne, sans interpolation.")
+        with st.container(key=f"drop_{shown}"):
+            st.html(f'<strong class="good">−{change:.1%}</strong> &nbsp; {escape(identity(row))}'
+                    f'<div class="meta">{escape(retailer_label(row["retailer_id"]))} · '
+                    f'{format_price(before)} le {french_date(start)} → {format_price(after)} le {french_date(end)}</div>')
+            st.button("Voir la fiche", key=f"drop_open_{key}", on_click=open_listing, args=(key,))
+        shown += 1
+        if shown == 3:
+            break
+
+
 def show_home(catalog: dict) -> None:
     available = filter_offers(catalog["offers"])
     picks = list(recommended(catalog))
-    example = None
-    if picks and (picks[0]["retailer_count"] > 1 or picks[0]["selected"]["listing_id"] in catalog["provisional_prices"]):
-        example = picks.pop(0)
+    shortcuts = (
+        ("Prévisions", "Comment évoluent les prix ?", "Suivez un modèle au Maroc ou testez la démo internationale.", "Explorer les prix", "M4 54L26 31 47 41 72 14 98 26 119 7"),
+        ("Magasins", "Où trouver un magasin ?", "Repérez les enseignes près de vous et préparez votre trajet.", "Explorer la carte", "M4 18L40 6 80 20 116 6V48L80 62 40 48 4 62ZM40 6V48M80 20V62"),
+    )
     with st.container(key="showcase"):
         hero = st.container(key="hero")
-        if example:
-            with st.container(key="example"):
-                show_price_card(example, "example", catalog)
-        else:
-            st.html(showroom())
+        st.html(showroom())
     with hero:
-        st.html('<h1>Comparez les prix de l’électroménager au Maroc</h1>'
-                '<p>Recherchez un modèle pour voir les prix par enseigne, leur évolution et les magasins.</p>')
+        st.html('<h1>Le bon appareil.<br><span>Au meilleur prix.</span></h1>'
+                '<p>Comparez les prix de l’électroménager au Maroc, enseigne par enseigne.</p>')
         with st.form("home_search", border=False):
             field, submit = st.columns([4, 1])
             field.text_input("Rechercher un appareil", key="home_query", label_visibility="collapsed",
@@ -277,7 +322,7 @@ def show_home(catalog: dict) -> None:
             for term in ("SMS46NI20V", "Four Bosch", "تلاجة"):
                 st.button(term, key=f"quick_{term}", on_click=start_search, args=(term,))
     with st.container(key="browse"):
-        st.header("Catégories", anchor=False)
+        st.header("Explorer par catégorie", anchor=False)
         st.button("Tout le catalogue", key="all_products", on_click=start_search)
     with st.container(key="categories"):
         for category, name in CATEGORY_NAMES.items():
@@ -292,13 +337,22 @@ def show_home(catalog: dict) -> None:
     if not catalog["offers"]:
         st.info("Aucune offre disponible pour le moment.")
         return
+    with st.container(key="destinations"):
+        for page, title, text, action, path in shortcuts:
+            with st.container(key=f"destination_{page}"):
+                art = vector(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 68">'
+                             f'<path d="{path}" fill="none" stroke="#2055df" stroke-width="4" '
+                             'stroke-linecap="round" stroke-linejoin="round"/></svg>', "symbol")
+                st.html(f'{art}<h3>{title}</h3><p>{text}</p>')
+                st.button(action, on_click=navigate, args=(page,))
     by_id = {row["listing_id"]: row for row in catalog["offers"]}
+    show_drops(catalog, by_id)
     if st.session_state.recent_ids:
         st.header("Consultés récemment", anchor=False)
         recent = [by_id[i] for i in st.session_state.recent_ids]
         show_cards([{"selected": r, "members": [r]} for r in recent], "recent", catalog)
     if picks:
-        st.header("À découvrir", anchor=False)
+        st.header("Notre sélection", anchor=False)
         show_cards(picks[:3], "discover", catalog)
     st.header("Par budget", anchor=False)
     with st.container(key="budgets"):
@@ -308,6 +362,8 @@ def show_home(catalog: dict) -> None:
                                                 ("Plus de 7 000 DH", (7000.01, None))]):
             st.button(label, key=f"budget_{index}", on_click=start_search, kwargs={"bounds": bounds},
                       use_container_width=True)
+    st.header("Enseignes comparées", anchor=False)
+    st.write(" · ".join(sorted({retailer_label(r["retailer_id"]) for r in available})))
 
 
 def priced_rows(rows):
@@ -354,7 +410,7 @@ def show_price_card(card, section, catalog):
         filters = st.session_state.get("offer_filters")
     st.button("Voir les offres", key=f"open_{section}_{listing_id}", on_click=open_listing,
               args=(listing_id, filters), type="primary", use_container_width=True)
-    if section in ("results", "similar"):
+    if section in ("results", "similar", "discover", "recent"):
         if possible or len(prices) > 1:
             st.caption("Offre sélectionnée : " + retailer_label(row["retailer_id"]))
         show_actions(row, section)
@@ -452,6 +508,7 @@ def show_detail(catalog: dict, selected: dict) -> None:
     st.header("Historique des prix", anchor="historique-prix")
     with st.expander("Prix relevés chez " + retailer_label(selected["retailer_id"])):
         show_history(selected, snapshot)
+    st.button("Analyser ce prix", on_click=analyse_listing, args=(selected["listing_id"],))
     if research_enabled() and st.checkbox("Indicateurs expérimentaux", key="show_experiments"):
         show_price_outlook(selected, snapshot)
         show_market_position(selected["listing_id"], snapshot)
@@ -604,7 +661,44 @@ def cached_history(root, listing_id, observed, stamp, snapshot):
     return listing_history(root, {"listing_id": listing_id, "observed_at_utc": observed}, snapshot=snapshot)
 
 
-def show_history(selected, snapshot: str | None = None):
+def analyse_listing(listing_id):
+    navigate("Prévisions")
+    st.session_state.analysis_id = listing_id
+    st.session_state.analysis_market = "Marché marocain"
+
+
+def show_analysis(catalog):
+    market = st.radio("Analyse des prix", ["Marché marocain", "Démonstration internationale"],
+                      horizontal=True, key="analysis_market", on_change=reset_lab_state)
+    if market != "Marché marocain":
+        show_replay(ROOT)
+        return
+    st.title("Comment évolue le prix ?", anchor=False)
+    st.caption("Recherchez une référence et choisissez son enseigne. Les prix sont relevés en ligne, en dirhams.")
+    rows = {r["listing_id"]: r for r in catalog["offers"]}
+    if not rows:
+        st.info("Aucune fiche à analyser.")
+        return
+    recent = st.session_state.recent_ids
+    default = st.session_state.pop("analysis_id", None)
+    if not default and "analysis_choice" not in st.session_state and recent:
+        default = recent[0]
+    if default in rows:
+        st.session_state.analysis_choice = default
+    def label(key):
+        row = rows[key]
+        return f'{identity(row)} · {retailer_label(row["retailer_id"])} · {row["raw_title"]}'
+    key = st.selectbox("Modèle et enseigne", list(rows), format_func=label, key="analysis_choice")
+    row = rows[key]
+    st.header(identity(row), anchor=False)
+    st.caption(retailer_label(row["retailer_id"]))
+    show_history(row, catalog.get("snapshot"), analysis=True)
+    st.info("Baisse de 10 % ou plus sous 15 jours : aucune prévision fiable au Maroc. "
+            "La démonstration internationale utilise d’autres marchés.")
+    st.button("Voir les offres", on_click=open_listing, args=(key,))
+
+
+def show_history(selected, snapshot: str | None = None, *, analysis=False):
     try:
         snapshot_name = resolve_catalog_snapshot(snapshot)
         stamp = file_stamp(catalog_snapshot_paths(ROOT, snapshot_name)["db"])
@@ -612,6 +706,12 @@ def show_history(selected, snapshot: str | None = None):
     except (OSError, ValueError):
         points = []
     if points:
+        if analysis:
+            values = [price for _, price in points]
+            for col, (title, amount) in zip(st.columns(3), (
+                ("Minimum", min(values)), ("Moyenne", round(sum(values)/len(values))), ("Maximum", max(values))
+            )):
+                col.metric(title, format_price(amount))
         days = {date.fromisoformat(day) for day, _ in points}
         missing = (max(days) - min(days)).days + 1 - len(days)
         complete = sum(all(day + timedelta(days=i) in days for i in range(1, 16)) for day in days)
@@ -624,7 +724,7 @@ def show_history(selected, snapshot: str | None = None):
         st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevés disponibles.")
         if research_enabled():
             st.caption(f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
-    if len(points) >= 2 and len({value for _, value in points}) > 1:
+    if len(points) >= 2 and (analysis or len({value for _, value in points}) > 1):
         series = pd.Series(dict(points))
         series.index = pd.to_datetime(series.index)
         fig = go.Figure()
@@ -800,7 +900,7 @@ def show_evaluation(path):
     draw(fig)
 
 
-PAGES = ("Accueil", "Produits", "Magasins", "Prédictions", "Méthodologie")
+PAGES = ("Accueil", "Produits", "Prévisions", "Magasins", "Favoris", "Prédictions", "Méthodologie")
 PAGE_LABELS = {"Produits": "Comparer les prix", "Prédictions": "Démo 15 jours"}
 
 
@@ -873,10 +973,13 @@ def render_app() -> None:
     if "nav" not in st.session_state:
         if research_enabled() and st.query_params.get("mode") == "explorer":
             st.session_state.nav = "Prédictions"
+        elif st.query_params.get("mode") == "explorer" and all(st.query_params.get(k) for k in LAB_URL_PARAMS):
+            st.session_state.nav = "Prévisions"
+            st.session_state.analysis_market = "Démonstration internationale"
         elif safe_fiche_parameter(st.query_params.get("fiche")):
             st.session_state.nav = "Produits"
             st.session_state.detail_id = st.query_params["fiche"]
-    pages = PAGES if research_enabled() else PAGES[:3]
+    pages = PAGES if research_enabled() else PAGES[:5]
     if st.session_state.get("nav") not in pages:
         st.session_state.nav = "Accueil"
     with st.container(key="masthead"):
@@ -925,6 +1028,16 @@ def render_app() -> None:
             st.info("Cette fiche n’est plus disponible dans le catalogue.")
         if page == "Accueil":
             show_home(catalog)
+        elif page == "Prévisions":
+            show_analysis(catalog)
+        elif page == "Favoris":
+            st.title("Mes favoris et mon comparatif", anchor=False)
+            st.caption("Votre sélection est conservée pendant cette session. Comparez jusqu’à trois fiches.")
+            if not any(prepare_lists(catalog)):
+                st.info("Choisissez « Favori » ou « Comparer les modèles » sur une fiche pour la retrouver ici.")
+            else:
+                show_lists(catalog, open_listing)
+            st.button("Explorer le catalogue", on_click=start_search)
         else:
             show_products(catalog)
 
