@@ -367,8 +367,9 @@ def _show_deck_final(deck, answers, revealed, rows_by_key, panel, cutoff):
     st.button("Nouveau défi", key="lab_new_deck", on_click=_new_deck, type="primary")
 
 
-def show_replay(root: Path) -> None:
-    st.title("Une baisse de 10 % dans les 15 jours ?", anchor=False)
+def show_replay(root: Path, *, embedded: bool = False) -> None:
+    heading = st.subheader if embedded else st.title
+    heading("Une baisse de 10 % dans les 15 jours ?", anchor=False)
     st.caption("Choisissez un cas passé et comparez la prévision du modèle au résultat observé.")
     st.caption("Catégories de produits variées. L’enseigne la moins chère peut changer au fil des jours.")
     st.caption("Adapté de Happy Endpoint · [Europe](https://huggingface.co/datasets/happyendpoint/europe-retail-price-history-5-countries) "
@@ -384,8 +385,9 @@ def show_replay(root: Path) -> None:
         return
     live_label = "Calcul du modèle"
     modes = [live_label, *MODES] if st.session_state.get("nav") == "Prévisions" else MODES
-    mode = st.radio("Mode", modes, index=modes.index("Explorer") if _requested_case() else 0,
-                    horizontal=True, key="mode", on_change=reset_mode)
+    with st.container(key="replay_mode"):
+        mode = st.radio("Mode", modes, index=modes.index("Explorer") if _requested_case() else 0,
+                        horizontal=True, key="mode", on_change=reset_mode)
     live = mode == live_label
     if live:
         try:

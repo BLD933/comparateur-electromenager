@@ -122,7 +122,7 @@ def _map_quotes(stores, offers):
         price = format_price(cents(row)) if available else "Prix indisponible"
         text = f"En ligne : {price} · {observation(row)}"
         if provisional:
-            text += " · Offre similaire, caractéristiques à confirmer"
+            text += " · Offre similaire"
         elif available and lowest is not None and cents(row) == lowest:
             text += " · " + label
         if available:

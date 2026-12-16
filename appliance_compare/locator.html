@@ -1,9 +1,55 @@
 <!doctype html><html lang="fr"><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <style>
-*{box-sizing:border-box}body{margin:0;color:#10234b;font:14px/1.45 system-ui,sans-serif}button,select{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #ccd8eb;padding:8px 11px;border-radius:9px}button:hover,a:hover{color:#1749c8;background:#ecf3ff}a{color:#1749c8;text-decoration:none;font-weight:600}button:focus-visible,a:focus-visible{outline:3px solid #2055df}header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{padding:0 0 10px}output{color:#4b607d;font-size:13px}main{display:grid;grid-template-columns: minmax(0,1.9fr) minmax(305px,1fr);height:calc(100vh - 95px);gap:15px}#map,aside{min-height:0;border-radius:15px;border:1px solid #dbe3ef}#map{background:#e8eff5}aside{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}article{padding:16px;border-bottom:1px solid #dbe3ef}article.active{background:#ecf3ff;box-shadow:inset 4px 0 #2055df}article button{display:flex;align-items:center;gap:9px;font-weight:700;text-align:left;font-size:16px;background:none;border:none;padding:0;width:100%}article p{margin:8px 0}small{color:#4b607d;display:block;font-size:12px}nav{margin-top:10px;gap:16px;font-size:13px}nav a:first-child{background:#2055df;color:white;padding:7px 11px;border-radius:8px}.pin,.cluster{display:grid;place-items:center;border:2px solid white;box-shadow:0 2px 6px #10234b45;border-radius:50%;background:var(--tone,#2055df);color:white;font:700 13px system-ui;width:31px;height:31px;flex:none}.approx{border-style:dashed}.cluster{background:#10234b;outline:5px solid #2055df30;width:40px;height:40px}.selected{outline:4px solid #133b95}.leaflet-popup-content{font:14px/1.4 system-ui;color:#10234b}.leaflet-popup-content p{margin:7px 0}.leaflet-control-layers{font:13px system-ui}.north{font:bold 12px system-ui;text-align:center;color:#10234b;background:white;padding:5px;border-radius:5px}.north:after{content:'▲';display:block}footer{padding:9px 0;color:#4b607d;font-size:12px;gap:12px}footer span{display:flex;gap:5px;align-items:center}footer i{width:13px;height:13px;border:2px solid #2055df;border-radius:50%}footer i.approx{border-style:dashed}footer b{border-radius:50%;background:#10234b;color:white;padding:1px 5px}#map:fullscreen{border-radius:0}#map:fullscreen .exit{display:block}.exit{display:none;position:absolute;bottom:30px;right:10px;z-index:1000}
-@media(max-width:730px){main{grid-template-columns:1fr;grid-template-rows:55% 1fr;height:calc(100vh - 155px);gap:8px}header{gap:5px}button,select{font-size:13px;padding:8px}footer{gap:6px;font-size:11px}article{padding:12px}.leaflet-control-attribution{font-size:9px}}
+*{box-sizing:border-box}
+body{margin:0;color:#0d1e3a;font:13.5px/1.5 "Manrope","Segoe UI",system-ui,sans-serif;background:#fff}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#fff;border:1px solid #d7e1ee;padding:7px 12px;border-radius:9px;font-weight:600;min-height:36px;transition:background-color .15s ease,border-color .15s ease}
+button:hover,a:hover{color:#1749c8;background:#eff4ff}
+#locate{background:#1f50d6;color:white;border-color:#1f50d6}
+#locate:hover{background:#1744bc;color:#fff}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #1f50d6;outline-offset:2px}
+a{color:#1f50d6;text-decoration:none;font-weight:600}
+header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{padding:0 0 10px}
+output{color:#56657c;font-size:13px;margin-left:auto}
+main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);height:calc(100vh - 92px);gap:14px}
+#map,aside{min-height:0;border-radius:14px;border:1px solid #dbe3ee}
+#map{background:#e9eff5}
+aside{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;background:#fcfdff}
+article{padding:15px 16px;border-bottom:1px solid #e6ecf4;transition:background-color .15s ease}
+article:hover{background:#f6f9fe}
+article.active{background:#eff4ff;box-shadow:inset 3px 0 #1f50d6}
+article button{display:flex;align-items:center;gap:10px;font-weight:700;text-align:left;font-size:15px;background:none!important;border:none;padding:0;width:100%;min-height:0;color:#0d1e3a}
+article button:hover{background:none!important;color:#1749c8}
+article p{margin:7px 0;font-size:13.5px}
+small{color:#56657c;display:block;font-size:12px;margin:4px 0}
+nav{margin-top:9px;gap:14px;font-size:12.5px}
+nav a:first-child{background:#1f50d6;color:white;padding:6px 12px;border-radius:8px}
+nav a:first-child:hover{background:#1744bc;color:#fff}
+.pin,.cluster{display:grid;place-items:center;border:2px solid white;box-shadow:0 2px 7px #0d1e3a38;border-radius:50%;background:var(--tone,#1f50d6);color:white;font:700 12px "Manrope",system-ui,sans-serif;width:29px;height:29px;flex:none}
+.approx{border-style:dashed}
+.cluster{background:#0d1e3a;outline:4px solid #1f50d629;width:37px;height:37px;font-size:13px}
+.selected{outline:3px solid #1744bc}
+.leaflet-popup-content{font:13.5px/1.45 "Manrope","Segoe UI",system-ui,sans-serif;color:#0d1e3a}
+.leaflet-popup-content p{margin:6px 0}
+.leaflet-popup-content-wrapper{border-radius:12px}
+.leaflet-control-layers{font:12.5px "Manrope",system-ui,sans-serif}
+.north{font:700 10px "Manrope",system-ui,sans-serif;text-align:center;color:#0d1e3a;background:white;width:28px;height:28px;border-radius:50%;box-shadow:0 1px 5px #0d1e3a26;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.north:after{content:'▲';display:block;font-size:7px;margin-top:1px}
+footer{padding:10px 0 0;color:#56657c;font-size:12px;gap:13px}
+footer span{display:flex;gap:5px;align-items:center}
+footer i{width:12px;height:12px;border:2px solid #1f50d6;border-radius:50%}
+footer i.approx{border-style:dashed}
+footer b{border-radius:50%;background:#0d1e3a;color:white;padding:1px 5px}
+.leaflet-bar{border:0!important;box-shadow:0 1px 5px #0d1e3a26!important}
+.leaflet-bar a{color:#0d1e3a!important}
+#map:fullscreen{border-radius:0}
+#map:fullscreen .exit{display:block}
+.exit{display:none;position:absolute;bottom:30px;right:10px;z-index:1000}
+@media(max-width:730px){main{grid-template-columns:1fr;grid-template-rows:55% 1fr;height:calc(100vh - 152px);gap:8px}header{gap:5px}button,select{font-size:12.5px;padding:7px 9px}footer{gap:7px;font-size:11px}article{padding:12px}output{margin-left:0}.leaflet-control-attribution{font-size:9px}}
 </style>
 <header><button id="locate">◎ Me localiser</button><select id="radius" aria-label="Rayon autour de moi" hidden><option value="0">Toute distance</option><option value="2">2 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option></select><button id="reset">Recentrer</button><button id="full">Plein écran</button><output aria-live="polite"></output></header>
 <main><div id="map" aria-label="Carte des magasins"><button class="exit">Réduire</button></div><aside aria-label="Liste des magasins"></aside></main>

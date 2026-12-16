@@ -502,7 +502,7 @@ show_products(catalog)
         self.assertIn("1 234,50 DH", quotes["a"][2])
         self.assertNotIn("Meilleur prix", quotes["a"][2])
         self.assertIn("900 DH", quotes["b"][2])
-        self.assertIn("à confirmer", quotes["b"][2])
+        self.assertIn("Offre similaire", quotes["b"][2])
         self.assertIn("Indisponible au relevé", quotes["c"][2])
         self.assertNotIn("b", _map_quotes(stores, offers + [dict(offers[1], listing_id="other")]))
         catalog["confirmed_memberships"] = {"a": "g", "b": "g"}
@@ -718,7 +718,7 @@ show_products(catalog)
         app.query_params["fiche"] = "em_14939cc23414"
         app.run()
         self.assertTrue(app.button(key="back"))
-        for text in ("4 499 DH", "5 599 DH", "04/12/2026 UTC", "À confirmer", "Prix indisponible",
+        for text in ("4 499 DH", "5 599 DH", "04/12/2026 UTC", "Offre similaire", "Prix indisponible",
                      "Indisponible au relevé", "prix barré"):
             self.assertIn(text, visible())
         self.assertFalse(app.metric)
@@ -728,7 +728,7 @@ show_products(catalog)
         app.button(key="choose_em_14939cc23414").click().run()
         app.checkbox(key="show_provisional_offers").set_value(False).run()
         self.assertIn("4 499 DH", visible())
-        for text in ("5 599 DH", "À confirmer", "Meilleur prix observé", "Écart entre les offres"):
+        for text in ("5 599 DH", "Offre similaire", "Meilleur prix observé", "Écart entre les offres"):
             self.assertNotIn(text, visible())
         app.button(key="nearby").click().run()
         self.assertIn("En ligne : 4 499 DH", visible())

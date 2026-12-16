@@ -298,8 +298,9 @@ def show_drops(catalog, by_id):
         if not shown:
             st.header("Les plus fortes baisses observées", anchor=False)
             st.caption("Deux derniers prix disponibles chez la même enseigne, sans interpolation.")
+        pct = f"−{change:.1%}".replace(".", ",")
         with st.container(key=f"drop_{shown}"):
-            st.html(f'<strong class="good">−{change:.1%}</strong> &nbsp; {escape(identity(row))}'
+            st.html(f'<strong class="good">{pct}</strong> &nbsp; {escape(identity(row))}'
                     f'<div class="meta">{escape(retailer_label(row["retailer_id"]))} · '
                     f'{format_price(before)} le {french_date(start)} → {format_price(after)} le {french_date(end)}</div>')
             st.button("Voir la fiche", key=f"drop_open_{key}", on_click=open_listing, args=(key,))
@@ -429,8 +430,6 @@ def show_price_card(card, section, catalog):
     st.button("Voir les offres", key=f"open_{section}_{listing_id}", on_click=open_listing,
               args=(listing_id, filters), type="primary", use_container_width=True)
     if section in ("results", "similar", "discover", "recent"):
-        if possible or len(prices) > 1:
-            st.caption("Offre sélectionnée : " + retailer_label(row["retailer_id"]))
         show_actions(row, section)
 
 
@@ -469,7 +468,8 @@ def show_products(catalog: dict) -> None:
         for i, suggestion in enumerate(suggest_search(query, catalog["offers"])[:3]):
             st.button("Essayer : " + suggestion, key=f"suggest_{i}", on_click=start_search, args=(suggestion,))
         return
-    st.header(f"{len(results)} résultat{'s' if len(results) > 1 else ''}", anchor=f"results-page-{page}")
+    total = f"{len(results):,}".replace(",", " ")
+    st.header(f"{total} résultat{'s' if len(results) > 1 else ''}", anchor=f"results-page-{page}")
     show_cards(results[page * 12:(page + 1) * 12], "results", catalog)
     if not last:
         return
@@ -507,9 +507,6 @@ def show_detail(catalog: dict, selected: dict) -> None:
                     f'<div class="price good">{format_price(cents(best))}</div>'
                     f'<strong>{escape(retailer_label(best["retailer_id"]))}</strong></div>'
                     f'<div>{price_gap(usable)}</div></div>')
-        elif usable and any(r["match_status"] == PROVISIONAL_STATUS and r["usable_available_offer"] == "1"
-                            for r in compatible):
-            st.caption("Les offres similaires peuvent différer par leur capacité ou leur finition. Vérifiez leurs caractéristiques chez le vendeur.")
         elif usable:
             st.caption("Une seule offre avec un prix disponible au relevé.")
         else:
@@ -543,7 +540,7 @@ def show_detail(catalog: dict, selected: dict) -> None:
 
 
 STATUS_LABELS = {"Selected listing": "Fiche sélectionnée", "Human-confirmed declaration": "Même modèle confirmé",
-                 PROVISIONAL_STATUS: "À confirmer", "Conflicting variant — do not compare": "Variante exclue"}
+                 PROVISIONAL_STATUS: "Offre similaire", "Conflicting variant — do not compare": "Variante exclue"}
 
 
 def show_offers(rows: list[dict]) -> None:
@@ -563,9 +560,9 @@ def show_offer_rows(rows: list[dict]) -> None:
     for provisional in (False, True):
         group = [r for r in rows if (r["match_status"] == PROVISIONAL_STATUS) == provisional]
         if provisional and group:
-            if not st.checkbox(f"Inclure les offres à confirmer ({len(group)})",
+            if not st.checkbox(f"Inclure les offres similaires ({len(group)})",
                                value=st.session_state.get("initial_possible", True), key="show_provisional_offers",
-                               help="Offres similaires dont les caractéristiques restent à vérifier. Ces prix sont exclus du calcul des écarts."):
+                               help="Ces offres ont la même référence mais peuvent différer par leurs caractéristiques. Leurs prix sont exclus du calcul des écarts."):
                 break
         ranked = priced_rows(group)
         if provisional:
@@ -583,13 +580,13 @@ def show_offer(row):
     provisional = row["match_status"] == PROVISIONAL_STATUS
     available = row["usable_available_offer"] == "1"
     with st.container(key=f'offer_{row["listing_id"]}'):
-        info, action = st.columns([3, 1])
+        info, action = st.columns([4, 1])
         status = STATUS_LABELS[row["match_status"]]
         info.html(f'<div class="quote"><strong>{escape(retailer_label(row["retailer_id"]))}</strong>'
                   f'<strong class="amount">{format_price(cents(row)) if available else "Prix indisponible"}</strong></div>'
                   f'<div class="meta">{observation(row)}</div>'
                   f'<span class="{"caution" if provisional else "meta"}">{status}</span>')
-        action.link_button("Vérifier" if provisional else "Voir l’offre", row["product_url"], use_container_width=True,
+        action.link_button("Voir l’offre", row["product_url"], use_container_width=True,
                            type="primary" if not provisional and available else "secondary")
         if row["match_status"] != "Selected listing":
             info.button("Voir l’historique chez " + retailer_label(row["retailer_id"]),
@@ -693,13 +690,15 @@ def analyse_listing(listing_id):
 
 
 def show_analysis(catalog):
-    market = st.radio("Analyse des prix", ["Marché marocain", "Simulation historique"],
-                      horizontal=True, key="analysis_market", on_change=reset_lab_state)
+    st.title("Prévisions", anchor=False)
+    st.caption("Suivez l’évolution des prix et simulez votre budget.")
+    with st.container(key="analysis_mode"):
+        market = st.radio("Source des prix", ["Marché marocain", "Simulation historique"],
+                          horizontal=True, key="analysis_market", label_visibility="collapsed",
+                          on_change=reset_lab_state)
     if market != "Marché marocain":
-        show_replay(ROOT)
+        show_replay(ROOT, embedded=True)
         return
-    st.title("Comment évolue le prix ?", anchor=False)
-    st.caption("Tapez une marque ou une référence pour retrouver un appareil.")
     rows = {r["listing_id"]: r for r in catalog["offers"]}
     if not rows:
         st.info("Aucune fiche à analyser.")
@@ -717,27 +716,40 @@ def show_analysis(catalog):
     def label(key):
         row = rows[key]
         prefix = "Favori · " if key in favorites else "Vu récemment · " if key in recent else ""
-        return f'{prefix}{identity(row)} · {retailer_label(row["retailer_id"])} · {CATEGORY_NAMES.get(row["prepared_category"], "")}'
+        return f'{prefix}{identity(row)} · {retailer_label(row["retailer_id"])}'
 
     key = st.selectbox("Appareil et enseigne", options, format_func=label, key="analysis_choice")
     row = rows[key]
+    category = row["prepared_category"]
+    specs = [CATEGORY_NAMES.get(category, category), capacity_label(row)]
+    st.html(f'<div class="model analysis-model"><div class="picture {category}">{illustration(category)}</div>'
+            f'<div><h2>{escape(identity(row))}</h2>'
+            f'<div class="meta">{escape(" · ".join(filter(None, specs)))} · {escape(retailer_label(row["retailer_id"]))}</div></div></div>')
     show_history(row, catalog.get("snapshot"), analysis=True)
-    st.button("Voir les offres", on_click=open_listing, args=(key,))
+    with st.container(key="analysis_actions"):
+        st.button("Voir les offres", type="primary", on_click=open_listing, args=(key,))
 
 
 def price_scenario(points):
     from appliance_compare.presentation import percent
 
     day, latest = points[-1]
-    st.subheader(f"Dernier prix relevé : {format_price(latest)}", anchor=False)
-    st.caption(french_date(day) + " · " + (
-        "Variation depuis le premier relevé : " + percent((latest - points[0][1]) / points[0][1], signed=True)
-        if len(points) > 1 else "Premier relevé disponible"))
-    discount = st.slider("Simuler une baisse (%)", 1, 50, 10, key="scenario_discount")
-    target = latest * (100 - discount) // 100
-    hits = [date for date, price in points if price <= target]
-    with st.container(border=True):
-        left, right = st.columns(2)
+    with st.container(key="sim_panel"):
+        st.caption("Dernier prix relevé")
+        change = (f'Variation depuis le premier relevé : {percent((latest - points[0][1]) / points[0][1], signed=True)}'
+                  if len(points) > 1 else "Premier relevé disponible")
+        st.html(f'<div class="sim-price">{format_price(latest)}</div>'
+                f'<div class="meta">{french_date(day)} · {escape(change)}</div>')
+        values = [price for _, price in points]
+        if min(values) != max(values):
+            st.html('<div class="sim-stats">'
+                    f'<span><small>Minimum</small><b>{format_price(min(values))}</b></span>'
+                    f'<span><small>Moyenne</small><b>{format_price(round(sum(values) / len(values)))}</b></span>'
+                    f'<span><small>Maximum</small><b>{format_price(max(values))}</b></span></div>')
+        discount = st.slider("Simuler une baisse (%)", 1, 50, 10, format="%d %%", key="scenario_discount")
+        target = latest * (100 - discount) // 100
+        hits = [date for date, price in points if price <= target]
+        left, right = st.columns(2, gap="small")
         left.metric("Prix cible", format_price(target))
         right.metric("Économie possible", format_price(latest - target))
         st.caption(f"Dernier relevé à ce prix ou moins : {french_date(hits[-1])}." if hits else
@@ -752,50 +764,62 @@ def show_history(selected, snapshot: str | None = None, *, analysis=False):
         points = cached_history(ROOT, selected["listing_id"], selected["observed_at_utc"], stamp, snapshot_name)
     except (OSError, ValueError):
         points = []
-    if points:
-        if analysis:
-            values = [price for _, price in points]
-            if min(values) != max(values):
-                for col, (title, amount) in zip(st.columns(3), (
-                    ("Minimum", min(values)), ("Moyenne", round(sum(values)/len(values))), ("Maximum", max(values))
-                )):
-                    col.metric(title, format_price(amount))
+    if not points:
+        st.caption("Aucun relevé historique utilisable pour cette fiche.")
+        return
+    days = {date.fromisoformat(day) for day, _ in points}
+    missing = (max(days) - min(days)).days + 1 - len(days)
+    complete = sum(all(day + timedelta(days=i) in days for i in range(1, 16)) for day in days)
+    if analysis:
+        left, right = st.columns([1.65, 1], gap="small")
+        with right:
             target = price_scenario(points)
-        days = {date.fromisoformat(day) for day, _ in points}
-        missing = (max(days) - min(days)).days + 1 - len(days)
-        complete = sum(all(day + timedelta(days=i) in days for i in range(1, 16)) for day in days)
-        if analysis:
-            st.subheader("Historique des prix", anchor=False)
-        elif len(days) == 1:
-            st.write(f"Un seul relevé : {format_price(points[0][1])} le {french_date(points[0][0])}.")
-        elif len({value for _, value in points}) == 1:
-            st.write(f"Même prix aux {len(days)} relevés : {format_price(points[0][1])}.")
-        else:
-            st.write(f"De {format_price(points[0][1])} à {format_price(points[-1][1])} entre le premier et le dernier relevé.")
-        st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevés disponibles.")
-        if research_enabled():
-            st.caption(f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
-    if len(points) >= 2 and (analysis or len({value for _, value in points}) > 1):
+        with left:
+            with st.container(key="chart_panel"):
+                st.subheader("Évolution du prix", anchor=False)
+                if len(points) >= 2:
+                    series = pd.Series(dict(points))
+                    series.index = pd.to_datetime(series.index)
+                    fig = go.Figure()
+                    add_prices(fig, series.asfreq("D"), "DH")
+                    fig.add_hline(y=target / 100, line_dash="dash", line_color="#087a5a", line_width=1.5,
+                                  annotation_text="Prix cible", annotation_position="top left",
+                                  annotation_font=dict(size=11, color="#087a5a"))
+                    if (max(days) - min(days)).days < 6:
+                        fig.update_xaxes(dtick=86400000)
+                    draw(fig)
+                    st.caption("Un point par jour de relevé. Les jours sans prix sont laissés vides.")
+                else:
+                    st.write("Un seul relevé est disponible pour ce produit.")
+                    st.caption("Le graphique apparaîtra après le prochain relevé.")
+                st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevés disponibles.")
+                if research_enabled():
+                    st.caption(f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
+                with st.expander("Consulter et télécharger les relevés"):
+                    history = pd.DataFrame({"Date UTC": [day for day, _ in points],
+                                            "Prix (DH)": [amount / 100 for _, amount in points]})
+                    st.dataframe(history, hide_index=True, use_container_width=True)
+                    st.download_button("Télécharger le CSV", history.to_csv(index=False, sep=";", decimal=","),
+                                       file_name=f"prix-{selected['listing_id']}.csv", mime="text/csv")
+        return
+    if len(days) == 1:
+        st.write(f"Un seul relevé : {format_price(points[0][1])} le {french_date(points[0][0])}.")
+    elif len({value for _, value in points}) == 1:
+        st.write(f"Même prix aux {len(days)} relevés : {format_price(points[0][1])}.")
+    else:
+        st.write(f"De {format_price(points[0][1])} à {format_price(points[-1][1])} entre le premier et le dernier relevé.")
+    st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevés disponibles.")
+    if research_enabled():
+        st.caption(f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
+    if len(points) >= 2 and len({value for _, value in points}) > 1:
         series = pd.Series(dict(points))
         series.index = pd.to_datetime(series.index)
         fig = go.Figure()
         add_prices(fig, series.asfreq("D"), "DH")
-        if analysis:
-            fig.add_hline(y=target / 100, line_dash="dash", line_color="#087F5B",
-                          annotation_text="Prix cible", annotation_position="top left")
         if (max(days) - min(days)).days < 6:
             fig.update_xaxes(dtick=86400000)
         draw(fig)
         st.caption("Un point par jour de relevé. Les jours sans prix sont laissés vides.")
-    if analysis and points:
-        with st.expander("Consulter et télécharger les relevés"):
-            history = pd.DataFrame({"Date UTC": [day for day, _ in points],
-                                    "Prix (DH)": [amount / 100 for _, amount in points]})
-            st.dataframe(history, hide_index=True, use_container_width=True)
-            st.download_button("Télécharger le CSV", history.to_csv(index=False, sep=";", decimal=","),
-                               file_name=f"prix-{selected['listing_id']}.csv", mime="text/csv")
-    elif not points:
-        st.caption("Aucun relevé historique utilisable pour cette fiche.")
 
 
 def show_matching_study(path):
@@ -1093,10 +1117,15 @@ def render_app() -> None:
             show_analysis(catalog)
         elif page in ("Comparateur", "Favoris"):
             st.title(page, anchor=False)
+            st.caption("Sélectionnez deux ou trois appareils de la même catégorie."
+                       if page == "Comparateur" else "Retrouvez ici les appareils enregistrés pendant votre visite.")
+            compare_rows, favorite_rows = prepare_lists(catalog)
             show_lists(catalog, open_listing)
-            if page == "Favoris" and st.session_state.shortlist_compare_ids:
+            if page == "Favoris" and compare_rows:
                 st.button("Voir mon comparatif", on_click=navigate, args=("Comparateur",))
-            st.button("Explorer le catalogue", on_click=start_search)
+            if not (compare_rows if page == "Comparateur" else favorite_rows):
+                with st.container(key="empty_page_action"):
+                    st.button("Explorer le catalogue", type="primary", on_click=start_search)
         else:
             show_products(catalog)
 

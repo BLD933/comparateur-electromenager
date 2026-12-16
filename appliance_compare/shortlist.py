@@ -6,6 +6,7 @@ same or equivalent models. Nothing is persisted beyond the current session.
 
 from __future__ import annotations
 
+import base64
 import re
 from fractions import Fraction
 
@@ -180,6 +181,19 @@ def _md(text):
     return re.sub(r"([\\`*_[\]()#])", r"\\\1", str(text))
 
 
+def _empty_state(kind, title, message):
+    icon = ('<path d="M5 10h17m0 0-4-4m4 4-4 4M27 22H10m0 0 4-4m-4 4 4 4"/>'
+            if kind == "compare" else
+            '<path d="M16 27S5 20 5 12a5.5 5.5 0 0 1 11-1 5.5 5.5 0 0 1 11 1c0 8-11 15-11 15Z"/>')
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" '
+           f'stroke="#2055df" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+           f'{icon}</svg>')
+    image = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    st.html(f'<div class="empty-state"><span class="empty-icon">'
+            f'<img src="data:image/svg+xml;base64,{image}" alt=""></span>'
+            f'<div><h3>{title}</h3><p>{message}</p></div></div>')
+
+
 def _show_card(row, prefix, remove, open_listing):
     listing_id = row["listing_id"]
     with st.container(key=f"shortlist_{prefix}_card_{listing_id}"):
@@ -296,7 +310,8 @@ def _recommend(rows):
     if _energy_ranks(priced):
         priorities.append(_ENERGY)
     priorities.append(_CUSTOM)
-    choice = st.radio("Votre priorité", priorities, horizontal=True)
+    with st.container(key="compare_priority"):
+        choice = st.radio("Votre priorité", priorities, horizontal=True)
     budget, minimum = None, 0
     if choice == _CUSTOM:
         maximum = st.number_input("Budget maximal (DH)", min_value=0.0, value=None, step=100.0,
@@ -347,7 +362,8 @@ def show_lists(catalog, open_listing):
     rows, favorites = prepare_lists(catalog)
     if st.session_state.get("nav") == "Favoris":
         if not favorites:
-            st.info("Cliquez sur « Favori » dans le catalogue pour retrouver un appareil ici.")
+            _empty_state("heart", "Aucun favori pour le moment",
+                         "Cliquez sur « Favori » sur un appareil pour le retrouver ici pendant votre visite.")
             return
         _section_header("shortlist_favorites_header", f"Cette session · {len(favorites)} favoris",
                         "shortlist_clear_favorites", _clear_favorites)
@@ -366,7 +382,8 @@ def show_lists(catalog, open_listing):
                          placeholder="Recherchez une marque ou une référence…",
                          key="comparison_picker", on_change=_add_selection)
     if not rows:
-        st.info("Choisissez deux ou trois appareils de la même catégorie pour les comparer.")
+        _empty_state("compare", "Comparez jusqu’à trois appareils",
+                     "Ajoutez un premier appareil avec le sélecteur ci-dessus, puis un deuxième de la même catégorie.")
         return
     _section_header("shortlist_compare_header", f"Ma sélection ({len(rows)}/{MAX_COMPARISON})",
                     "shortlist_clear_compare", _clear_compare)
