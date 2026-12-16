@@ -278,23 +278,30 @@ def matching_model_score(advisor: dict | None, left: dict, right: dict) -> dict 
     """Return a non-authoritative pair signal for a compatible provisional row."""
     if not advisor or left.get("listing_id") == right.get("listing_id"):
         return None
+    listings = {left["listing_id"]: left, right["listing_id"]: right}
+    return _matching_signals(advisor, listings, [(left["listing_id"], right["listing_id"])])[0]
+
+
+def _matching_signals(advisor, listings, ids):
+    """Batch the feature transform once when building the preview index."""
     try:
         artifact = advisor["artifact"]
-        pairs = [{"listing_id_a": left["listing_id"], "listing_id_b": right["listing_id"]}]
-        listings = {left["listing_id"]: left, right["listing_id"]: right}
+        pairs = [{"listing_id_a": a, "listing_id_b": b} for a, b in ids]
         matrix = artifact["features"].transform(listings, pairs)
         classifier = artifact.get("classifier")
         if classifier is None:
-            value, kind = float(matrix[0, 0]), "similarity"
+            values, kind = matrix[:, 0], "similarity"
         else:
-            probabilities = classifier.predict_proba(matrix)[0]
             positive = list(classifier.classes_).index(1)
-            value, kind = float(probabilities[positive]), "probability"
-        if not math.isfinite(value) or not 0 <= value <= 1:
-            return None
-        return {"value": value, "kind": kind, "rule_version": advisor["rule_version"]}
+            values, kind = classifier.predict_proba(matrix)[:, positive], "probability"
+        return [{"value": float(v), "kind": kind, "rule_version": advisor["rule_version"]}
+                if math.isfinite(v) and 0 <= v <= 1 else None for v in values]
     except (KeyError, TypeError, ValueError, AttributeError, IndexError, RuntimeError):
-        return None
+        return [None] * len(ids)
+
+
+def match_order(row):
+    return -row.get("matching_advisory", {}).get("value", -1)
 
 
 def _variant_conflict(flags):
@@ -348,6 +355,16 @@ def provisional_prices(catalog: dict) -> dict[str, list[dict]]:
             possible = [r for r in matches if r["match_status"] == PROVISIONAL_STATUS]
             if possible:
                 previews[row["listing_id"]] = possible
+    advisor = catalog.get("matching_advisor")
+    if advisor and previews:
+        listings = {r["listing_id"]: r for r in catalog["offers"]}
+        leads = [(key, r) for key, group in previews.items() for r in group]
+        ids = [(key, r["listing_id"]) for key, r in leads]
+        for (_, row), signal in zip(leads, _matching_signals(advisor, listings, ids)):
+            if signal is not None:
+                row["matching_advisory"] = signal
+        for group in previews.values():
+            group.sort(key=match_order)
     return previews
 
 
@@ -517,6 +534,29 @@ def _external15_v5_bundle(root_text: str):
         return model, float(manifest["threshold"]), modes, balanced
     except Exception:
         return None
+
+
+def score_replay_v5(root, panel, row):
+    """Recompute a historical probability from the prefix only, not replay scores or outcomes."""
+    from scripts.train_external15 import features_from_daily_series
+
+    bundle = _external15_v5_bundle(str(root))
+    if bundle is None:
+        raise ValueError("Missing price model")
+    model, threshold, _, _ = bundle
+    history = panel.loc[(panel.country == row.country) & (panel.product_id == row.product_id)
+                        & (panel.currency == row.currency) & (panel.day <= row.day)].sort_values("day")
+    if history.empty or history.day.iloc[-1] != row.day or history.price_cents.iloc[-1] != row.price_cents:
+        raise ValueError("Missing price baseline")
+    features = features_from_daily_series(history.day.tolist(), history.price_cents.to_numpy() / 100,
+                                          row.country, str(history.category.iloc[0]))
+    if features is None or not set(model.feature_names_in_).issubset(features):
+        raise ValueError("Unsupported model inputs")
+    frame = pd.DataFrame([features], columns=model.feature_names_in_)
+    probability = float(model.predict_proba(frame)[0, list(model.classes_).index(1)])
+    if not (0 <= probability <= 1 and 0 <= threshold <= 1):
+        raise ValueError("Invalid model output")
+    return probability, threshold
 
 
 def external15_v5_score(root: Path, row: dict, snapshot: str | None = None) -> dict | None:
@@ -733,7 +773,7 @@ def shopper_offers(selected: dict, catalog: dict, filters: dict | None = None):
     # Check priced leads first, in the same order as the card. An unavailable
     # variant must not displace the price that led the shopper here.
     possible = [r for r in rows if r["match_status"] == PROVISIONAL_STATUS]
-    possible.sort(key=lambda r: r["usable_available_offer"] != "1")
+    possible.sort(key=lambda r: (r["usable_available_offer"] != "1", match_order(r)))
     for row in possible:
         for other in primary:
             if other["match_status"] == "Selected listing":

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import random
 from pathlib import Path
@@ -10,7 +11,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from appliance_compare.app_data import format_price, load_replay, replay_window
+from appliance_compare.app_data import format_price, load_replay, replay_window, score_replay_v5
 from appliance_compare.presentation import add_prices, draw, french_date, percent
 
 COUNTRIES = {"France": "France", "Germany": "Allemagne", "United Kingdom": "Royaume-Uni",
@@ -294,7 +295,7 @@ def play_round(row, window, cutoff, challenge, current, deck_info=None):
         if challenge:
             locked = " verrouillée" if deck_info else ""
             st.caption("Votre réponse" + locked + " : " + ("baisse d’au moins 10 %" if answer else "pas de baisse de 10 %"))
-        st.subheader("Random Forest v1", anchor=False)
+        st.subheader(row.get("model_name", "Random Forest v1"), anchor=False)
         st.metric("Probabilité de baisse", percent(row.probability))
         st.html(f'<div class="meter"><div style="width:{row.probability * 100}%"></div>'
                 f'<i style="left:{cutoff * 100}%"></i></div><div class="scale"><span>0 %</span><span>100 %</span></div>')
@@ -321,7 +322,7 @@ def play_round(row, window, cutoff, challenge, current, deck_info=None):
         week = percent(price / window.iloc[23:30].min() - 1, signed=True)
         st.write(f"Écart à la moyenne des 14 derniers jours : **{avg}**. Écart au minimum sur 7 jours : **{week}**.")
         st.caption("Contexte issu des relevés bruts disponibles, date de départ incluse. Ces écarts ne sont pas "
-                   "des contributions individuelles au score. L’entraînement exclut les prix extrêmes isolés.")
+                   "des contributions individuelles au score.")
 
 
 def _ensure_deck(cases):
@@ -381,10 +382,32 @@ def show_replay(root: Path) -> None:
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
         st.info(DEMO_ERROR)
         return
-    mode = st.radio("Mode", MODES, horizontal=True, key="mode", on_change=reset_mode)
+    live_label = "Calcul du modèle"
+    modes = [live_label, *MODES] if st.session_state.get("nav") == "Prévisions" else MODES
+    mode = st.radio("Mode", modes, index=modes.index("Explorer") if _requested_case() else 0,
+                    horizontal=True, key="mode", on_change=reset_mode)
+    live = mode == live_label
+    if live:
+        try:
+            manifest = json.loads((root / "models/external15_price_drop_v5_manifest.json").read_text(encoding="utf-8"))
+            holdout = manifest["splits"]["holdout"]
+            if (manifest["panel_sha256"] != report["panel"]["sha256"] or manifest["horizon_days"] != 15
+                    or manifest["drop_fraction"] != 0.9):
+                raise ValueError("Incompatible historical model")
+            keys = ["country", "product_id", "currency"]
+            counts = panel.sort_values("day").groupby(keys).cumcount() + 1
+            supported = panel.loc[counts >= manifest["min_history_observations"], keys + ["day"]]
+            cases = cases.loc[cases.day.between(holdout["day_min"], holdout["day_max"])].merge(
+                supported, on=keys + ["day"], validate="one_to_one")
+            if cases.empty:
+                raise ValueError("No supported historical cases")
+        except (OSError, ValueError, KeyError, TypeError):
+            st.info(DEMO_ERROR)
+            return
+        st.caption("Score calculé à la demande avec les prix connus à la date choisie. Les jours suivants servent au verdict.")
     deck_mode = mode == DECK_MODE
-    challenge = mode != "Explorer"
-    if challenge:
+    challenge = mode not in ("Explorer", live_label)
+    if challenge or live:
         _clear_share_params()
     subset = "Tous les cas"
     deck_info = None
@@ -405,7 +428,7 @@ def show_replay(root: Path) -> None:
         st.caption(f"Manche {idx + 1} sur 5 : {COUNTRIES.get(choice[0], choice[0])} · {row['name']} · {choice[1]} ({choice[2]}), "
                    f"prévision du {french_date(when)}. Cinq produits distincts, ordre aléatoire.")
     else:
-        if not challenge:
+        if not challenge and not live:
             subset = st.selectbox("Exemples", [subset, *OUTCOMES.values()], key="examples", on_change=reset_round)
             if subset != "Tous les cas":
                 alert_wanted, event_wanted = next(k for k, label in OUTCOMES.items() if label == subset)
@@ -418,7 +441,7 @@ def show_replay(root: Path) -> None:
         product, day = st.columns([3, 1])
         groups = cases.groupby(["country", "product_id", "currency"], sort=False)
         names = groups["name"].first().to_dict()
-        if not challenge and subset == "Tous les cas":
+        if not challenge and not live and subset == "Tous les cas":
             _preselect_from_url(groups)
         choice = product.selectbox("Marché et produit", list(names), key="market_product",
                                    format_func=lambda k: f"{COUNTRIES.get(k[0], k[0])} · {names[k]} · {k[1]} ({k[2]})",
@@ -427,7 +450,7 @@ def show_replay(root: Path) -> None:
         when = day.selectbox("Date de prévision", dates.index.tolist(), format_func=french_date,
                              key="forecast_day", on_change=reset_round)
         row = dates.loc[when]
-        if not challenge:
+        if not challenge and not live:
             share = st.checkbox("Lien partageable de ce cas", key="lab_share",
                                 help="Écrit mode, country, product_id, currency et day dans l’URL, uniquement sur demande.")
             if share:
@@ -436,6 +459,10 @@ def show_replay(root: Path) -> None:
                 _clear_share_params()
     try:
         window = replay_window(panel, row)
+        if live:
+            row = row.copy()
+            row["probability"], cutoff = score_replay_v5(root, panel, row)
+            row["model_name"] = "Ensemble v5"
     except (ValueError, TypeError, KeyError, OverflowError):
         st.info(DEMO_ERROR)
         return

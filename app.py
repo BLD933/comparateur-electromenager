@@ -19,6 +19,7 @@ from streamlit.components.v1 import html as browser_html
 
 from appliance_compare.app_data import (
     PROVISIONAL_STATUS, catalog_snapshot_paths, declared_group_coverage, load_matching_advisor,
+    MATCHING_ARTIFACT_RELATIVE, MATCHING_MANIFEST_RELATIVE, match_order,
     provisional_prices, capacity_label, catalog_cards, filter_offers, shopper_offers,
     external15_v5_display, external15_v5_score, format_price, listing_history, market_position, market_position_display,
     listing_price_stats, listing_price_stats_display, load_catalog, offer_table, promotion_depth_display,
@@ -59,7 +60,7 @@ def file_stamp(path):
 @st.cache_data(show_spinner=False, max_entries=4)
 def cached_catalog(root, annotations, stamps, snapshot, sorts):
     catalog = load_catalog(root, annotations, snapshot=snapshot)
-    catalog["provisional_prices"] = provisional_prices(catalog)
+    catalog["provisional_prices"] = provisional_prices(dict(catalog, matching_advisor=load_matching_advisor(str(root))))
     catalog["facets"] = facets(catalog, sorts)
     return catalog
 
@@ -72,6 +73,7 @@ def current_catalog(annotations):
     snapshot = resolve_catalog_snapshot()
     paths = catalog_snapshot_paths(ROOT, snapshot)
     files = [paths["primary_offer_listings"], paths["scoped_listings"], paths["summary"], paths["db"]]
+    files.extend([ROOT / MATCHING_ARTIFACT_RELATIVE, ROOT / MATCHING_MANIFEST_RELATIVE])
     if annotations:
         files.append(annotations)
     # Streamlit does not invalidate a cached function when a helper's UI options change.
@@ -556,7 +558,10 @@ def show_offer_rows(rows: list[dict]) -> None:
                                value=st.session_state.get("initial_possible", True), key="show_provisional_offers",
                                help="Offres similaires dont les caractéristiques restent à vérifier. Ces prix sont exclus du calcul des écarts."):
                 break
-        for row in priced_rows(group):
+        ranked = priced_rows(group)
+        if provisional:
+            ranked.sort(key=match_order)
+        for row in ranked:
             show_offer(row)
         unavailable.extend(r for r in group if r["usable_available_offer"] != "1")
     if unavailable:

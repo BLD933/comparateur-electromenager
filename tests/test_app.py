@@ -470,6 +470,23 @@ show_products(catalog)
         with self.assertRaises(ValueError):
             replay_window(panel, case)
 
+    def test_live_replay_ignores_future_and_archived_probability(self):
+        from appliance_compare.app_data import score_replay_v5
+        root = Path(__file__).resolve().parents[1]
+        cases, panel, _ = load_replay(root)
+        row = cases.loc[cases.day >= "2026-03-22"].iloc[-1].copy()
+        series = panel.loc[(panel.country == row.country) & (panel.product_id == row.product_id)
+                           & (panel.currency == row.currency)].copy()
+        probability, cutoff = score_replay_v5(root, series, row)
+        self.assertTrue(0 <= probability <= 1)
+        self.assertAlmostEqual(cutoff, 0.21)
+        row["probability"] = -1
+        row["min_future_cents"] = 1
+        series.loc[series.day > row.day, "price_cents"] = 1
+        self.assertAlmostEqual(score_replay_v5(root, series, row)[0], probability)
+        with self.assertRaises(ValueError):
+            score_replay_v5(root, series.loc[series.day == row.day], row)
+
     def test_map_quotes_exclude_ambiguous_stores_and_never_rank_provisional_prices(self):
         from appliance_compare.branches import _map_quotes
 
