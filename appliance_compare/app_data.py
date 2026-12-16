@@ -494,7 +494,27 @@ def _external15_v5_bundle(root_text: str):
         root = Path(root_text)
         model = joblib.load(root / "models/external15_price_drop_v5.joblib")
         manifest = json.loads((root / "models/external15_price_drop_v5_manifest.json").read_text(encoding="utf-8"))
-        return model, float(manifest["threshold"])
+        modes = []
+        for key, mode in sorted(manifest.get("precision_modes", {}).items(), key=lambda pair: float(pair[0])):
+            calibration = mode.get("calibration", {})
+            holdout = mode.get("holdout", {})
+            confusion = holdout.get("confusion", {})
+            modes.append({
+                "precision_target": float(mode.get("precision_target", float(key))),
+                "threshold": float(mode.get("threshold", 1.0)),
+                "calibration_precision": float(calibration.get("precision", 0.0)),
+                "holdout_precision": float(holdout.get("precision", 0.0)),
+                "holdout_recall": float(holdout.get("recall", 0.0)),
+                "holdout_tp": int(confusion.get("TP", 0)),
+                "holdout_alerts": int(confusion.get("TP", 0)) + int(confusion.get("FP", 0)),
+            })
+        holdout_metrics = manifest.get("holdout_metrics", {})
+        balanced = {
+            "threshold": float(manifest["threshold"]),
+            "precision": float(holdout_metrics.get("precision", 0.0)),
+            "recall": float(holdout_metrics.get("recall", 0.0)),
+        }
+        return model, float(manifest["threshold"]), modes, balanced
     except Exception:
         return None
 
@@ -509,7 +529,7 @@ def external15_v5_score(root: Path, row: dict, snapshot: str | None = None) -> d
         bundle = _external15_v5_bundle(str(root))
         if bundle is None:
             return None
-        model, threshold = bundle
+        model, threshold, modes, balanced = bundle
         from scripts.train_external15 import features_from_daily_series
         history = listing_history(root, row, snapshot=snapshot)
         feats = features_from_daily_series([day for day, _ in history],
@@ -520,6 +540,7 @@ def external15_v5_score(root: Path, row: dict, snapshot: str | None = None) -> d
         frame = pd.DataFrame([feats], columns=list(model.feature_names_in_))
         probability = float(model.predict_proba(frame)[0, list(model.classes_).index(1)])
         return {"probability": probability, "threshold": threshold,
+                "precision_modes": modes, "balanced": balanced,
                 "baseline_date": history[-1][0], "n_days": len(history)}
     except Exception:
         return None
@@ -528,14 +549,24 @@ def external15_v5_score(root: Path, row: dict, snapshot: str | None = None) -> d
 def external15_v5_display(score: dict | None) -> dict:
     """Display contract: foreign exploratory score, never a Moroccan probability."""
     if not score:
-        return {"available": False,
+        return {"available": False, "modes": [], "mode_reached": None, "balanced": None,
                 "text": "Non calculable : historique insuffisant (4 relevés minimum) ou modèle indisponible."}
     probability = float(score["probability"])
     threshold = float(score["threshold"])
     sense = "au-dessus" if probability >= threshold else "en dessous"
-    return {"available": True,
-            "text": (f"Score modèle international v5 : {100 * probability:.1f} % "
-                     f"({sense} du seuil {100 * threshold:.0f} %) — exploratoire, hors Maroc.")}
+    modes = list(score.get("precision_modes") or [])
+    mode_reached = next((m for m in sorted(modes, key=lambda mode: mode["threshold"], reverse=True)
+                         if probability >= m["threshold"]), None)
+    text = (f"Score modèle international v5 : {100 * probability:.1f} % "
+            f"({sense} du seuil {100 * threshold:.0f} %) — exploratoire, hors Maroc.")
+    if mode_reached:
+        text += (f" Mode haute précision atteint : cible {100 * mode_reached['precision_target']:.0f} %"
+                 f" (seuil {100 * mode_reached['threshold']:.1f} %, précision holdout "
+                 f"{100 * mode_reached['holdout_precision']:.1f} %, rappel holdout "
+                 f"{100 * mode_reached['holdout_recall']:.1f} %).")
+    return {"available": True, "modes": modes, "mode_reached": mode_reached,
+            "balanced": score.get("balanced"), "probability": probability,
+            "threshold": threshold, "text": text}
 
 
 def load_verified_stores(root: Path) -> list[dict]:

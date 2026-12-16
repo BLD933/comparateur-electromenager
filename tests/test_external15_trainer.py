@@ -1,4 +1,4 @@
-"""Tests for the reconstructed external15 v2 trainer and its app display."""
+"""Tests for the reconstructed external15 v5 trainer and its app display."""
 
 import json
 import tempfile
@@ -81,6 +81,31 @@ class External15DisplayTests(unittest.TestCase):
         self.assertIn("42.0 %", display["text"])
         self.assertIn("au-dessus du seuil", display["text"])
         self.assertIn("hors Maroc", display["text"])
+        self.assertEqual(display["modes"], [])
+        self.assertIsNone(display["mode_reached"])
+
+    def test_precision_modes_and_reached_mode(self):
+        modes = [
+            {"precision_target": 0.75, "threshold": 0.667, "calibration_precision": 0.768,
+             "holdout_precision": 0.817, "holdout_recall": 0.023, "holdout_tp": 49, "holdout_alerts": 60},
+            {"precision_target": 0.70, "threshold": 0.646, "calibration_precision": 0.718,
+             "holdout_precision": 0.687, "holdout_recall": 0.032, "holdout_tp": 68, "holdout_alerts": 99},
+        ]
+        display = external15_v5_display({
+            "probability": 0.65, "threshold": 0.21, "precision_modes": modes,
+            "balanced": {"threshold": 0.21, "precision": 0.3015, "recall": 0.5645},
+        })
+        self.assertTrue(display["available"])
+        self.assertEqual(display["mode_reached"]["precision_target"], 0.70)
+        self.assertIn("Mode haute précision atteint", display["text"])
+        self.assertIn("68.7 %", display["text"])
+        self.assertEqual(len(display["modes"]), 2)
+        self.assertEqual(display["balanced"]["precision"], 0.3015)
+        below = external15_v5_display({"probability": 0.30, "threshold": 0.21, "precision_modes": modes})
+        self.assertIsNone(below["mode_reached"])
+        self.assertNotIn("Mode haute précision", below["text"])
+        top = external15_v5_display({"probability": 0.80, "threshold": 0.21, "precision_modes": modes})
+        self.assertEqual(top["mode_reached"]["precision_target"], 0.75)
 
 
 class External15TrainerEndToEndTests(unittest.TestCase):

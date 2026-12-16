@@ -564,6 +564,24 @@ def show_external15_v5(selected: dict, snapshot: str | None = None) -> None:
         display = external15_v5_display(external15_v5_score(ROOT, selected, snapshot=snapshot))
         if display["available"]:
             st.write(display["text"])
+            balanced = display.get("balanced") or {}
+            if balanced:
+                st.caption(f"Mode équilibré (seuil {100 * balanced['threshold']:.0f} %) : précision holdout "
+                           f"{100 * balanced['precision']:.1f} %, rappel {100 * balanced['recall']:.1f} % — "
+                           "les seuils de précision ci-dessous sont plus exigeants et beaucoup plus rares.")
+            modes = display.get("modes") or []
+            if modes:
+                with st.expander("Modes de précision (seuils choisis sur calibration, évalués sur holdout)", expanded=False):
+                    st.dataframe([{
+                        "Cible précision (calibration)": f"{100 * m['precision_target']:.0f} %",
+                        "Seuil": f"{100 * m['threshold']:.1f} %",
+                        "Précision calibration": f"{100 * m['calibration_precision']:.1f} %",
+                        "Précision holdout": f"{100 * m['holdout_precision']:.1f} %",
+                        "Rappel holdout": f"{100 * m['holdout_recall']:.1f} %",
+                        "Alertes holdout (VP/FP)": f"{m['holdout_tp']} / {m['holdout_alerts'] - m['holdout_tp']}",
+                    } for m in modes], hide_index=True, use_container_width=True)
+                    st.caption("Évaluation chronologique tenue : 12 219 fenêtres, 2 147 baisses. "
+                               "Un seuil plus haut augmente la précision mais réduit fortement le rappel.")
         else:
             st.caption(display["text"])
     except Exception:
