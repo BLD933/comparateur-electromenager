@@ -33,6 +33,7 @@
 \newcommand{\warnbox}[1]{\par\smallskip\noindent\colorbox{warnbg}{\parbox{0.985\textwidth}{\small\textbf{\color{coral}Ne pas conclure~:} #1}}\par\smallskip}
 \newcommand{\keybox}[1]{\par\smallskip\noindent\colorbox{lightbg}{\parbox{0.985\textwidth}{\small\textbf{\color{navy}Lecture~:} #1}}\par\smallskip}
 \newcommand{\slidefoot}[1]{\vspace*{\fill}{\footnotesize\color{gray}EHTP — SoumIQ, capstone Data Science GIS \hfill #1 / 14\par}}
+\newcommand{\appurl}{\href{https://comparateur-electromenager-jagerwbzvziutucregdalv.streamlit.app/}{\texttt{comparateur-electromenager-jagerwbzvziutucregdalv.streamlit.app}}}
 
 \begin{document}
 
@@ -49,7 +50,9 @@
 {\large et prédire une baisse d'au moins 10~\% dans les 15 jours\par}
 \vspace{0.7cm}
 {\large\sffamily Mohammed Bouloud \quad·\quad Maryam EL HAJJY\par}
-\vspace{0.9cm}
+\vspace{0.25cm}
+{\small Application déployée et vérifiée le 16 décembre 2026 : \appurl\par}
+\vspace{0.65cm}
 {\color{teal}\rule{0.45\textwidth}{2pt}\par}
 \vspace{0.3cm}
 {\small Deux questions : \textbf{(1)} deux fiches décrivent-elles le même produit~? \textbf{(2)} le prix baissera-t-il de $\geq$ 10~\% sous 15 jours~?\par}
@@ -110,7 +113,7 @@ Réfrigérateurs 516 \quad·\quad Lave-linge 471 \quad·\quad Fours 282 \quad·\
 \item Marque (dictionnaire conservateur), catégorie, référence préparée — provenance \texttt{raw\_model} vs inférée du titre, jamais confondues.
 \item Capacité/unité, finition, dimensions, édition, vitesse d'essorage, classe d'énergie~: trois états — \textbf{égal / conflit / inconnu}.
 \item Conflit de spécification $\rightarrow$ \textbf{variante exclue} de la comparaison, jamais fusionnée en silence.
-\item Dans l'app, une même référence peut s'afficher regroupée mais \textbf{à confirmer}~: jamais comptée dans un meilleur prix ni un écart. Seules des offres compatibles déclarées (\textbf{opt-in explicite}, rien par défaut) alimentent ces calculs.
+\item Dans l'app, une même référence peut s'afficher avec des offres marquées \textbf{«~Offre similaire~»}~: jamais comptées dans un meilleur prix ni un écart. Seules des offres compatibles déclarées (\textbf{opt-in explicite}, rien par défaut) alimentent ces calculs.
 \end{itemize}
 \warnbox{une déclaration de réviseur n'est pas un or indépendant~: les contrôles vérifient la cohérence du fichier, pas l'identité du relecteur.}
 \slidefoot{5}
@@ -176,12 +179,12 @@ Les positives partagent la référence complète \emph{par construction}, les n�
 \stitle{0 label supporté à 15 jours~: l'app refuse de prédire}
 \begin{itemize}
 \fontsize{16}{21}\selectfont
-\item Cible marocaine à 15 jours~: \textbf{0 label supporté} — les fenêtres complètes des deux classes n'existent pas encore.
-\item La fenêtre courte exploratoire ($\leq$ 3 jours) est \textbf{invalidée}~: 33 baisses apparentes sur 34 étaient des artefacts de parseurs (médiane sur tous les prix de la page, virgule décimale $\times$10\,000).
-\item Après correction v2 + relecture du HTML brut~: 453 paires, \textbf{1 positif vérifié} ($-16{,}5$~\%) — un positif ne s'entraîne pas.
-\item L'application affiche donc \textbf{«~Historique insuffisant~»}~: ni probabilité, ni conseil acheter/attendre. Le repère $-$10~\% affiché sur la fiche est un seuil calculé sur le prix relevé — \textbf{pas une prévision}.
+\item Cible marocaine à 15 jours~: \textbf{0 label supporté} — audit du 16/12 : 0 positif, 0 négatif, 64 fenêtres inconnues ; 5--9 décembre manquants ; plus longue série valide 6 jours.
+\item Aucune fenêtre complète avant le \textbf{26 décembre 2026} même avec une collecte parfaite dès le lendemain ; la fenêtre $\leq$ 3 jours reste \textbf{invalidée} après audit des parseurs.
+\item L'application n'affiche donc \textbf{aucune prévision marocaine} : elle montre l'historique factuel et un simulateur arithmétique de baisse (prix cible, économie) — \textbf{pas une prévision}.
+\item Le modèle v5 n'est exécuté que sur des cas historiques internationaux admissibles sous «~Prévisions~» $\rightarrow$ «~Simulation historique~» $\rightarrow$ «~Calcul du modèle~».
 \end{itemize}
-\src{\texttt{training\_run14\_v2\_14/report.json}~; \texttt{PROBLEMS\_REGISTER\_20261212.md}}
+\src{\texttt{scripts/audit\_moroccan\_history.py} (16/12/2026)~; \texttt{training\_run14\_v2\_14/report.json}}
 \slidefoot{9}
 
 % ---------- 10 International ----------
@@ -207,41 +210,41 @@ HistGradientBoosting & 0,266 & 0,640 & 0,350 \\
 {\fontsize{15}{20}\selectfont
 Modèle final v1 (seuil 0,244)~: précision 0,264, rappel 0,448, Brier 0,136 — \textbf{7\,211 fausses alertes} sur le test.\par}
 {\fontsize{15}{20}\selectfont
-Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,694, Brier 0,133 (test chronologique, 12\,219 fenêtres) ; mode haute précision (seuil 0,646) précision 0,687, rappel 0,032 ; cible 75 \% (seuil 0,667) précision 0,817, rappel 0,023 ; affiché sur les fiches marocaines en indicateur expérimental \textbf{hors Maroc}.\par}
+Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,694, Brier 0,133 (test chronologique, 12\,219 fenêtres) ; mode haute précision (seuil 0,646) précision 0,687, rappel 0,032 ; cible 75 \% (seuil 0,667) précision 0,817, rappel 0,023 ; exécuté à la demande sur le holdout sous «~Prévisions~» $\rightarrow$ «~Simulation historique~» $\rightarrow$ «~Calcul du modèle~» (ex. 22/03/2026 : 8,0~\% < seuil 21~\%) — jamais comme prévision marocaine.\par}
 \vspace{0.2cm}
-\warnbox{rejeu \textbf{séparé} («~Démo 15 jours~»)~: minima quotidiens annoncés $\neq$ prix en stock sur panier fixe~; sous-test produits non vus~: précision moyenne 0,084 $<$ prévalence 0,091~; \textbf{zéro transfert validé au Maroc}.}
+\warnbox{rejeu \textbf{séparé} («~Simulation historique~»)~: minima quotidiens annoncés $\neq$ prix en stock sur panier fixe~; sous-test produits non vus~: précision moyenne 0,084 $<$ prévalence 0,091~; \textbf{zéro transfert validé au Maroc}.}
 \src{\texttt{external15/report.json}}
 \slidefoot{10}
 
 % ---------- 11 Démo ----------
 \clearpage
 \kicker{CRISP-DM 6 · DÉMONSTRATION EN DIRECT}
-\stitle{Recherche regroupée $\rightarrow$ fiche~: où acheter $\neq$ quand acheter}
+\stitle{Parcours acheteur sur le déploiement public vérifié}
 \begin{enumerate}
-\fontsize{15}{19}\selectfont
-\item \textbf{Comparer les prix} — résultats \textbf{regroupés par fiche}~; les prix confirmés compatibles donnent meilleur prix et écart.
-\item \textbf{Exemple SMS46NI20V} — \textbf{1 résultat}~: 4\,499~DH (fiche sélectionnée) + 5\,599~DH \textbf{à confirmer}~; le second prix est \textbf{exclu du calcul}~: \textbf{aucune économie affichée}.
-\item \textbf{«~Voir les offres~»} — ouvre la fiche~: offres confirmées, puis à confirmer seulement si cochées~; sans prix et variantes exclues en blocs séparés.
-\item \textbf{«~Où acheter~?» vs «~Quand acheter~?»} — deux colonnes séparées~: historique \textbf{par enseigne} (bascule via «~voir l'historique chez\ldots~») et repère $-$10~\% = seuil calculé, \textbf{pas une prévision}~; Maroc 15 jours~: «~Historique insuffisant~».
-\item \textbf{«~Voir la carte des magasins~»} — carte \textbf{contextuelle} de la fiche (référence + enseignes visibles)~; «~Retour aux offres~» / «~Tous les magasins~».
-\item \textbf{Rejeu international séparé} — page «~Démo 15 jours~»~: rejeu jour par jour, \textbf{pas} une validation au Maroc.
+\fontsize{14.5}{18}\selectfont
+\item \textbf{Accueil} — six espaces (Accueil, Catalogue, Comparateur, Prévisions, Magasins, Favoris), recherche unique et aperçu réel du catalogue.
+\item \textbf{Catalogue} — «~SMS46NI20V~»~: 1 résultat, 4\,499~DH (Electromall) et 5\,599~DH (SWITCH Electro)~; l'offre non confirmée est marquée «~Offre similaire~» sur la fiche et \textbf{exclue} du meilleur prix et de l'écart.
+\item \textbf{Fiche produit} — offres datées, lien source, option «~Inclure les offres similaires~», historique factuel par enseigne et simulateur de baisse (arithmétique, \textbf{pas une prévision}).
+\item \textbf{Prévisions} — «~Marché marocain~»~: courbe observée et curseur de baisse~; «~Simulation historique~»~: v5 recalculé à la demande sur holdout (exemple 22/03/2026~: 8,0~\% $<$ seuil 21~\%).
+\item \textbf{Comparateur} — jusqu'à 3 appareils d'une même catégorie, priorités prix / prix par unité / capacité / énergie comparable / critères personnalisés~; recommandation expliquée par des règles transparentes, pas un modèle de qualité.
+\item \textbf{Magasins} — 74 adresses (couverture partielle), repères numérotés et regroupés, liste synchronisée, géolocalisation et rayon~; provenance publiée ou approximative étiquetée.
 \end{enumerate}
-\vspace{0.2cm}
-{\small Local : \texttt{streamlit run app.py} (127.0.0.1:8511). Déploiement public \textbf{non vérifié} — contrôle du 14 décembre~: «~Error running app~». Aucune disponibilité en direct n'est affirmée.\par}
+\vspace{0.15cm}
+{\small Déploiement public vérifié le 16/12/2026 (Python 3.12, desktop 1\,365$\times$768 et mobile 390$\times$844) : \appurl\par}
 \slidefoot{11}
 
 % ---------- 12 Carte ----------
 \clearpage
 \kicker{CRISP-DM 6 · CARTE GÉOSPATIALE}
 \stitle{La provenance avant le repère~: un pin n'est pas un stock}
+{\small Déploiement public vérifié (16/12) : 74 adresses affichées sur 74 ; repères numérotés, regroupés et synchronisés avec la liste, géolocalisation/rayon, plein écran.\par}
+\vspace{0.15cm}
 \begin{itemize}
-\fontsize{15}{19}\selectfont
-\item \textbf{Entrée contextuelle} — «~Voir la carte des magasins~» depuis la fiche~: repères pour le prix confirmé le plus bas, les autres observations, les prix provisoires et les indisponibles~; «~retour aux offres~» restaure la fiche, «~tous les magasins~» retire le contexte.
-\item \textbf{Repère du localisateur} / \textbf{coordonnées de showroom publiées} (\texttt{official\_branch\_marker}, \texttt{official\_store\_geo})~: source officielle, candidat et URL concordants~; digest revérifié si la capture locale est présente.
-\item \textbf{Coordonnées publiées par l'enseigne} (\texttt{retailer\_data\_coord})~: reprises telles quelles de la source officielle.
-\item \textbf{Adresse géocodée — approximatif} (\texttt{address\_geocode})~: candidats officiels seulement, estimation au niveau de la rue, jamais un relevé sur place~; annuaires non vérifiés exclus.
-\item Candidats sans coordonnées vérifiables~: \textbf{non placés} sur la carte.
-\item \textbf{Sans captures brutes}~: le fichier traité conserve source, empreinte et date de contrôle pour ces provenances.
+\fontsize{14}{17.5}\selectfont
+\item \textbf{Entrée contextuelle} — depuis une fiche, repères pour le prix confirmé le plus bas, les autres observations, les offres similaires et les indisponibles~; «~Retour aux offres~» / «~Tous les magasins~».
+\item \textbf{Repère du localisateur / showroom} et \textbf{coordonnées publiées par l'enseigne} — sources officielles, URL et empreinte contrôlées quand la capture est présente.
+\item \textbf{Adresse géocodée — approximatif} — candidats officiels seulement, estimation au niveau de la rue, jamais un relevé sur place~; annuaires non vérifiés exclus.
+\item Candidats sans coordonnées vérifiables : \textbf{non placés}~; 74 adresses publiques sur 74 (couverture partielle), 77 fiches avec preuves locales dont 74 affichables sans \texttt{data/raw}.
 \end{itemize}
 \warnbox{«~Les prix et stocks en ligne ne sont pas garantis dans ce magasin.~» Le nombre de repères est calculé à l'exécution — aucun total codé en dur.}
 \slidefoot{12}
@@ -249,16 +252,16 @@ Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,69
 % ---------- 13 Limites ----------
 \clearpage
 \kicker{ÉVALUATION GLOBALE · LIMITES}
-\stitle{808 programmés $\neq$ 808 collectés}
+\stitle{Bilan au 16 décembre 2026 : livré, limité, à vérifier}
 \begin{itemize}
-\fontsize{16}{21}\selectfont
-\item \textbf{Prix Maroc à 15 jours : non atteint} (0 label)~; fenêtre $\leq$ 3 jours invalidée.
-\item \textbf{500–1\,000 produits prouvés avec prix : non atteints} — 529 provisoires (run11) / 442 déclarés (run14 v2).
-\item \textbf{Déploiement public non vérifié} («~Error running app~», 14 décembre)~; l'UI locale fonctionne.
-\item Panel quotidien de \textbf{808 listings programmés}~: 311 primaires, 227 découvertes dédiées, 270 Digitronics différés après HTTP 403 — un calendrier ne prouve aucune couverture réussie.
-\item Electroplanet / Marjane absents (403 / CGU).
+\fontsize{14.5}{18.5}\selectfont
+\item \textbf{Déploiement public : vérifié le 16/12/2026} (Python 3.12, desktop et mobile) — Accueil, Catalogue, Comparateur, Prévisions, Magasins, Favoris ; carte 74 adresses, couverture partielle.
+\item \textbf{Prix Maroc à 15 jours : non atteint} — 0 positif, 0 négatif, 64 fenêtres inconnues ; 5 dates manquantes, série valide max 6 jours ; aucune fenêtre avant le 26/12.
+\item \textbf{500–1\,000 produits multi-enseignes : non atteint} — plafond cœur 275 (120 déclarations conservées + 155 paires à relire), écart 225 ; 687 identités à un seul détaillant utilisable.
+\item \textbf{Workflows de collecte} — dernier nocturne enregistré (16/12 13:10 UTC) : garde Electroclub 0/207 après commit partiel ; option \texttt{--allow-same-}\allowbreak\texttt{day-recheck} corrigée sur \texttt{main}, prochain run ciblé non encore observé.
+\item \textbf{Modèles intégrés sans surinterprétation} — matcher : classement seulement ; v5 : exécution sur holdout historique uniquement ; comparateur : règles explicites, pas de score de qualité.
 \end{itemize}
-\keybox{suite~: accumuler l'historique propre, re-reviewer indépendamment les négatifs assistés, corriger et vérifier le déploiement, demander l'autorisation Marjane.}
+\keybox{suite~: laisser tourner la collecte jusqu'à 15 jours continus, faire relire les 155 paires et acquérir les seconds détaillants manquants, vérifier le prochain run GitHub Actions.}
 \slidefoot{13}
 
 % ---------- 14 Conclusion ----------
@@ -268,19 +271,20 @@ Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,69
 {\fontsize{16}{21}\selectfont
 \textbf{Nous affirmons~:}\par}
 \begin{itemize}
-\fontsize{15}{20}\selectfont
+\fontsize{14.5}{18.5}\selectfont
+\item une application déployée et vérifiée (6 espaces, comparateur transparent, carte 74 adresses, simulateur non prédictif)~;
 \item un catalogue run13 audité (2\,292 acceptées / 1\,480 utilisables), groupes cross-enseignes sur opt-in explicite seulement~;
 \item un appariement évalué en CV groupée par familles — TF-IDF 0,945 — et des scores parfaits \emph{attribués au raccourci de référence}~;
-\item un protocole international à 15 jours qui fonctionne méthodologiquement (AP 0,322 contre 0,174 naïf), fausses alertes comptées~;
+\item un modèle international v5 exécuté à la demande sur holdout historique (AP 0,339 / ROC-AUC 0,694), jamais présenté comme prévision marocaine~;
 \item une application capable de répondre «~inconnu~».
 \end{itemize}
 \vspace{0.2cm}
 {\fontsize{16}{21}\selectfont
 \textbf{Nous refusons~:}\par}
 \begin{itemize}
-\fontsize{15}{20}\selectfont
-\item un F1 = 1,000 vendu comme exactitude~; un or indépendant pour des déclarations relues~;
-\item une prédiction marocaine à 15 jours sans historique~; un stock lu dans une carte.
+\fontsize{14.5}{18.5}\selectfont
+\item un F1 = 1,000 vendu comme exactitude~; un or indépendant pour des déclarations relues~; un score de qualité inventé pour le comparateur~;
+\item une prédiction marocaine à 15 jours sans historique~; un stock lu dans une carte~; 500 produits proclamés avant revue humaine.
 \end{itemize}
 \vspace{0.35cm}
 {\large\sffamily\color{navy}Garder la preuve brute, vérifier les étiquettes contre elle — et savoir dire «~je ne sais pas~».\par}
