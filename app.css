@@ -40,10 +40,10 @@
 .st-key-masthead label p {font-weight:550; color:var(--muted); font-size:15px}
 .st-key-masthead label:is(:hover,:has(input:checked)) p {color:var(--blue)}
 .st-key-masthead label:has(input:checked) {border-bottom-color:var(--blue)}
-.map-prices {display:flex; flex-wrap:wrap; gap:6px 22px; font-size:15px}
+.map-prices {display:flex; flex-wrap:wrap; gap:6px 22px; font-size:13px}
 [data-testid="stMainBlockContainer"] .st-key-map_nav {display:flex; flex-direction:row; justify-content:space-between; flex-wrap:wrap; gap:8px}
 [data-testid="stMainBlockContainer"] .st-key-map_nav > div {width:auto}
-.st-key-product_intro .history-link {display:none}
+.st-key-product_intro .history-link {display:inline-block; margin-top:6px; color:var(--blue); font-size:14px; text-underline-offset:3px}
 [data-testid="stMainBlockContainer"] .surface,
 [data-testid="stMainBlockContainer"] :is(.st-key-forecast,.st-key-filters,[class*="st-key-offer_"],[class*="st-key-branch_"]) {
     padding:20px; border:1px solid var(--rule); border-radius:12px; background:white;
@@ -66,7 +66,7 @@
 [data-testid="stMainBlockContainer"] .st-key-showcase {
     display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center;
     padding:26px clamp(20px,3vw,40px); gap:clamp(20px,4vw,54px);
-    background:#E5F0FF; border-radius:26px; margin-bottom:4px;
+    background:linear-gradient(115deg,#f1f6ff,#dceaff); border-radius:26px; margin-bottom:4px;
 }
 .showroom {display:block; width:100%; height:auto; max-height:340px}
 [data-testid="stMainBlockContainer"] .st-key-example {background:white; border-radius:16px; padding:20px; gap:12px}
@@ -250,4 +250,14 @@
     [data-testid="stMainBlockContainer"] .surface,
     [data-testid="stMainBlockContainer"] :is(.st-key-forecast,[class*="st-key-offer_"],[class*="st-key-branch_"]) {padding:16px}
     [data-testid="stMainBlockContainer"] :is([data-testid="stPlotlyChart"],[data-testid="stDataFrame"]) {max-width:100%; min-width:0}
+}
+.st-key-hero [data-testid="stForm"]:focus-within {box-shadow:0 6px 22px #2055df24}
+.st-key-masthead [role=radiogroup] label:has(input:checked) p {font-weight:700}
+.price-line .amount {font-weight:750; font-variant-numeric:tabular-nums; letter-spacing:-.025em}
+.st-key-example .caution, [class*="st-key-card_"] .caution {
+    font-size:13px; color:#795017; border-top:1px solid var(--rule); padding-top:10px; margin-top:6px;
+}
+[class*="st-key-card_"]:focus-within {outline:2px solid var(--blue); outline-offset:2px}
+@media(hover:hover) {
+    [class*="st-key-grid_"] [class*="st-key-card_"]:hover {box-shadow:0 6px 20px #10234b10}
 }

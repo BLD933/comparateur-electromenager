@@ -17,6 +17,7 @@ BASE_FILES = (
     'app.py', 'app.css', '.streamlit/config.toml', 'requirements.txt',
     'appliance_compare/__init__.py', 'appliance_compare/app_data.py',
     'appliance_compare/matching_evaluation.py', 'appliance_compare/branches.py',
+    'appliance_compare/locator.html',
     'appliance_compare/laboratory.py', 'appliance_compare/next_check.py',
     'appliance_compare/normalize.py', 'appliance_compare/presentation.py',
     'appliance_compare/review_audit.py', 'appliance_compare/shopping_search.py',

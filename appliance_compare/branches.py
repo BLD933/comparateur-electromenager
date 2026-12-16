@@ -6,26 +6,20 @@ contain only the destination coordinates.
 from __future__ import annotations
 
 import csv
+import json
 import math
 from collections import Counter
 from html import escape
 from pathlib import Path
 
-import folium
 import streamlit as st
-from streamlit_folium import st_folium
-
-try:
-    from folium.plugins import MarkerCluster
-except ImportError:
-    MarkerCluster = None
+from streamlit.components.v1 import html
 
 from appliance_compare.app_data import PROVISIONAL_STATUS, format_price, load_verified_stores
 from appliance_compare.presentation import cents, french_date, identity, observation, retailer_label
 from appliance_compare.showrooms import resolved_showrooms, retained_showrooms
 
 STORE_NOTICE = "Les prix et stocks en ligne ne sont pas garantis en magasin."
-CLUSTER_THRESHOLD = 20
 EARTH_RADIUS_KM = 6371.0088
 _REQUIRED = ("store_id", "city", "address", "store_name", "retailer_name",
              "checked_at_utc", "latitude", "longitude", "source_url")
@@ -120,7 +114,7 @@ def _map_quotes(stores, offers):
         if not available:
             color, label = "#64748B", "Sans prix disponible"
         elif provisional:
-            color, label = "#B45309", "Modèle à confirmer"
+            color, label = "#B45309", "Offre similaire"
         elif lowest is not None and cents(row) == lowest:
             color, label = "#087F5B", "Meilleur prix observé"
         else:
@@ -128,7 +122,7 @@ def _map_quotes(stores, offers):
         price = format_price(cents(row)) if available else "Prix indisponible"
         text = f"En ligne : {price} · {observation(row)}"
         if provisional:
-            text += " · Modèle à confirmer"
+            text += " · Offre similaire, caractéristiques à confirmer"
         elif available and lowest is not None and cents(row) == lowest:
             text += " · " + label
         if available:
@@ -143,8 +137,8 @@ def show_stores(root: Path, *, offers: list[dict] | None = None) -> None:
         st.title(identity(selected), anchor=False)
         st.caption("Relevés en ligne uniquement. " + STORE_NOTICE)
     else:
-        st.title("Magasins", anchor=False)
-        st.caption("Pour voir les prix sur la carte, ouvrez un appareil dans « Comparer les prix ».")
+        st.title("Trouver un magasin", anchor=False)
+        st.caption("Choisissez une ville ou localisez-vous pour classer les adresses par distance.")
     stores = _load_stores(root)
     if not stores:
         st.info("Aucun magasin à afficher.")
@@ -192,7 +186,7 @@ def show_stores(root: Path, *, offers: list[dict] | None = None) -> None:
             if st.session_state.get("store_sort") not in sort_options:
                 st.session_state["store_sort"] = sort
             sort = next(controls).selectbox("Trier par", sort_options, key="store_sort")
-    with st.expander("Autour de moi : distance et rayon"):
+    with st.expander("Saisir une position manuellement"):
         if st.checkbox("Utiliser une position saisie manuellement", key="store_use_position"):
             st.text_input("Latitude saisie manuellement", key="store_latitude", placeholder="Ex. : 33,5892")
             st.text_input("Longitude saisie manuellement", key="store_longitude", placeholder="Ex. : -7,6298")
@@ -205,8 +199,8 @@ def show_stores(root: Path, *, offers: list[dict] | None = None) -> None:
                 if st.session_state.get("store_radius_enabled"):
                     st.number_input("Rayon maximal (km)", min_value=0.5, max_value=1000.0,
                                     value=25.0, step=5.0, key="store_radius_km")
-        st.caption("Position facultative, traitée par l’application pour cette session uniquement. "
-                   "Distances à vol d’oiseau ; aucun envoi de votre position au fournisseur de carte.")
+        st.caption("Les distances sont à vol d’oiseau. La saisie manuelle est utilisée pour cette session. "
+                   "« Me localiser » utilise votre navigateur avec votre accord. Les tuiles chargées dépendent de la zone affichée.")
     visible = [r for r in stores if (not city or r["city"] == city)
                and (not retailer or r["retailer_name"] == retailer)]
     if position is not None and st.session_state.get("store_radius_enabled"):
@@ -226,19 +220,14 @@ def show_stores(root: Path, *, offers: list[dict] | None = None) -> None:
     st.caption(f"{area}Adresses affichées : {len(visible)} sur {len(stores)} · Couverture partielle. "
                + ("" if offers else STORE_NOTICE))
     if offers:
-        legend = dict.fromkeys(quotes[s["store_id"]][:2] for s in visible)
+        legend = dict.fromkeys((quotes[s["store_id"]][0], s["retailer_name"], quotes[s["store_id"]][2])
+                               for s in visible)
         st.html('<div class="map-prices">' + ''.join(
-            f'<strong style="color:{color}">● {escape(label)}</strong>' for color, label in legend
+            f'<strong style="color:{color}">{escape(name)} · {escape(text)}</strong>' for color, name, text in legend
         ) + '</div>')
-    map_column, list_column = st.columns([3, 2])
-    branches = list_column.container(height=420, border=False)
-    points = [[r["latitude"], r["longitude"]] for r in visible]
-    location_map = folium.Map(location=points[0], zoom_start=13, tiles="OpenStreetMap")
-    if len(points) > 1:
-        location_map.fit_bounds(points, padding=(32, 32), max_zoom=16)
-    clustered = MarkerCluster is not None and len(visible) > CLUSTER_THRESHOLD
-    cluster = MarkerCluster().add_to(location_map) if clustered else None
-    for store, point in zip(visible, points):
+    markers = []
+    for store in visible:
+        point = [store["latitude"], store["longitude"]]
         name = store["store_name"]
         if store["retailer_name"].casefold() not in name.casefold():
             name = store["retailer_name"] + " · " + name
@@ -254,21 +243,13 @@ def show_stores(root: Path, *, offers: list[dict] | None = None) -> None:
         url = store["source_url"]
         color, _, quote = quotes.get(store["store_id"], ("#2055DF", "", ""))
         quote_html = f'<div style="color:{color}"><strong>{escape(quote)}</strong></div>' if quote else ""
-        with branches, st.container(key="branch_" + store["store_id"]):
-            st.html(f'<strong>{name}</strong>{quote_html}<div>{address}</div><div class="meta">{checked}</div>')
-            if position is not None:
-                st.caption(format_distance(distances[store["store_id"]]) + " depuis la position saisie.")
-            st.link_button(source_label, url)
-            st.link_button("Itinéraire", f"https://www.google.com/maps/dir/?api=1&destination={point[0]},{point[1]}")
-        popup = (f'<b>{name}</b>{quote_html}<br>{address}<br>{checked}<br>'
-                 f'<a href="{escape(url)}" target="_blank" rel="noopener">{source_label}</a><br>{STORE_NOTICE}')
-        folium.CircleMarker(point, radius=9, color="white", weight=2, fill=True, fill_color=color,
-                            fill_opacity=1, tooltip=name + quote_html,
-                            popup=folium.Popup(popup.replace("$", "&#36;"), max_width=260)).add_to(cluster or location_map)
-    with map_column:
-        if clustered:
-            st.caption("Repères regroupés : zoomez sur la carte pour les séparer.")
-        st_folium(location_map, height=420, use_container_width=True, returned_objects=[])
+        markers.append(dict(name=name, address=address, point=point, color=color, quote=quote_html,
+                            checked=escape(checked), approx=directory or store["verification_basis"] == "address_geocode",
+                            source=source_label, url=escape(url), distance=distances.get(store["store_id"])))
+    limit = st.session_state.get("store_radius_km", 25.0) if position and st.session_state.get("store_radius_enabled") else 0
+    payload = json.dumps(dict(stores=markers, position=position, limit=limit), allow_nan=False).replace("<", "\\u003c")
+    template = Path(__file__).with_name("locator.html").read_text(encoding="utf-8")
+    html(template.replace("__LOCATOR_DATA__", payload), height=700, scrolling=True)
     with st.expander("Provenance des coordonnées"):
         st.write("Les repères officiels proviennent du localisateur ou des coordonnées publiées par l’enseigne. "
                  "Quand la capture locale conservée est présente, son empreinte est revérifiée ; en déploiement sans "
