@@ -408,7 +408,6 @@ def show_price_card(card, section, catalog):
     else:
         lines = price_line(row)
     if possible:
-        lines += '<div class="caution">Offre similaire · caractéristiques à vérifier</div>'
         lines += "".join(price_line(lead) for lead in possible)
     st.html(heading + lines)
     filters = None
