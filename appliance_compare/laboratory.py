@@ -368,7 +368,7 @@ def _show_deck_final(deck, answers, revealed, rows_by_key, panel, cutoff):
 
 def show_replay(root: Path) -> None:
     st.title("Une baisse de 10 % dans les 15 jours ?", anchor=False)
-    st.warning("Démonstration historique internationale. Modèle non validé au Maroc.")
+    st.caption("Choisissez un cas passé et comparez la prévision du modèle au résultat observé.")
     st.caption("Catégories de produits variées. L’enseigne la moins chère peut changer au fil des jours.")
     st.caption("Adapté de Happy Endpoint · [Europe](https://huggingface.co/datasets/happyendpoint/europe-retail-price-history-5-countries) "
                "· [US](https://huggingface.co/datasets/happyendpoint/us-retail-price-history-8-categories) "

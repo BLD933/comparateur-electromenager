@@ -302,7 +302,7 @@ def show_home(catalog: dict) -> None:
     available = filter_offers(catalog["offers"])
     picks = list(recommended(catalog))
     shortcuts = (
-        ("Prévisions", "Comment évoluent les prix ?", "Suivez un modèle au Maroc ou testez la démo internationale.", "Explorer les prix", "M4 54L26 31 47 41 72 14 98 26 119 7"),
+        ("Prévisions", "Comment évoluent les prix ?", "Comparez les relevés et simulez votre économie.", "Explorer les prix", "M4 54L26 31 47 41 72 14 98 26 119 7"),
         ("Magasins", "Où trouver un magasin ?", "Repérez les enseignes près de vous et préparez votre trajet.", "Explorer la carte", "M4 18L40 6 80 20 116 6V48L80 62 40 48 4 62ZM40 6V48M80 20V62"),
     )
     with st.container(key="showcase"):
@@ -668,7 +668,7 @@ def analyse_listing(listing_id):
 
 
 def show_analysis(catalog):
-    market = st.radio("Analyse des prix", ["Marché marocain", "Démonstration internationale"],
+    market = st.radio("Analyse des prix", ["Marché marocain", "Simulation historique"],
                       horizontal=True, key="analysis_market", on_change=reset_lab_state)
     if market != "Marché marocain":
         show_replay(ROOT)
@@ -693,9 +693,27 @@ def show_analysis(catalog):
     st.header(identity(row), anchor=False)
     st.caption(retailer_label(row["retailer_id"]))
     show_history(row, catalog.get("snapshot"), analysis=True)
-    st.info("Baisse de 10 % ou plus sous 15 jours : aucune prévision fiable au Maroc. "
-            "La démonstration internationale utilise d’autres marchés.")
     st.button("Voir les offres", on_click=open_listing, args=(key,))
+
+
+def price_scenario(points):
+    from appliance_compare.presentation import percent
+
+    day, latest = points[-1]
+    st.subheader(f"Dernier prix relevé : {format_price(latest)}", anchor=False)
+    st.caption(french_date(day) + " · " + (
+        "Variation depuis le premier relevé : " + percent((latest - points[0][1]) / points[0][1], signed=True)
+        if len(points) > 1 else "Premier relevé disponible"))
+    discount = st.slider("Simuler une baisse (%)", 1, 50, 10, key="scenario_discount")
+    target = latest * (100 - discount) // 100
+    hits = [date for date, price in points if price <= target]
+    with st.container(border=True):
+        left, right = st.columns(2)
+        left.metric("Prix cible", format_price(target))
+        right.metric("Économie possible", format_price(latest - target))
+        st.caption(f"Dernier relevé à ce prix ou moins : {french_date(hits[-1])}." if hits else
+                   "Ce prix cible n’a pas été observé dans les relevés disponibles.")
+    return target
 
 
 def show_history(selected, snapshot: str | None = None, *, analysis=False):
@@ -712,6 +730,7 @@ def show_history(selected, snapshot: str | None = None, *, analysis=False):
                 ("Minimum", min(values)), ("Moyenne", round(sum(values)/len(values))), ("Maximum", max(values))
             )):
                 col.metric(title, format_price(amount))
+            target = price_scenario(points)
         days = {date.fromisoformat(day) for day, _ in points}
         missing = (max(days) - min(days)).days + 1 - len(days)
         complete = sum(all(day + timedelta(days=i) in days for i in range(1, 16)) for day in days)
@@ -729,10 +748,20 @@ def show_history(selected, snapshot: str | None = None, *, analysis=False):
         series.index = pd.to_datetime(series.index)
         fig = go.Figure()
         add_prices(fig, series.asfreq("D"), "DH")
+        if analysis:
+            fig.add_hline(y=target / 100, line_dash="dash", line_color="#087F5B",
+                          annotation_text="Prix cible", annotation_position="top left")
         if (max(days) - min(days)).days < 6:
             fig.update_xaxes(dtick=86400000)
         draw(fig)
         st.caption("Dernier contrôle de chaque journée UTC, uniquement si disponible à prix positif, sans interpolation.")
+    if analysis and points:
+        with st.expander("Consulter et télécharger les relevés"):
+            history = pd.DataFrame({"Date UTC": [day for day, _ in points],
+                                    "Prix (DH)": [amount / 100 for _, amount in points]})
+            st.dataframe(history, hide_index=True, use_container_width=True)
+            st.download_button("Télécharger le CSV", history.to_csv(index=False, sep=";", decimal=","),
+                               file_name=f"prix-{selected['listing_id']}.csv", mime="text/csv")
     elif not points:
         st.caption("Aucun relevé historique utilisable pour cette fiche.")
 
@@ -975,7 +1004,7 @@ def render_app() -> None:
             st.session_state.nav = "Prédictions"
         elif st.query_params.get("mode") == "explorer" and all(st.query_params.get(k) for k in LAB_URL_PARAMS):
             st.session_state.nav = "Prévisions"
-            st.session_state.analysis_market = "Démonstration internationale"
+            st.session_state.analysis_market = "Simulation historique"
         elif safe_fiche_parameter(st.query_params.get("fiche")):
             st.session_state.nav = "Produits"
             st.session_state.detail_id = st.query_params["fiche"]
