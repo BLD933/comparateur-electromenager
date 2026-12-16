@@ -344,7 +344,7 @@ def show_price_card(card, section, catalog):
     else:
         lines = price_line(row)
     if possible:
-        lines += '<div class="caution">Même référence · modèle à confirmer</div>'
+        lines += '<div class="caution">Offre similaire · caractéristiques à vérifier</div>'
         lines += "".join(price_line(lead) for lead in possible)
     st.html(heading + lines)
     filters = None
@@ -431,7 +431,7 @@ def show_detail(catalog: dict, selected: dict) -> None:
                     f'<div>{price_gap(usable)}</div></div>')
         elif usable and any(r["match_status"] == PROVISIONAL_STATUS and r["usable_available_offer"] == "1"
                             for r in compatible):
-            st.caption("Même référence, mais modèle non confirmé. Vérifiez la capacité et la finition avant de choisir.")
+            st.caption("Les offres similaires peuvent différer par leur capacité ou leur finition. Vérifiez leurs caractéristiques chez le vendeur.")
         elif usable:
             st.caption("Une seule offre avec un prix disponible au relevé.")
         else:
@@ -486,7 +486,7 @@ def show_offer_rows(rows: list[dict]) -> None:
         if provisional and group:
             if not st.checkbox(f"Inclure les offres à confirmer ({len(group)})",
                                value=st.session_state.get("initial_possible", True), key="show_provisional_offers",
-                               help="Même référence, modèle non vérifié. Ces prix sont exclus du calcul des écarts."):
+                               help="Offres similaires dont les caractéristiques restent à vérifier. Ces prix sont exclus du calcul des écarts."):
                 break
         for row in priced_rows(group):
             show_offer(row)
