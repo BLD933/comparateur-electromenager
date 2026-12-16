@@ -812,6 +812,11 @@ def show_history(selected, snapshot: str | None = None, *, analysis=False):
                     fig.add_hline(y=target / 100, line_dash="dash", line_color="#047857", line_width=1.5,
                                   annotation_text="Prix cible", annotation_position="top left",
                                   annotation_font=dict(size=11, color="#047857"))
+                    daily = (series.asfreq("D") / 100).dropna()
+                    low = min(float(daily.min()), target / 100)
+                    high = max(float(daily.max()), target / 100)
+                    pad = max((high - low) * 0.08, 1.0)
+                    fig.update_yaxes(range=[low - pad, high + pad])
                     if (max(days) - min(days)).days < 6:
                         fig.update_xaxes(dtick=86400000)
                     draw(fig)
@@ -819,7 +824,7 @@ def show_history(selected, snapshot: str | None = None, *, analysis=False):
                 else:
                     st.write("Un seul relevé est disponible pour ce produit.")
                     st.caption("Le graphique apparaîtra après le prochain relevé.")
-                st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevés disponibles.")
+                st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevé{'s' if len(days) > 1 else ''} disponible{'s' if len(days) > 1 else ''}.")
                 if research_enabled():
                     st.caption(f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
                 with st.expander("Consulter et télécharger les relevés"):
