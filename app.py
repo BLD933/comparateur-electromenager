@@ -1,5 +1,7 @@
 """Local, read-only appliance comparison app. Run: streamlit run app.py."""
 
+# Replay modes and their callbacks live in appliance_compare.laboratory.
+
 import csv
 from datetime import date, timedelta
 from html import escape
