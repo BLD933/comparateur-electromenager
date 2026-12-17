@@ -182,7 +182,7 @@
 .st-key-decision .quote {display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap}
 .st-key-decision .target {padding:16px; border-radius:12px; background:var(--pale)}
 [data-testid="stMainBlockContainer"] .st-key-decision [class*="st-key-offer_"] {gap:8px; padding:14px 16px}
-.st-key-decision [class*="st-key-offer_"] [data-testid="stHorizontalBlock"] {align-items:center}
+.st-key-decision [class*="st-key-offer_"] [data-testid="stHorizontalBlock"] {align-items:flex-start}
 .st-key-decision [class*="st-key-choose_"] button[kind] {color:var(--blue); background:none; padding:0; text-align:left}
 [data-testid="stMainBlockContainer"] .st-key-decision [class*="st-key-choose_"] button[kind] {border:0; text-decoration:underline; text-underline-offset:3px}
 .st-key-decision [class*="st-key-offer_"] details {border:none}
@@ -861,4 +861,21 @@
     [data-testid="stMainBlockContainer"] .st-key-destinations [class*="st-key-destination_"] {padding:16px 18px 14px}
     .hero-offer-price strong {font-size:18px}
 }
+
+/* Row alignment and touch targets */
+[data-testid="stMainBlockContainer"] [class*="st-key-grid_"] [class*="st-key-card_"] > [data-testid="stHorizontalBlock"] {
+    flex-grow:0; align-items:flex-start;
+}
+[data-testid="stMainBlockContainer"] :is(
+    .st-key-suggestions button[kind],
+    .st-key-replay_mode [role="radiogroup"] label,
+    .st-key-compare_priority [role="radiogroup"] label,
+    .st-key-pages button[kind],
+    .st-key-chips button[kind],
+    .st-key-back button[kind],
+    .st-key-browse button[kind],
+    .st-key-destinations button[kind],
+    [class*="st-key-shortlist_compare_card_"] button[kind],
+    [class*="st-key-shortlist_favorite_card_"] button[kind]
+) {min-height:40px}
 

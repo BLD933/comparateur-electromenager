@@ -271,7 +271,7 @@ def play_round(row, window, cutoff, challenge, current, deck_info=None):
     with plot:
         baseline, goal = st.columns(2)
         baseline.metric("Prix de départ", format_price(price, row.currency))
-        goal.metric("Objectif ou moins", format_price(target, row.currency))
+        goal.metric("Prix cible", format_price(target, row.currency))
         replay_chart(window, target, row.currency, revealed,
                      0 if revealed else clamp_reveal_days(current.get("revealed_days", 0)))
         st.caption("Pointillés : objectif de baisse de 10 %. Trait vertical : date de prévision. "

@@ -536,7 +536,7 @@ def show_detail(catalog: dict, selected: dict) -> None:
                     f'<strong>{escape(retailer_label(best["retailer_id"]))}</strong></div>'
                     f'<div>{price_gap(usable)}</div></div>')
         elif usable:
-            st.caption("Une seule offre avec un prix disponible au relevé.")
+            st.caption("Une seule offre correspond à cette fiche avec un prix disponible au relevé.")
         else:
             st.caption("Aucun prix disponible pour cette fiche au dernier relevé.")
         if filtered:
