@@ -1,7 +1,7 @@
 {
   "retailer_id": "electroplus",
   "source_url": "https://electroplus.ma/",
-  "run_at_utc": "2026-12-16T13:11:29Z",
+  "run_at_utc": "2026-12-17T08:02:58Z",
   "selected_listings": 20,
   "http_requests": 20,
   "attempted_listings": 20,
