@@ -33,7 +33,6 @@ from appliance_compare.laboratory import LAB_URL_PARAMS, reset_lab_state, show_r
 from appliance_compare.review_audit import discovery_score, show_review_audit
 from appliance_compare.shopping_search import parse_search, suggest_search
 from appliance_compare.shortlist import prepare_lists, show_actions, show_lists
-from appliance_compare.thresholds import show_thresholds
 from appliance_compare.storefront import illustration, vector
 
 ROOT = Path(__file__).resolve().parent
@@ -340,7 +339,7 @@ def show_home(catalog: dict) -> None:
     picks = list(recommended(catalog))
     example = picks.pop(0) if picks else None
     shortcuts = (
-        ("Prévisions", "Comparez l’évolution des prix", "Suivez les relevés et simulez votre budget.", "Explorer les prix",
+        ("Prévisions", "Une baisse dans les 15 jours ?", "Testez le modèle sur des prix historiques.", "Tester le modèle",
          "#2563eb", '<path d="M3 19V5M3 19h18M6 15l4-4 3 2 6-7"/>'),
         ("Magasins", "Trouvez une enseigne près de vous", "Filtrez les magasins par ville, enseigne ou distance.", "Explorer la carte",
          "#047857", '<path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>'),
@@ -554,7 +553,6 @@ def show_detail(catalog: dict, selected: dict) -> None:
     st.header("Historique des prix", anchor="historique-prix")
     with st.expander("Prix relevés chez " + retailer_label(selected["retailer_id"])):
         show_history(selected, snapshot)
-    st.button("Simuler une baisse de prix", on_click=analyse_listing, args=(selected["listing_id"],))
     if research_enabled() and st.checkbox("Indicateurs expérimentaux", key="show_experiments"):
         show_price_outlook(selected, snapshot)
         show_market_position(selected["listing_id"], snapshot)
@@ -710,78 +708,7 @@ def cached_history(root, listing_id, observed, stamp, snapshot):
     return listing_history(root, {"listing_id": listing_id, "observed_at_utc": observed}, snapshot=snapshot)
 
 
-def analyse_listing(listing_id):
-    navigate("Prévisions")
-    st.session_state.analysis_id = listing_id
-
-
-def show_analysis(catalog):
-    st.title("Prévisions", anchor=False)
-    st.caption("Analysez les prix relevés au Maroc et testez le modèle sur des cas historiques.")
-    rows = {r["listing_id"]: r for r in catalog["offers"]}
-    with st.container(key="market_section"):
-        st.header("Prix relevés au Maroc", anchor=False)
-        if not rows:
-            st.info("Aucune fiche à analyser.")
-        else:
-            recent = st.session_state.recent_ids
-            default = st.session_state.pop("analysis_id", None)
-            if not default and "analysis_choice" not in st.session_state and recent:
-                default = recent[0]
-            if default in rows:
-                st.session_state.analysis_choice = default
-            saved = st.session_state.get("shortlist_favorite_ids", [])
-            favorites = set(saved)
-            options = list(dict.fromkeys([*recent, *saved, *rows]))
-
-            def label(key):
-                row = rows[key]
-                prefix = "Favori · " if key in favorites else "Vu récemment · " if key in recent else ""
-                return f'{prefix}{identity(row)} · {retailer_label(row["retailer_id"])}'
-
-            key = st.selectbox("Appareil et enseigne", options, format_func=label, key="analysis_choice")
-            row = rows[key]
-            category = row["prepared_category"]
-            specs = [CATEGORY_NAMES.get(category, category), capacity_label(row)]
-            st.html(f'<div class="model analysis-model"><div class="picture {category}">{illustration(category)}</div>'
-                    f'<div><h2>{escape(identity(row))}</h2>'
-                    f'<div class="meta">{escape(" · ".join(filter(None, specs)))} · {escape(retailer_label(row["retailer_id"]))}</div></div></div>')
-            show_history(row, catalog.get("snapshot"), analysis=True)
-            with st.container(key="analysis_actions"):
-                st.button("Voir les offres", type="primary", on_click=open_listing, args=(key,))
-    with st.container(key="historical_section"):
-        st.header("Tester le modèle sur un cas historique", anchor=False)
-        show_replay(ROOT, embedded=True, show_heading=False)
-
-
-def price_scenario(points):
-    from appliance_compare.presentation import percent
-
-    day, latest = points[-1]
-    with st.container(key="sim_panel"):
-        st.caption("Dernier prix relevé")
-        change = (f'Variation depuis le premier relevé : {percent((latest - points[0][1]) / points[0][1], signed=True)}'
-                  if len(points) > 1 else "Premier relevé disponible")
-        st.html(f'<div class="sim-price">{format_price(latest)}</div>'
-                f'<div class="meta">{french_date(day)} · {escape(change)}</div>')
-        values = [price for _, price in points]
-        if min(values) != max(values):
-            st.html('<div class="sim-stats">'
-                    f'<span><small>Minimum</small><b>{format_price(min(values))}</b></span>'
-                    f'<span><small>Moyenne</small><b>{format_price(round(sum(values) / len(values)))}</b></span>'
-                    f'<span><small>Maximum</small><b>{format_price(max(values))}</b></span></div>')
-        discount = st.slider("Simuler une baisse (%)", 1, 50, 10, format="%d %%", key="scenario_discount")
-        target = latest * (100 - discount) // 100
-        hits = [date for date, price in points if price <= target]
-        left, right = st.columns(2, gap="small")
-        left.metric("Prix cible", format_price(target))
-        right.metric("Économie possible", format_price(latest - target))
-        st.caption(f"Dernier relevé à ce prix ou moins : {french_date(hits[-1])}." if hits else
-                   "Ce prix cible n’a pas été observé dans les relevés disponibles.")
-    return target
-
-
-def show_history(selected, snapshot: str | None = None, *, analysis=False):
+def show_history(selected, snapshot: str | None = None):
     try:
         snapshot_name = resolve_catalog_snapshot(snapshot)
         stamp = file_stamp(catalog_snapshot_paths(ROOT, snapshot_name)["db"])
@@ -794,50 +721,13 @@ def show_history(selected, snapshot: str | None = None, *, analysis=False):
     days = {date.fromisoformat(day) for day, _ in points}
     missing = (max(days) - min(days)).days + 1 - len(days)
     complete = sum(all(day + timedelta(days=i) in days for i in range(1, 16)) for day in days)
-    if analysis:
-        left, right = st.columns([1.65, 1], gap="small")
-        with right:
-            target = price_scenario(points)
-        with left:
-            with st.container(key="chart_panel"):
-                st.subheader("Évolution du prix", anchor=False)
-                if len(points) >= 2:
-                    series = pd.Series(dict(points))
-                    series.index = pd.to_datetime(series.index)
-                    fig = go.Figure()
-                    add_prices(fig, series.asfreq("D"), "DH")
-                    fig.add_hline(y=target / 100, line_dash="dash", line_color="#047857", line_width=1.5,
-                                  annotation_text="Prix cible", annotation_position="top left",
-                                  annotation_font=dict(size=11, color="#047857"))
-                    daily = (series.asfreq("D") / 100).dropna()
-                    low = min(float(daily.min()), target / 100)
-                    high = max(float(daily.max()), target / 100)
-                    pad = max((high - low) * 0.08, 1.0)
-                    fig.update_yaxes(range=[low - pad, high + pad])
-                    if (max(days) - min(days)).days < 6:
-                        fig.update_xaxes(dtick=86400000)
-                    draw(fig)
-                    st.caption("Un point par jour de relevé. Les jours sans prix sont laissés vides.")
-                else:
-                    st.write("Un seul relevé est disponible pour ce produit.")
-                    st.caption("Le graphique apparaîtra après le prochain relevé.")
-                st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevé{'s' if len(days) > 1 else ''} disponible{'s' if len(days) > 1 else ''}.")
-                if research_enabled():
-                    st.caption(f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
-                with st.expander("Consulter et télécharger les relevés"):
-                    history = pd.DataFrame({"Date UTC": [day for day, _ in points],
-                                            "Prix (DH)": [amount / 100 for _, amount in points]})
-                    st.dataframe(history, hide_index=True, use_container_width=True)
-                    st.download_button("Télécharger le CSV", history.to_csv(index=False, sep=";", decimal=","),
-                                       file_name=f"prix-{selected['listing_id']}.csv", mime="text/csv")
-        return
     if len(days) == 1:
         st.write(f"Un seul relevé : {format_price(points[0][1])} le {french_date(points[0][0])}.")
     elif len({value for _, value in points}) == 1:
         st.write(f"Même prix aux {len(days)} relevés : {format_price(points[0][1])}.")
     else:
         st.write(f"De {format_price(points[0][1])} à {format_price(points[-1][1])} entre le premier et le dernier relevé.")
-    st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevés disponibles.")
+    st.caption(f"Du {french_date(min(days))} au {french_date(max(days))} UTC · {len(days)} relevé{'s' if len(days) > 1 else ''} disponible{'s' if len(days) > 1 else ''}.")
     if research_enabled():
         st.caption(f"Jours sans prix : {missing} · Périodes complètes de 15 jours : {complete}.")
     if len(points) >= 2 and len({value for _, value in points}) > 1:
@@ -945,6 +835,7 @@ def show_methodology(catalog: dict | None) -> None:
         from appliance_compare.thresholds import show_policy_comparison
         show_policy_comparison(ROOT)
     if st.checkbox("Explorer l’effet du seuil sur les alertes", key="explore_thresholds"):
+        from appliance_compare.thresholds import show_thresholds
         show_thresholds(ROOT)
 
 
@@ -1104,7 +995,7 @@ def render_app() -> None:
         st.html(f'<div class="logo">{tag}<span>Soum<b>IQ</b></span></div>')
         page = st.radio("Navigation", pages, horizontal=True, key="nav", label_visibility="collapsed",
                         format_func=lambda name: PAGE_LABELS.get(name, name), on_change=navigate)
-    if page == "Prédictions":
+    if page in ("Prévisions", "Prédictions"):
         show_replay(ROOT)
         return
     origin = st.session_state.get("store_origin")
@@ -1141,8 +1032,6 @@ def render_app() -> None:
             st.info("Cette fiche n’est plus disponible dans le catalogue.")
         if page == "Accueil":
             show_home(catalog)
-        elif page == "Prévisions":
-            show_analysis(catalog)
         elif page in ("Comparateur", "Favoris"):
             st.title(page, anchor=False)
             st.caption("Sélectionnez deux ou trois appareils de la même catégorie."
