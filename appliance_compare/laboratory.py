@@ -239,7 +239,7 @@ def replay_chart(window, target, currency, revealed, day=0):
     fig.update_xaxes(range=[window.index[0], window.index[44]])
     if revealed or day:
         visible = window.iloc[29:] if revealed else future_slice(window, day)
-        add_prices(fig, visible, currency, "Prix observés", "#087F5B")
+        add_prices(fig, visible, currency, "Jours suivants", "#087F5B")
     if revealed:
         future = window.iloc[30:]
         fig.add_scatter(x=[future.idxmin()], y=[future.min() / 100], marker=dict(size=13, color="#087F5B"),
@@ -274,7 +274,8 @@ def play_round(row, window, cutoff, challenge, current, deck_info=None):
         goal.metric("Objectif ou moins", format_price(target, row.currency))
         replay_chart(window, target, row.currency, revealed,
                      0 if revealed else clamp_reveal_days(current.get("revealed_days", 0)))
-        st.caption("Pointillés : objectif de baisse de 10 %. Zone bleue : les 15 jours suivants. "
+        st.caption("Pointillés : objectif de baisse de 10 %. Trait vertical : date de prévision. "
+                   "Zone bleue : les 15 jours suivants. "
                    + ("Les 15 jours et le verdict sont maintenant révélés." if revealed else
                       "Le graphique révèle les jours intermédiaires pas à pas ; le dernier jour et le verdict restent masqués."))
         if not revealed and (not challenge or answer is not None):
