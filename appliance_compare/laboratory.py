@@ -20,6 +20,7 @@ OUTCOMES = {(True, True): "Baisse détectée", (True, False): "Fausse alerte",
             (False, True): "Baisse manquée", (False, False): "Absence de baisse prévue à juste titre"}
 DEMO_ERROR = "Démonstration indisponible : historique incomplet ou incohérent."
 DECK_MODE = "Défi en cinq manches"
+LIVE_MODE = "Calcul du modèle"
 MODES = ["Explorer", "Testez votre intuition", DECK_MODE]
 LAB_URL_PARAMS = ("mode", "country", "product_id", "currency", "day")
 LAB_STATE_KEYS = ("round_state", "examples", "lab_share", "lab_url_signature",
@@ -152,7 +153,7 @@ def step_reveal_day():
     current = st.session_state.get("round_state") or {}
     if current.get("revealed"):
         return
-    if st.session_state.get("mode") != "Explorer" and current.get("answer") is None:
+    if st.session_state.get("mode") not in ("Explorer", LIVE_MODE) and current.get("answer") is None:
         return
     current["revealed_days"] = clamp_reveal_days(current.get("revealed_days", 0) + 1)
 
@@ -382,12 +383,11 @@ def show_replay(root: Path) -> None:
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
         st.info(DEMO_ERROR)
         return
-    live_label = "Calcul du modèle"
-    modes = [live_label, *MODES] if st.session_state.get("nav") == "Prévisions" else MODES
+    modes = [LIVE_MODE, *MODES] if st.session_state.get("nav") == "Prévisions" else MODES
     with st.container(key="replay_mode"):
         mode = st.radio("Mode", modes, index=modes.index("Explorer") if _requested_case() else 0,
                         horizontal=True, key="mode", on_change=reset_mode)
-    live = mode == live_label
+    live = mode == LIVE_MODE
     if live:
         try:
             manifest = json.loads((root / "models/external15_price_drop_v5_manifest.json").read_text(encoding="utf-8"))
@@ -407,7 +407,7 @@ def show_replay(root: Path) -> None:
             return
         st.caption("Score calculé à la demande avec les prix connus à la date choisie. Les jours suivants servent au verdict.")
     deck_mode = mode == DECK_MODE
-    challenge = mode not in ("Explorer", live_label)
+    challenge = mode not in ("Explorer", LIVE_MODE)
     if challenge or live:
         _clear_share_params()
     subset = "Tous les cas"
