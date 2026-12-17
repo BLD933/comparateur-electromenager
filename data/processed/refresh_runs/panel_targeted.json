@@ -1,19 +1,8 @@
 [
   {
-    "retailer_id": "digitronics",
-    "source_url": "https://digitronics.ma/",
-    "run_at_utc": "2026-12-14T08:49:49Z",
-    "request_status": "failed",
-    "availability_status": "collection_failed",
-    "listing_count": 0,
-    "observation_count": 1,
-    "error": "https://digitronics.ma/fr/produit/candy-ci3e53low-lave-vaiselle-b-13-couverts: HTTPError: 403 Client Error: Forbidden for url: https://digitronics.ma/fr/produit/candy-ci3e53low-lave-vaiselle-b-13-couverts",
-    "raw_path": null
-  },
-  {
     "retailer_id": "electromall",
     "source_url": "https://electromall.ma/",
-    "run_at_utc": "2026-12-14T08:49:49Z",
+    "run_at_utc": "2026-12-17T01:13:32Z",
     "request_status": "success",
     "availability_status": "unknown",
     "listing_count": 76,
@@ -24,7 +13,7 @@
   {
     "retailer_id": "electromax",
     "source_url": "https://electromax.ma/",
-    "run_at_utc": "2026-12-14T08:49:49Z",
+    "run_at_utc": "2026-12-17T01:13:32Z",
     "request_status": "success",
     "availability_status": "unknown",
     "listing_count": 3,
@@ -35,7 +24,7 @@
   {
     "retailer_id": "electroplace",
     "source_url": "https://electroplace.ma/",
-    "run_at_utc": "2026-12-14T08:49:49Z",
+    "run_at_utc": "2026-12-17T01:13:32Z",
     "request_status": "success",
     "availability_status": "unknown",
     "listing_count": 6,
@@ -46,7 +35,7 @@
   {
     "retailer_id": "switch_electro",
     "source_url": "https://switchelectro.ma/",
-    "run_at_utc": "2026-12-14T08:49:49Z",
+    "run_at_utc": "2026-12-17T01:13:32Z",
     "request_status": "success",
     "availability_status": "unknown",
     "listing_count": 7,
@@ -57,7 +46,7 @@
   {
     "retailer_id": "tangerois",
     "source_url": "https://tangerois.ma/",
-    "run_at_utc": "2026-12-14T08:49:49Z",
+    "run_at_utc": "2026-12-17T01:13:32Z",
     "request_status": "success",
     "availability_status": "unknown",
     "listing_count": 3,
