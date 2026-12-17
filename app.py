@@ -645,9 +645,8 @@ def show_offer(row):
 
 def show_price_outlook(selected: dict, snapshot: str | None = None) -> None:
     st.subheader("Évolution du prix relevé (descriptif)", anchor=False)
-    st.caption("Statistiques descriptives des relevés. Le décompte à court terme (1 baisse sur 1 035 paires "
-               "au 15/12) concerne le contrôle suivant sous trois jours, pas une cible à 15 jours. "
-               "Aucun prédicteur marocain ni conseil d’achat.")
+    st.caption("Statistiques descriptives des relevés de prix — constat, pas une prédiction. "
+               "Aucun prédicteur marocain n'est utilisable ; seul le modèle international ci-dessous est exploratoire.")
     try:
         display = listing_price_stats_display(listing_price_stats(ROOT, selected, snapshot=snapshot))
         if display["available"]:
