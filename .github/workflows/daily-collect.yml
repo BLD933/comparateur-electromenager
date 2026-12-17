@@ -113,11 +113,19 @@ jobs:
           # never blocks the commit; the guard step after commit re-runs.py
           # with --fail-on-zero and is the authority.
 
+      - name: Export hash-verified app offers before committing refreshed DB
+        run: |
+          python scripts/export_primary_offers.py \
+            --db data/processed/catalog_expanded_run14.sqlite \
+            --output-dir "$RUNNER_TEMP/run14_catalog"
+          mkdir -p data/processed/run14_catalog
+          cp "$RUNNER_TEMP/run14_catalog/"* data/processed/run14_catalog/
+
       - name: Commit panel DB + reports (never clobber a moved main)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/processed/catalog_expanded_run14.sqlite data/processed/refresh_runs data/processed/collection_runs/latest.json
+          git add data/processed/catalog_expanded_run14.sqlite data/processed/run14_catalog data/processed/refresh_runs data/processed/collection_runs/latest.json
           if git diff --cached --quiet; then
             echo "no panel changes to commit"
           else
@@ -148,6 +156,17 @@ jobs:
           path: |
             data/processed/catalog_expanded_run14.sqlite
             data/processed/refresh_runs/**
+            data/processed/run14_catalog/**
+          retention-days: 30
+          if-no-files-found: warn
+
+      # Public-repository artifacts are not private evidence storage.
+      - name: Retain raw evidence only in a private repository
+        if: always() && github.event.repository.private == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: panel-nightly-evidence-${{ github.run_id }}
+          path: data/raw/**
           retention-days: 30
           if-no-files-found: warn
 

@@ -182,9 +182,21 @@ class CatalogSnapshotTests(unittest.TestCase):
             self.assertEqual(paths["catalog_dir"].name, "smart17_catalog")
         with mock.patch.dict(os.environ, {"APPLIANCE_CATALOG_SNAPSHOT": "smart16"}):
             self.assertEqual(catalog_snapshot_paths(Path("root"))["db"].name, "catalog_smart16.sqlite")
-        for bad in ("smart18", "run14", "smart17_catalog"):
+        for bad in ("smart18", "run15", "smart17_catalog"):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 resolve_catalog_snapshot(bad)
+
+    def test_run14_requires_matching_export_and_preserves_unknown_identities(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            rows = [listing("a", "one", prepared_category="oven")]
+            paths = self.write_snapshot(root, snapshot="run14", rows=rows)
+            catalog = load_catalog(root, snapshot="run14")
+            self.assertEqual(catalog["snapshot_label"], "run14")
+            self.assertEqual(catalog["counts"]["confirmed_products"], 0)
+            paths["db"].write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "Stale export"):
+                load_catalog(root, snapshot="run14")
 
     def test_smart17_loads_expanded_category_and_keeps_matches_provisional(self):
         from appliance_compare.presentation import CATEGORY_NAMES
@@ -292,6 +304,9 @@ class CatalogSnapshotTests(unittest.TestCase):
         self.assertIn("data/processed/training_run14_v2_14/models/model_manifest.json", module.BASE_FILES)
         self.assertIn("data/processed/smart17_catalog/summary.json", smart)
         self.assertFalse(any("run13" in name or "smart16" in name for name in smart))
+        refreshed = module.snapshot_files("run14")
+        self.assertIn("data/processed/run14_catalog/summary.json", refreshed)
+        self.assertIn("data/processed/catalog_expanded_run14.sqlite", refreshed)
         legacy = module.snapshot_files("run13")
         self.assertEqual(legacy, ("data/processed/catalog_expanded_run13.sqlite",
                                   "data/processed/run13_catalog/primary_offer_listings.csv",
@@ -612,7 +627,7 @@ show_products(catalog)
 
 
 class AppSurfaceTests(unittest.TestCase):
-    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "0"})
+    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "0", "APPLIANCE_CATALOG_SNAPSHOT": "run13"})
     def test_shopper_sees_prices_and_history_without_research_diagnostics(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30)
@@ -671,7 +686,7 @@ show_products(catalog)
         self.assertIn("pas une prédiction", display["text"])
         self.assertNotIn("Probabilité", display["text"])
 
-    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "1"})
+    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "1", "APPLIANCE_CATALOG_SNAPSHOT": "run13"})
     def test_search_and_exploratory_prediction_on_real_read_only_snapshot(self):
         root = Path(__file__).resolve().parents[1]
         # Descriptive stats replace the disabled predictor (2026-12-15): the

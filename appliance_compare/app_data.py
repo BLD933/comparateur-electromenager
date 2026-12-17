@@ -31,6 +31,8 @@ DEFAULT_CATALOG_SNAPSHOT = "run13"
 CATALOG_SNAPSHOTS = {
     "run13": {"catalog_dir": "run13_catalog", "db_filename": "catalog_expanded_run13.sqlite",
               "categories": frozenset(CATEGORIES)},
+    "run14": {"catalog_dir": "run14_catalog", "db_filename": "catalog_expanded_run14.sqlite",
+              "categories": frozenset(CATEGORIES)},
     "smart16": {"catalog_dir": "smart16_catalog", "db_filename": "catalog_smart16.sqlite",
                 "categories": frozenset(CATEGORIES_EXPANDED)},
     "smart17": {"catalog_dir": "smart17_catalog", "db_filename": "catalog_smart17.sqlite",

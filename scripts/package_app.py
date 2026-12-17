@@ -9,6 +9,7 @@ from shutil import copyfile
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOTS = {
     'run13': ('catalog_expanded_run13.sqlite', 'run13_catalog'),
+    'run14': ('catalog_expanded_run14.sqlite', 'run14_catalog'),
     'smart16': ('catalog_smart16.sqlite', 'smart16_catalog'),
     'smart17': ('catalog_smart17.sqlite', 'smart17_catalog'),
 }
@@ -49,9 +50,8 @@ def snapshot_files(snapshot):
     files = (f'data/processed/{db_filename}',
              f'data/processed/{catalog_dir}/primary_offer_listings.csv',
              f'data/processed/{catalog_dir}/scoped_listings.csv')
-    # Smart snapshots are fail-closed in the app: stage their export summary
-    # so the paired DB/export check can pass; run13 keeps its legacy trio.
-    return files + ((f'data/processed/{catalog_dir}/summary.json',) if snapshot != DEFAULT_SNAPSHOT else ())
+    # Only the legacy run13 export may omit its summary.
+    return files + ((f'data/processed/{catalog_dir}/summary.json',) if snapshot != 'run13' else ())
 
 
 FILES = BASE_FILES + snapshot_files(DEFAULT_SNAPSHOT)
