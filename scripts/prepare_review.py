@@ -32,7 +32,7 @@ QUEUE_FIELDS = (
 )
 
 
-def apply_scope_decisions(prepared: list[dict], decisions_path: Path | None) -> int:
+def apply_scope_decisions(prepared: list[dict], decisions_path: Path | None, *, quarantine_missing=False) -> int:
     """Apply reviewed exclusions only when identity and retained evidence agree."""
     for row in prepared:
         row.update(scope_review_evidence="", scope_review_sha256="", scope_reviewer="", scope_review_notes="")
@@ -40,6 +40,7 @@ def apply_scope_decisions(prepared: list[dict], decisions_path: Path | None) -> 
         return 0
     by_id = {row["listing_id"]: row for row in prepared}
     seen = set()
+    verified = 0
     with decisions_path.open(encoding="utf-8", newline="") as file:
         decisions = list(csv.DictReader(file))
     for decision in decisions:
@@ -55,12 +56,22 @@ def apply_scope_decisions(prepared: list[dict], decisions_path: Path | None) -> 
         )):
             raise ValueError(f"scope decisions require an explained reviewed exclusion: {identifier}")
         evidence = Path(decision["evidence_raw_path"])
-        if sha256(evidence.read_bytes()).hexdigest() != decision["evidence_sha256"]:
+        try:
+            fingerprint = sha256(evidence.read_bytes()).hexdigest()
+        except FileNotFoundError:
+            if not quarantine_missing:
+                raise
+            row.update(scope_status="excluded", scope_reason="scope_review_evidence_missing",
+                       scope_review_evidence=str(evidence), scope_review_sha256=decision["evidence_sha256"],
+                       scope_review_notes="Prior exclusion retained conservatively; evidence unavailable for verification.")
+            continue
+        if fingerprint != decision["evidence_sha256"]:
             raise ValueError(f"scope evidence fingerprint changed: {identifier}")
+        verified += 1
         row.update(scope_status="excluded", scope_reason=decision["scope_reason"],
                    scope_review_evidence=str(evidence), scope_review_sha256=decision["evidence_sha256"],
                    scope_reviewer=decision["reviewer"], scope_review_notes=decision["review_notes"])
-    return len(decisions)
+    return verified
 
 
 def export_review(db_path: Path, output_dir: Path, top_k: int = 5,

@@ -101,7 +101,7 @@ def apply_relevant_scope_decisions(prepared: list[dict], path: Path | None) -> i
             writer = csv.DictWriter(stream, fieldnames=fields)
             writer.writeheader()
             writer.writerows(relevant)
-        return apply_scope_decisions(prepared, filtered)
+        return apply_scope_decisions(prepared, filtered, quarantine_missing=True)
 
 
 def _csv_safe(value):

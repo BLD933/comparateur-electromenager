@@ -221,6 +221,15 @@ class PrimaryOffersExportTests(unittest.TestCase):
         row, = self.rows("scoped_listings.csv")
         self.assertEqual(row["scope_reason"], "reviewed_out_of_scope")
         self.assertEqual(self.rows("primary_offer_listings.csv"), [])
+        raw.unlink()
+        summary = export_primary_offers(self.database, self.root / "missing", scope_decisions=ledger)
+        self.assertEqual(summary["reviewed_scope_exclusions"], 0)
+        with (self.root / "missing/scoped_listings.csv").open(newline="") as stream:
+            missing, = list(csv.DictReader(stream))
+        self.assertEqual(missing["scope_status"], "excluded")
+        self.assertEqual(missing["scope_reason"], "scope_review_evidence_missing")
+        with (self.root / "missing/primary_offer_listings.csv").open(newline="") as stream:
+            self.assertEqual(list(csv.DictReader(stream)), [])
 
     def test_candidates_use_only_accepted_rows_and_leave_annotations_blank(self):
         self.add_listing("a")
