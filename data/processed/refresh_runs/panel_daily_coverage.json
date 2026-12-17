@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-17T08:10:45Z",
+  "generated_at_utc": "2026-12-17T23:04:07Z",
   "expected_file": "data/processed/refresh_runs/panel_daily_expected.json",
   "source_report_dir": "data/processed/refresh_runs/panel_daily_sources",
   "retailers": {
@@ -7,29 +7,29 @@
       "mode": "primary_refresh",
       "expected_listings": 10,
       "report_present": true,
-      "request_status": "partial",
-      "successful_parses": 9,
-      "successful_today_listings": 9,
+      "request_status": "failed",
+      "successful_parses": 0,
+      "successful_today_listings": 0,
       "error": "https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html: HTTPError: 404 Client Error: Not Found for url: https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html",
-      "ok": true
+      "ok": false
     },
     "electromall": {
       "mode": "primary_refresh",
       "expected_listings": 123,
       "report_present": true,
-      "request_status": "partial",
-      "successful_parses": 46,
-      "successful_today_listings": 46,
+      "request_status": "failed",
+      "successful_parses": 0,
+      "successful_today_listings": 0,
       "error": "https://electromall.ma/product-category/produit/: ValueError: no unambiguous primary product offer",
-      "ok": true
+      "ok": false
     },
     "electromax": {
       "mode": "primary_refresh",
       "expected_listings": 68,
       "report_present": true,
-      "request_status": "success",
-      "successful_parses": 65,
-      "successful_today_listings": 65,
+      "request_status": "skipped",
+      "successful_parses": 0,
+      "successful_today_listings": 68,
       "error": null,
       "ok": true
     },
@@ -37,9 +37,9 @@
       "mode": "primary_refresh",
       "expected_listings": 30,
       "report_present": true,
-      "request_status": "success",
-      "successful_parses": 24,
-      "successful_today_listings": 24,
+      "request_status": "skipped",
+      "successful_parses": 0,
+      "successful_today_listings": 30,
       "error": null,
       "ok": true
     },
@@ -47,8 +47,8 @@
       "mode": "primary_refresh",
       "expected_listings": 20,
       "report_present": true,
-      "request_status": "success",
-      "successful_parses": 20,
+      "request_status": "skipped",
+      "successful_parses": 0,
       "successful_today_listings": 20,
       "error": null,
       "ok": true
@@ -57,9 +57,9 @@
       "mode": "primary_refresh",
       "expected_listings": 40,
       "report_present": true,
-      "request_status": "success",
-      "successful_parses": 33,
-      "successful_today_listings": 33,
+      "request_status": "skipped",
+      "successful_parses": 0,
+      "successful_today_listings": 40,
       "error": null,
       "ok": true
     },
@@ -67,9 +67,9 @@
       "mode": "primary_refresh",
       "expected_listings": 20,
       "report_present": true,
-      "request_status": "success",
-      "successful_parses": 17,
-      "successful_today_listings": 17,
+      "request_status": "skipped",
+      "successful_parses": 0,
+      "successful_today_listings": 20,
       "error": null,
       "ok": true
     },
@@ -104,6 +104,8 @@
     }
   },
   "failures": [
+    "electro_bousfiha",
+    "electromall",
     "electroclub"
   ],
   "ok": false
