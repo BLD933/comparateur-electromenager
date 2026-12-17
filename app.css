@@ -563,24 +563,30 @@
 [data-testid="stMainBlockContainer"] .st-key-model_actions {gap:8px; border-top:1px solid var(--rule); padding-top:12px}
 
 /* Radio groups become compact pills where a mode/priority is chosen */
-:is(.st-key-analysis_mode,.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] {gap:6px; flex-wrap:wrap; margin:0}
-:is(.st-key-analysis_mode,.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label {
+:is(.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] {gap:6px; flex-wrap:wrap; margin:0}
+:is(.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label {
     border:1px solid var(--rule); border-radius:999px; padding:5px 14px; min-height:34px;
     margin:0; background:#fff;
 }
-:is(.st-key-analysis_mode,.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label > div:first-child {display:none}
-:is(.st-key-analysis_mode,.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label:has(input:checked) {
+:is(.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label > div:first-child {display:none}
+:is(.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label:has(input:checked) {
     background:#eaf1ff; border-color:#b4cbf8;
 }
-:is(.st-key-analysis_mode,.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label p {
+:is(.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label p {
     font-size:13px; font-weight:600; color:var(--muted);
 }
-:is(.st-key-analysis_mode,.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label:has(input:checked) p {
+:is(.st-key-compare_priority,.st-key-replay_mode) [role="radiogroup"] label:has(input:checked) p {
     color:var(--blue); font-weight:700;
 }
 
 /* Forecast / price analysis */
-[data-testid="stMainBlockContainer"] .st-key-analysis_mode {margin:0 0 2px}
+[data-testid="stMainBlockContainer"] :is(.st-key-market_section,.st-key-historical_section) {gap:10px}
+[data-testid="stMainBlockContainer"] .st-key-historical_section {
+    margin-top:26px; padding-top:14px; border-top:1px solid var(--rule);
+}
+[data-testid="stMainBlockContainer"] :is(.st-key-market_section,.st-key-historical_section) > div:first-child h2 {
+    padding:0 0 4px; margin:0;
+}
 [data-testid="stMainBlockContainer"] .analysis-model {margin:6px 0 2px; gap:14px; align-items:center}
 .analysis-model .picture {padding:6px; border-radius:12px}
 .analysis-model .picture .appliance {width:64px; height:64px}

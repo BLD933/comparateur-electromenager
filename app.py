@@ -713,48 +713,45 @@ def cached_history(root, listing_id, observed, stamp, snapshot):
 def analyse_listing(listing_id):
     navigate("Prévisions")
     st.session_state.analysis_id = listing_id
-    st.session_state.analysis_market = "Marché marocain"
 
 
 def show_analysis(catalog):
     st.title("Prévisions", anchor=False)
-    st.caption("Suivez l’évolution des prix et simulez votre budget.")
-    with st.container(key="analysis_mode"):
-        market = st.radio("Source des prix", ["Marché marocain", "Simulation historique"],
-                          horizontal=True, key="analysis_market", label_visibility="collapsed",
-                          on_change=reset_lab_state)
-    if market != "Marché marocain":
-        show_replay(ROOT, embedded=True)
-        return
+    st.caption("Analysez les prix relevés au Maroc et testez le modèle sur des cas historiques.")
     rows = {r["listing_id"]: r for r in catalog["offers"]}
-    if not rows:
-        st.info("Aucune fiche à analyser.")
-        return
-    recent = st.session_state.recent_ids
-    default = st.session_state.pop("analysis_id", None)
-    if not default and "analysis_choice" not in st.session_state and recent:
-        default = recent[0]
-    if default in rows:
-        st.session_state.analysis_choice = default
-    saved = st.session_state.get("shortlist_favorite_ids", [])
-    favorites = set(saved)
-    options = list(dict.fromkeys([*recent, *saved, *rows]))
+    with st.container(key="market_section"):
+        st.header("Prix relevés au Maroc", anchor=False)
+        if not rows:
+            st.info("Aucune fiche à analyser.")
+        else:
+            recent = st.session_state.recent_ids
+            default = st.session_state.pop("analysis_id", None)
+            if not default and "analysis_choice" not in st.session_state and recent:
+                default = recent[0]
+            if default in rows:
+                st.session_state.analysis_choice = default
+            saved = st.session_state.get("shortlist_favorite_ids", [])
+            favorites = set(saved)
+            options = list(dict.fromkeys([*recent, *saved, *rows]))
 
-    def label(key):
-        row = rows[key]
-        prefix = "Favori · " if key in favorites else "Vu récemment · " if key in recent else ""
-        return f'{prefix}{identity(row)} · {retailer_label(row["retailer_id"])}'
+            def label(key):
+                row = rows[key]
+                prefix = "Favori · " if key in favorites else "Vu récemment · " if key in recent else ""
+                return f'{prefix}{identity(row)} · {retailer_label(row["retailer_id"])}'
 
-    key = st.selectbox("Appareil et enseigne", options, format_func=label, key="analysis_choice")
-    row = rows[key]
-    category = row["prepared_category"]
-    specs = [CATEGORY_NAMES.get(category, category), capacity_label(row)]
-    st.html(f'<div class="model analysis-model"><div class="picture {category}">{illustration(category)}</div>'
-            f'<div><h2>{escape(identity(row))}</h2>'
-            f'<div class="meta">{escape(" · ".join(filter(None, specs)))} · {escape(retailer_label(row["retailer_id"]))}</div></div></div>')
-    show_history(row, catalog.get("snapshot"), analysis=True)
-    with st.container(key="analysis_actions"):
-        st.button("Voir les offres", type="primary", on_click=open_listing, args=(key,))
+            key = st.selectbox("Appareil et enseigne", options, format_func=label, key="analysis_choice")
+            row = rows[key]
+            category = row["prepared_category"]
+            specs = [CATEGORY_NAMES.get(category, category), capacity_label(row)]
+            st.html(f'<div class="model analysis-model"><div class="picture {category}">{illustration(category)}</div>'
+                    f'<div><h2>{escape(identity(row))}</h2>'
+                    f'<div class="meta">{escape(" · ".join(filter(None, specs)))} · {escape(retailer_label(row["retailer_id"]))}</div></div></div>')
+            show_history(row, catalog.get("snapshot"), analysis=True)
+            with st.container(key="analysis_actions"):
+                st.button("Voir les offres", type="primary", on_click=open_listing, args=(key,))
+    with st.container(key="historical_section"):
+        st.header("Tester le modèle sur un cas historique", anchor=False)
+        show_replay(ROOT, embedded=True, show_heading=False)
 
 
 def price_scenario(points):
@@ -1092,7 +1089,6 @@ def render_app() -> None:
             st.session_state.nav = "Prédictions"
         elif st.query_params.get("mode") == "explorer" and all(st.query_params.get(k) for k in LAB_URL_PARAMS):
             st.session_state.nav = "Prévisions"
-            st.session_state.analysis_market = "Simulation historique"
         elif safe_fiche_parameter(st.query_params.get("fiche")):
             st.session_state.nav = "Produits"
             st.session_state.detail_id = st.query_params["fiche"]
