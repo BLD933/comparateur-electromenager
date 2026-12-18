@@ -1,6 +1,6 @@
 {
   "panel_csv": "data/processed/refresh_panel_300.csv",
-  "generated_at_utc": "2026-12-17T23:01:41Z",
+  "generated_at_utc": "2026-12-18T00:41:11Z",
   "primary": {
     "electro_bousfiha": {
       "expected_listings": 10,
@@ -22,10 +22,6 @@
       "expected_listings": 20,
       "mode": "primary_refresh"
     },
-    "switch_electro": {
-      "expected_listings": 40,
-      "mode": "primary_refresh"
-    },
     "tangerois": {
       "expected_listings": 20,
       "mode": "primary_refresh"
@@ -36,11 +32,6 @@
       "expected_listings": 20,
       "mode": "dedicated_discovery",
       "panel_listings_refreshed": 0
-    },
-    "electroclub": {
-      "expected_listings": 207,
-      "mode": "dedicated_discovery",
-      "panel_listings_refreshed": 0
     }
   },
   "deferred": {
@@ -48,6 +39,16 @@
       "expected_listings": 270,
       "mode": "deferred",
       "reason": "deferred_by_workflow; gate: access_status=blocked_http_403"
+    },
+    "electroclub": {
+      "expected_listings": 207,
+      "mode": "deferred",
+      "reason": "gate: access_status=blocked_http_429"
+    },
+    "switch_electro": {
+      "expected_listings": 40,
+      "mode": "deferred",
+      "reason": "gate: access_status=blocked_http_429"
     }
   }
 }

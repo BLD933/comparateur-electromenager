@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-17T23:04:07Z",
+  "generated_at_utc": "2026-12-18T00:49:25Z",
   "expected_file": "data/processed/refresh_runs/panel_daily_expected.json",
   "source_report_dir": "data/processed/refresh_runs/panel_daily_sources",
   "retailers": {
@@ -7,28 +7,28 @@
       "mode": "primary_refresh",
       "expected_listings": 10,
       "report_present": true,
-      "request_status": "failed",
-      "successful_parses": 0,
-      "successful_today_listings": 0,
+      "request_status": "partial",
+      "successful_parses": 9,
+      "successful_today_listings": 9,
       "error": "https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html: HTTPError: 404 Client Error: Not Found for url: https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html",
-      "ok": false
+      "ok": true
     },
     "electromall": {
       "mode": "primary_refresh",
       "expected_listings": 123,
       "report_present": true,
-      "request_status": "failed",
-      "successful_parses": 0,
-      "successful_today_listings": 0,
+      "request_status": "partial",
+      "successful_parses": 122,
+      "successful_today_listings": 122,
       "error": "https://electromall.ma/product-category/produit/: ValueError: no unambiguous primary product offer",
-      "ok": false
+      "ok": true
     },
     "electromax": {
       "mode": "primary_refresh",
       "expected_listings": 68,
       "report_present": true,
-      "request_status": "skipped",
-      "successful_parses": 0,
+      "request_status": "success",
+      "successful_parses": 68,
       "successful_today_listings": 68,
       "error": null,
       "ok": true
@@ -37,8 +37,8 @@
       "mode": "primary_refresh",
       "expected_listings": 30,
       "report_present": true,
-      "request_status": "skipped",
-      "successful_parses": 0,
+      "request_status": "success",
+      "successful_parses": 30,
       "successful_today_listings": 30,
       "error": null,
       "ok": true
@@ -47,19 +47,9 @@
       "mode": "primary_refresh",
       "expected_listings": 20,
       "report_present": true,
-      "request_status": "skipped",
-      "successful_parses": 0,
+      "request_status": "success",
+      "successful_parses": 20,
       "successful_today_listings": 20,
-      "error": null,
-      "ok": true
-    },
-    "switch_electro": {
-      "mode": "primary_refresh",
-      "expected_listings": 40,
-      "report_present": true,
-      "request_status": "skipped",
-      "successful_parses": 0,
-      "successful_today_listings": 40,
       "error": null,
       "ok": true
     },
@@ -67,8 +57,8 @@
       "mode": "primary_refresh",
       "expected_listings": 20,
       "report_present": true,
-      "request_status": "skipped",
-      "successful_parses": 0,
+      "request_status": "success",
+      "successful_parses": 20,
       "successful_today_listings": 20,
       "error": null,
       "ok": true
@@ -83,17 +73,6 @@
       "successful_today_listings": 20,
       "error": null,
       "ok": true
-    },
-    "electroclub": {
-      "mode": "dedicated_discovery",
-      "expected_listings": 207,
-      "panel_listings_not_refreshed": 207,
-      "report_present": true,
-      "request_status": "success",
-      "successful_parses": 0,
-      "successful_today_listings": 0,
-      "error": null,
-      "ok": false
     }
   },
   "deferred": {
@@ -101,12 +80,18 @@
       "expected_listings": 270,
       "mode": "deferred",
       "reason": "deferred_by_workflow; gate: access_status=blocked_http_403"
+    },
+    "electroclub": {
+      "expected_listings": 207,
+      "mode": "deferred",
+      "reason": "gate: access_status=blocked_http_429"
+    },
+    "switch_electro": {
+      "expected_listings": 40,
+      "mode": "deferred",
+      "reason": "gate: access_status=blocked_http_429"
     }
   },
-  "failures": [
-    "electro_bousfiha",
-    "electromall",
-    "electroclub"
-  ],
-  "ok": false
+  "failures": [],
+  "ok": true
 }
