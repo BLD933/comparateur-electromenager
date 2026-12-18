@@ -1,0 +1,90 @@
+[
+  {
+    "retailer_id": "electro_bousfiha",
+    "source_url": "https://electrobousfiha.com/",
+    "run_at_utc": "2026-12-17T23:15:48Z",
+    "request_status": "failed",
+    "availability_status": "collection_failed",
+    "listing_count": 0,
+    "observation_count": 1,
+    "error": "https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html: HTTPError: 404 Client Error: Not Found for url: https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html",
+    "raw_path": null
+  },
+  {
+    "retailer_id": "electroclub",
+    "source_url": "https://electroclub.ma/",
+    "run_at_utc": "2026-12-17T23:15:48Z",
+    "request_status": "failed",
+    "availability_status": "collection_failed",
+    "listing_count": 0,
+    "observation_count": 1,
+    "error": "https://electroclub.ma/refrigerateur/1099-refrigerateur-samsung-2-portes-543l-silver.html: HTTPError: 429 Client Error: Too Many Requests for url: https://electroclub.ma/products/refrigerateur-samsung-no-frost-528-l-inox-silver-rt53dg7a10s9",
+    "raw_path": null
+  },
+  {
+    "retailer_id": "electromall",
+    "source_url": "https://electromall.ma/",
+    "run_at_utc": "2026-12-17T23:15:48Z",
+    "request_status": "failed",
+    "availability_status": "collection_failed",
+    "listing_count": 0,
+    "observation_count": 1,
+    "error": "https://electromall.ma/product-category/produit/: ValueError: no unambiguous primary product offer",
+    "raw_path": null
+  },
+  {
+    "retailer_id": "electromax",
+    "source_url": "https://electromax.ma/",
+    "run_at_utc": "2026-12-17T23:15:48Z",
+    "request_status": "skipped",
+    "availability_status": "unknown",
+    "listing_count": 0,
+    "observation_count": 0,
+    "error": null,
+    "raw_path": null
+  },
+  {
+    "retailer_id": "electroplace",
+    "source_url": "https://electroplace.ma/",
+    "run_at_utc": "2026-12-17T23:15:48Z",
+    "request_status": "skipped",
+    "availability_status": "unknown",
+    "listing_count": 0,
+    "observation_count": 0,
+    "error": null,
+    "raw_path": null
+  },
+  {
+    "retailer_id": "electroplus",
+    "source_url": "https://electroplus.ma/",
+    "run_at_utc": "2026-12-17T23:15:48Z",
+    "request_status": "skipped",
+    "availability_status": "unknown",
+    "listing_count": 0,
+    "observation_count": 0,
+    "error": null,
+    "raw_path": null
+  },
+  {
+    "retailer_id": "switch_electro",
+    "source_url": "https://switchelectro.ma/",
+    "run_at_utc": "2026-12-17T23:15:48Z",
+    "request_status": "skipped",
+    "availability_status": "unknown",
+    "listing_count": 0,
+    "observation_count": 0,
+    "error": null,
+    "raw_path": null
+  },
+  {
+    "retailer_id": "tangerois",
+    "source_url": "https://tangerois.ma/",
+    "run_at_utc": "2026-12-17T23:15:48Z",
+    "request_status": "skipped",
+    "availability_status": "unknown",
+    "listing_count": 0,
+    "observation_count": 0,
+    "error": null,
+    "raw_path": null
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "retailer_id": "switch_electro",
+  "source_url": "https://switchelectro.ma/",
+  "run_at_utc": "2026-12-17T23:01:41Z",
+  "selected_listings": 40,
+  "http_requests": 0,
+  "attempted_listings": 0,
+  "successful_parses": 0,
+  "failed_listings": 0,
+  "skipped_listings": 40,
+  "request_status": "skipped",
+  "error": null,
+  "observed_date_range_this_run": [
+    null,
+    null
+  ]
+}

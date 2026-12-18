@@ -321,7 +321,7 @@ def load_inputs(db_path: Path, scoped_path: Path) -> tuple[dict, dict, list, lis
                 raise ValueError(f"scoped field disagrees with DB: {listing_id}.{field}")
         scoped[listing_id] = row
     eligible = {listing_id: row for listing_id, row in scoped.items()
-                if row["scope_status"] == "in_scope" and row["source_type"] == "retailer"}
+                if row["scope_status"] == "in_scope" and row["source_type"] in {"retailer", "marketplace"}}
     return scoped, eligible, observations, assignments
 
 

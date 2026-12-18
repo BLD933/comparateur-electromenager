@@ -1,0 +1,97 @@
+{
+  "generated_at_utc": "2026-12-18T00:25:07Z",
+  "expected_file": "data/processed/collection_repair_50178685829/final_expected.json",
+  "source_report_dir": "data/processed/collection_repair_50178685829/local_sources",
+  "retailers": {
+    "electro_bousfiha": {
+      "mode": "primary_refresh",
+      "expected_listings": 10,
+      "report_present": true,
+      "request_status": "partial",
+      "successful_parses": 9,
+      "successful_today_listings": 9,
+      "error": "https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html: HTTPError: 404 Client Error: Not Found for url: https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html",
+      "ok": true
+    },
+    "electromall": {
+      "mode": "primary_refresh",
+      "expected_listings": 123,
+      "report_present": true,
+      "request_status": "partial",
+      "successful_parses": 122,
+      "successful_today_listings": 122,
+      "error": "https://electromall.ma/product-category/produit/: ValueError: no unambiguous primary product offer",
+      "ok": true
+    },
+    "electromax": {
+      "mode": "primary_refresh",
+      "expected_listings": 68,
+      "report_present": true,
+      "request_status": "success",
+      "successful_parses": 68,
+      "successful_today_listings": 68,
+      "error": null,
+      "ok": true
+    },
+    "electroplace": {
+      "mode": "primary_refresh",
+      "expected_listings": 30,
+      "report_present": true,
+      "request_status": "success",
+      "successful_parses": 30,
+      "successful_today_listings": 30,
+      "error": null,
+      "ok": true
+    },
+    "electroplus": {
+      "mode": "primary_refresh",
+      "expected_listings": 20,
+      "report_present": true,
+      "request_status": "success",
+      "successful_parses": 20,
+      "successful_today_listings": 20,
+      "error": null,
+      "ok": true
+    },
+    "tangerois": {
+      "mode": "primary_refresh",
+      "expected_listings": 20,
+      "report_present": true,
+      "request_status": "success",
+      "successful_parses": 20,
+      "successful_today_listings": 20,
+      "error": null,
+      "ok": true
+    },
+    "goldvision": {
+      "mode": "dedicated_discovery",
+      "expected_listings": 20,
+      "panel_listings_not_refreshed": 20,
+      "report_present": true,
+      "request_status": "success",
+      "successful_parses": 20,
+      "successful_today_listings": 20,
+      "error": null,
+      "ok": true
+    }
+  },
+  "deferred": {
+    "digitronics": {
+      "expected_listings": 270,
+      "mode": "deferred",
+      "reason": "deferred_by_workflow; gate: access_status=blocked_http_403"
+    },
+    "electroclub": {
+      "expected_listings": 207,
+      "mode": "deferred",
+      "reason": "gate: access_status=blocked_http_429"
+    },
+    "switch_electro": {
+      "expected_listings": 40,
+      "mode": "deferred",
+      "reason": "gate: access_status=blocked_http_429"
+    }
+  },
+  "failures": [],
+  "ok": true
+}

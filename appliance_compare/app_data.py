@@ -173,7 +173,7 @@ def load_catalog(root: Path, annotations: Path | None = None, snapshot: str | No
     summary = _validate_export_summary(paths)
     scoped = read_rows(paths["scoped_listings"])
     eligible = {row["listing_id"]: row for row in scoped
-                if row["scope_status"] == "in_scope" and row["source_type"] == "retailer"}
+                if row["scope_status"] == "in_scope" and row["source_type"] in {"retailer", "marketplace"}}
     offers = read_rows(paths["primary_offer_listings"])
     if snapshot_name != DEFAULT_CATALOG_SNAPSHOT:
         counts = summary.get("counts") if isinstance(summary.get("counts"), dict) else {}

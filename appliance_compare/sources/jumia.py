@@ -51,6 +51,7 @@ ACCESSORY_MARKERS = (
     "detergent", "mini-four", "grillade", "passe-au-lave", "etagere",
     "micro-ondes", "air-fryer", "airfryer", "friteuse", "mini-machine",
     "machine-a-laver-portable", "mini-frigo", "petit-refrigerateur",
+    "outil", "nettoyage", "nettoage", "gants", "passe-au-four", "piece-detachee",
 )
 
 TITLE_ACCESSORY_MARKERS = ("base mobile", "brosse", "poele", "etagere", "support anti", "sel regenerant", " sel ", "sac pour", "sac de", "panier de", "robinet", "ampoule", "chapeaux de", "protection de", "lot de", "filtre", "housse", "detergent", "nettoyant")
@@ -77,8 +78,9 @@ def _now_utc() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def _save_raw(raw_dir: Path, slug: str, url: str, content: bytes) -> str:
-    day_dir = raw_dir / slug / _now_utc()[:10]
+def _save_raw(raw_dir: Path, slug: str, url: str, content: bytes, observed_at_utc: str | None = None) -> str:
+    recorded = observed_at_utc or _now_utc()
+    day_dir = raw_dir / slug / recorded[:10]
     day_dir.mkdir(parents=True, exist_ok=True)
     stamp = _now_utc()[11:19].replace(":", "") + f"{int(time.time() * 1000) % 1000:03d}"
     raw_path = day_dir / f"{stamp}.html"
@@ -86,7 +88,7 @@ def _save_raw(raw_dir: Path, slug: str, url: str, content: bytes) -> str:
     import json as _json
     from hashlib import sha256 as _sha256
     try:
-        raw_path.with_suffix(".json").write_text(_json.dumps({"requested_url": url, "response_url": url, "status_code": 200, "collected_at_utc": _now_utc(), "sha256": _sha256(content).hexdigest()}, indent=2) + "\n", encoding="utf-8")
+        raw_path.with_suffix(".json").write_text(_json.dumps({"requested_url": url, "response_url": url, "status_code": 200, "collected_at_utc": recorded, "sha256": _sha256(content).hexdigest()}, indent=2) + "\n", encoding="utf-8")
     except OSError:
         pass
     return str(raw_path)
@@ -258,7 +260,7 @@ def _upsert_listing(db: sqlite3.Connection, listing: dict[str, Any]) -> None:
 
 
 def _upsert_observation(db: sqlite3.Connection, listing_id: str, obs: dict[str, Any]) -> None:
-    now = _now_utc()
+    now = obs["observed_at_utc"]
     obs_id = sha256(f"{listing_id}:{obs['observed_at_utc']}:{obs.get('price_mad_cents')}".encode()).hexdigest()[:24]
     db.execute(
         """
@@ -309,7 +311,7 @@ def collect(run_at_utc: str, raw_dir: Path, db_path: Path, max_per_category: int
                         if resp.status_code != 200:
                             errors.append(f"{product_url}: HTTP {resp.status_code}")
                             continue
-                        raw_path = _save_raw(raw_dir, "jumia", product_url, resp.content)
+                        raw_path = _save_raw(raw_dir, "jumia", product_url, resp.content, run_at_utc)
                         product = _extract_product_data(BeautifulSoup(resp.content, "html.parser"), product_url)
                         if product is None:
                             errors.append(f"{product_url}: no structured product data")

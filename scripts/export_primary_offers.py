@@ -31,12 +31,12 @@ from scripts.prepare_review import QUEUE_FIELDS, apply_scope_decisions
 CATEGORIES = CORE_CATEGORIES
 RETAILERS = ("electromall", "electroplus", "switch_electro", "electrokoban", "electro_bousfiha", "tangerois",
              "digitronics", "electroclub", "electroplace", "electromax", "goldvision", "daiko", "oceanmaroc",
-             "electroexpert", "electrobayti", "enandn")
+             "electroexpert", "electrobayti", "enandn", "jumia", "leprix")
 RETAILER_HOSTS = dict(zip(RETAILERS, ("electromall.ma", "electroplus.ma", "switchelectro.ma",
                                      "electrokoban.ma", "electrobousfiha.com", "tangerois.ma",
                                      "digitronics.ma", "electroclub.ma", "electroplace.ma",
                                      "electromax.ma", "goldvision.store", "daiko.ma", "oceanmaroc.com",
-                                     "electroexpert.ma", "electrobayti.ma", "enandn.com")))
+                                     "electroexpert.ma", "electrobayti.ma", "enandn.com", "jumia.ma", "leprix.ma")))
 DEFAULT_SCOPE_DECISIONS = Path("data/processed/matching_review/scope_decisions.csv")
 EXPORT_VERSION = "primary_offer_export_v1"
 

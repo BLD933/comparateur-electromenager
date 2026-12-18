@@ -99,7 +99,7 @@ def prepare_listing(row: dict[str, Any], *, expanded: bool = False) -> dict[str,
     categories = [name for name, pattern in _CATEGORY_PATTERNS if pattern.search(category_text)]
     if expanded:
         categories.extend(name for name, pattern in _EXTRA_PATTERNS if pattern.search(title))
-    if row.get("source_type") != "retailer":
+    if row.get("source_type") not in {"retailer", "marketplace"}:
         status, reason = "excluded", "not_a_retailer_offer"
     elif _CONDITION.search(title):
         status, reason = "excluded", "used_refurbished_or_open_box"

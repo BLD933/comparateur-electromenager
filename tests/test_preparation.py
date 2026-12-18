@@ -34,6 +34,7 @@ class PreparationTests(unittest.TestCase):
             (listing("unknown", title="Appareil LG ABC123"), "review", "category_unresolved"),
             (listing("micro", title="Four micro-ondes LG MH6535"), "review", "microwave_oven_ambiguous"),
             (listing("comparator", source_type="price_comparator"), "excluded", "not_a_retailer_offer"),
+            (listing("jumia", retailer="jumia", source_type="marketplace"), "in_scope", "target_category"),
         )
         for raw, status, reason in cases:
             with self.subTest(raw["listing_id"]):

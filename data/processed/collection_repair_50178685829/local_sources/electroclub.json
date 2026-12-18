@@ -1,0 +1,18 @@
+{
+  "retailer_id": "electroclub",
+  "source_url": "https://electroclub.ma/",
+  "run_at_utc": "2026-12-17T23:15:48Z",
+  "selected_listings": 207,
+  "http_requests": 2,
+  "attempted_listings": 1,
+  "successful_parses": 0,
+  "successful_today_listings": 0,
+  "failed_listings": 1,
+  "skipped_listings": 206,
+  "request_status": "failed",
+  "error": "https://electroclub.ma/refrigerateur/1099-refrigerateur-samsung-2-portes-543l-silver.html: HTTPError: 429 Client Error: Too Many Requests for url: https://electroclub.ma/products/refrigerateur-samsung-no-frost-528-l-inox-silver-rt53dg7a10s9",
+  "observed_date_range_this_run": [
+    "2026-12-17",
+    "2026-12-17"
+  ]
+}

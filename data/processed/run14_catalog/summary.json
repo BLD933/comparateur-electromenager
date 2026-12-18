@@ -24,26 +24,26 @@
       "usable": 204
     },
     "oven": {
-      "accepted": 447,
-      "available": 281,
-      "positive_priced": 290,
-      "quarantine": 129,
+      "accepted": 451,
+      "available": 285,
+      "positive_priced": 294,
+      "quarantine": 132,
       "raw": 590,
-      "scoped": 576,
+      "scoped": 583,
       "unavailable": 157,
       "unknown": 9,
-      "usable": 281
+      "usable": 285
     },
     "refrigerator": {
-      "accepted": 863,
-      "available": 523,
-      "positive_priced": 528,
-      "quarantine": 156,
+      "accepted": 868,
+      "available": 528,
+      "positive_priced": 533,
+      "quarantine": 159,
       "raw": 1028,
-      "scoped": 1019,
+      "scoped": 1027,
       "unavailable": 335,
       "unknown": 5,
-      "usable": 523
+      "usable": 528
     },
     "unresolved": {
       "accepted": 0,
@@ -57,15 +57,15 @@
       "usable": 0
     },
     "washing_machine": {
-      "accepted": 671,
-      "available": 467,
-      "positive_priced": 467,
-      "quarantine": 200,
+      "accepted": 676,
+      "available": 472,
+      "positive_priced": 472,
+      "quarantine": 201,
       "raw": 884,
-      "scoped": 871,
+      "scoped": 877,
       "unavailable": 204,
       "unknown": 0,
-      "usable": 467
+      "usable": 472
     }
   },
   "by_retailer": {
@@ -213,15 +213,15 @@
       "usable": 0
     },
     "jumia": {
-      "accepted": 0,
-      "available": 0,
-      "positive_priced": 0,
-      "quarantine": 0,
+      "accepted": 14,
+      "available": 14,
+      "positive_priced": 14,
+      "quarantine": 7,
       "raw": 23,
-      "scoped": 0,
+      "scoped": 21,
       "unavailable": 0,
       "unknown": 0,
-      "usable": 0
+      "usable": 14
     },
     "leprix": {
       "accepted": 0,
@@ -276,21 +276,21 @@
     "washing_machine"
   ],
   "counts": {
-    "accepted": 2291,
-    "available": 1475,
-    "positive_priced": 1491,
-    "quarantine": 597,
+    "accepted": 2305,
+    "available": 1489,
+    "positive_priced": 1505,
+    "quarantine": 604,
     "raw": 3165,
-    "scoped": 2888,
+    "scoped": 2909,
     "unavailable": 800,
     "unknown": 16,
-    "usable": 1475
+    "usable": 1489
   },
   "database_open_mode": "SQLite URI mode=ro; one BEGIN snapshot; no writes",
   "export_version": "primary_offer_export_v1",
   "input_db": "data/processed/catalog_expanded_run14.sqlite",
-  "input_db_sha256_after": "f3d82362103e8d1fe39f863d9f2a2f2a0d8b35f8dce87a6a6fe30ec19de8c0d5",
-  "input_db_sha256_before": "f3d82362103e8d1fe39f863d9f2a2f2a0d8b35f8dce87a6a6fe30ec19de8c0d5",
+  "input_db_sha256_after": "ca88ebb70930147a31e44f92b8a3a7cbe61a3c6fe18f06e3f0eec761e1eadfad",
+  "input_db_sha256_before": "ca88ebb70930147a31e44f92b8a3a7cbe61a3c6fe18f06e3f0eec761e1eadfad",
   "labels_created": 0,
   "latest_order": [
     "observed_at_utc DESC",
@@ -440,7 +440,7 @@
     "ValueError: latest observation failed; no older observation fallback (HTTP 200)": 1,
     "ValueError: latest observation failed; no older observation fallback (HTTP 429)": 2,
     "ValueError: primary evidence raw_model disagrees with listing identity": 4,
-    "ValueError: raw metadata timestamp differs from latest observation/collection timestamp": 450
+    "ValueError: raw metadata timestamp differs from latest observation/collection timestamp": 457
   },
   "retailers": [
     "electromall",
@@ -458,30 +458,32 @@
     "oceanmaroc",
     "electroexpert",
     "electrobayti",
-    "enandn"
+    "enandn",
+    "jumia",
+    "leprix"
   ],
   "reused_verified_observations": 176,
-  "review_candidates": 18424,
+  "review_candidates": 18474,
   "reviewed_scope_exclusions": 4,
   "scope_decisions_path": "data/processed/matching_review/scope_decisions.csv",
   "scope_reasons": {
     "ambiguous_category": 6,
     "bundle": 18,
-    "category_not_permitted": 26,
+    "category_not_permitted": 28,
     "category_unresolved": 15,
-    "latest_primary_evidence_quarantined": 597,
+    "latest_primary_evidence_quarantined": 604,
+    "not_a_retailer_offer": 129,
     "out_of_scope": 56,
-    "retailer_not_permitted": 152,
     "reviewed_category_page": 1,
     "reviewed_standalone_freezer": 1,
     "reviewed_standalone_microwave": 1,
     "reviewed_surveillance_camera": 1,
-    "target_category": 2291
+    "target_category": 2305
   },
   "scoped_latest_availability": {
-    "available": 1781,
+    "available": 1801,
     "collection_failed": 5,
-    "unavailable": 903,
+    "unavailable": 904,
     "unknown": 199
   }
 }

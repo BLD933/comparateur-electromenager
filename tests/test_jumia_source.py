@@ -7,6 +7,7 @@ from appliance_compare.sources.jumia import (
     _classify,
     _extract_product_data,
     _model_reference,
+    _save_raw,
 )
 
 
@@ -64,6 +65,8 @@ class ClassifyTests(unittest.TestCase):
             "https://www.jumia.ma/mini-frigo-refrigerateur.html",
             "https://www.jumia.ma/filtre-machine-a-laver.html",
             "https://www.jumia.ma/housse-refrigerateur.html",
+            "https://www.jumia.ma/outil-de-nettoage-gants-pour-lave-vaisselle.html",
+            "https://www.jumia.ma/poele-passe-au-fourlave-vaisselle.html",
         ]
         for url in urls:
             with self.subTest(url=url):
@@ -88,6 +91,19 @@ class ClassifyTests(unittest.TestCase):
         for url in urls:
             with self.subTest(url=url):
                 self.assertIsNone(_classify(url))
+
+
+    def test_saved_evidence_uses_observation_timestamp(self):
+        import tempfile
+        from pathlib import Path
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as tmp:
+            observed = "2026-12-18T01:41:21Z"
+            path = Path(_save_raw(Path(tmp), "jumia", "https://www.jumia.ma/x.html", b"<html/>", observed))
+            metadata = json.loads(path.with_suffix(".json").read_text())
+            self.assertEqual(metadata["collected_at_utc"], observed)
+            self.assertEqual(metadata["sha256"], sha256(b"<html/>").hexdigest())
+            self.assertEqual(path.parent.name, "2026-12-18")
 
 
 class ExtractProductDataTests(unittest.TestCase):
