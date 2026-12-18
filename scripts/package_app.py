@@ -13,7 +13,7 @@ SNAPSHOTS = {
     'smart16': ('catalog_smart16.sqlite', 'smart16_catalog'),
     'smart17': ('catalog_smart17.sqlite', 'smart17_catalog'),
 }
-DEFAULT_SNAPSHOT = 'run13'
+DEFAULT_SNAPSHOT = 'run14'
 BASE_FILES = (
     'app.py', 'app.css', '.streamlit/config.toml', 'requirements.txt',
     'appliance_compare/__init__.py', 'appliance_compare/app_data.py',
@@ -69,7 +69,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path, help='New local directory; nothing is published')
     parser.add_argument('--snapshot', choices=sorted(SNAPSHOTS), default=None,
-                        help='Catalog snapshot to stage (default: APPLIANCE_CATALOG_SNAPSHOT or run13)')
+                        help='Catalog snapshot to stage (default: APPLIANCE_CATALOG_SNAPSHOT or run14)')
     args = parser.parse_args()
     try:
         snapshot = resolve_snapshot(args.snapshot)

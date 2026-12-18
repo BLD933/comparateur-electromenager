@@ -136,6 +136,16 @@ class RefreshPersistenceTests(unittest.TestCase):
         with sqlite3.connect(backup) as db:
             self.assertEqual(db.execute("SELECT observation_id FROM price_observations").fetchall(), [("old",)])
 
+    def test_same_day_success_without_raw_evidence_is_refetched(self):
+        body = document(offer(availability="https://schema.org/InStock"))
+        with patch("requests.Session.get", return_value=self.response(body)) as fetch:
+            refresh_known_sources([self.source], self.raw, self.db, self.report)
+            with sqlite3.connect(self.db) as db:
+                path = db.execute("SELECT raw_path FROM price_observations WHERE parser_version='primary_offer_v2'").fetchone()[0]
+            Path(path).unlink()
+            refresh_known_sources([self.source], self.raw, self.db, self.report)
+            self.assertEqual(fetch.call_count, 2)
+
     def test_redirect_cannot_escape_authorized_host(self):
         with patch("requests.Session.get", return_value=self.response(b'redirect', 302, Location="https://other.test/product")) as fetch:
             reports = refresh_known_sources([self.source], self.raw, self.db, self.report)

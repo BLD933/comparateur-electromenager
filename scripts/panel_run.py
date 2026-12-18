@@ -214,6 +214,8 @@ def cmd_dedicated(args: argparse.Namespace) -> int:
 
 
 def _successful_today(report: dict) -> int:
+    if "successful_today_listings" in report:
+        return int(report["successful_today_listings"])
     successful = max(report.get("successful_parses") or 0, report.get("listing_count") or 0)
     if report.get("request_status") == "skipped":
         # Refresh skipped every selected listing because it was already

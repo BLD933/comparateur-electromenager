@@ -64,6 +64,11 @@ def parse_seed_product(html, url):
     observation = parse_primary_offer(html, url, "retailer")
     soup = BeautifulSoup(html, "html.parser")
     heading = soup.select_one("h1")
+    if host(url) == "electroclub.ma":
+        from appliance_compare.sources.electroclub import _extract_product_data
+        product = _extract_product_data(soup, url)
+        return dict(raw_title=product["name"], raw_brand=product["brand"],
+                    raw_model=product["model_reference"], raw_category=product["breadcrumb_category"], **observation)
     metadata = set()
     for script in soup.select('script[type="application/ld+json"]'):
         try:

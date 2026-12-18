@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from appliance_compare.collection import collect_source, gate_error, load_sources, utc_now, write_run_report
-from appliance_compare.refresh import refresh_known_sources
+from appliance_compare.refresh import PARSER_VERSION, refresh_known_sources
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -96,14 +96,20 @@ def main(argv: list[str] | None = None) -> int:
                     placeholders = ",".join("?" for _ in ids)
                     dates = db.execute(
                         f"SELECT MIN(substr(observed_at_utc,1,10)),MAX(substr(observed_at_utc,1,10)) FROM price_observations "
-                        f"WHERE listing_id IN ({placeholders}) AND parser_version='primary_offer_v1' AND observed_at_utc>=?",
-                        [*ids, run_at_utc],
+                        f"WHERE listing_id IN ({placeholders}) AND parser_version=? AND observed_at_utc>=?",
+                        [*ids, PARSER_VERSION, run_at_utc],
                     ).fetchone()
+                    successful_today = db.execute(
+                        f"SELECT COUNT(DISTINCT listing_id) FROM price_observations WHERE listing_id IN ({placeholders}) "
+                        "AND parser_version=? AND substr(observed_at_utc,1,10)=? AND availability_status!='collection_failed'",
+                        [*ids, PARSER_VERSION, report.run_at_utc[:10]],
+                    ).fetchone()[0]
                     requested = len(ids)
                     detail = {"retailer_id": retailer_id, "source_url": report.source_url,
                               "run_at_utc": report.run_at_utc, "selected_listings": requested,
                               "http_requests": counts.get(retailer_id, 0), "attempted_listings": report.observation_count,
                               "successful_parses": report.listing_count,
+                              "successful_today_listings": successful_today,
                               "failed_listings": report.observation_count - report.listing_count,
                               "skipped_listings": requested - report.observation_count,
                               "request_status": report.request_status, "error": report.error,

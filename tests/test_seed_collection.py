@@ -38,6 +38,20 @@ class SeedCollectionTests(unittest.TestCase):
         self.assertEqual(parsed["raw_brand"], "LG")
         self.assertEqual(parsed["availability_status"], "available")
 
+    def test_electroclub_primary_metadata_requires_product_currency_and_details(self):
+        url = "https://electroclub.ma/lave-linge/123-lg-f4v5vyp2t.html"
+        html = b'<h1>Lave-linge LG F4V5VYP2T 9 kg</h1><meta property="product:price:amount" content="4999.00"><meta property="product:price:currency" content="MAD"><div id="product-details" data-product=\'{"reference":"F4V5VYP2T"}\'></div><span id="product-availability">En stock</span>'
+        parsed = parse_seed_product(html, url)
+        self.assertEqual(parsed["price_mad_cents"], 499900)
+        self.assertEqual(parsed["availability_status"], "available")
+        self.assertEqual(parsed["raw_model"], "F4V5VYP2T")
+        for bad, target in [(html.replace(b'MAD', b'EUR'), url),
+                            (html.replace(b'4999.00', b'4999.001'), url),
+                            (html.replace(b'id="product-details"', b'id="related-details"'), url),
+                            (html + b'<p>Prix HT</p>', url), (html, "https://electroclub.ma/lave-linge")]:
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                parse_seed_product(bad, target)
+
     def test_related_product_cannot_supply_seed_identity_or_price(self):
         with self.assertRaisesRegex(ValueError, "primary product offer"):
             parse_seed_product(page(url="https://shop.example/products/another"), "https://shop.example/products/washer")

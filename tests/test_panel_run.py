@@ -104,6 +104,13 @@ class PanelRunTests(unittest.TestCase):
         self.assertEqual(coverage["retailers"]["ded_shop"]["panel_listings_not_refreshed"], 1)
         self.assertIn("blocked_shop", coverage["deferred"])
 
+    def test_partial_failure_counts_verified_today_not_unattempted_skips(self):
+        from scripts.panel_run import _successful_today
+        self.assertEqual(_successful_today({"request_status": "failed", "successful_parses": 0,
+                                           "skipped_listings": 122, "successful_today_listings": 122}), 122)
+        self.assertEqual(_successful_today({"request_status": "failed", "successful_parses": 0,
+                                           "skipped_listings": 122, "successful_today_listings": 0}), 0)
+
     def test_coverage_fail_on_zero_exit_code(self):
         self._prepare()
         reports = self.root / "reports"

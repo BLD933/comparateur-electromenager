@@ -71,7 +71,7 @@ def safe_fiche_parameter(value):
 
 
 def current_catalog(annotations):
-    snapshot = resolve_catalog_snapshot()
+    snapshot = resolve_catalog_snapshot(os.environ.get("APPLIANCE_CATALOG_SNAPSHOT") or "run14")
     paths = catalog_snapshot_paths(ROOT, snapshot)
     files = [paths["primary_offer_listings"], paths["scoped_listings"], paths["summary"], paths["db"]]
     files.extend([ROOT / MATCHING_ARTIFACT_RELATIVE, ROOT / MATCHING_MANIFEST_RELATIVE])

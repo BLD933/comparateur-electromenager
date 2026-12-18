@@ -6,7 +6,7 @@ name: Daily panel price collection
 #   for path stability), weighted quotas.
 # - 1x/day 02:00 UTC: recheck panel so baselines gain next-check labeled pairs.
 # - Cumulative DB: data/processed/catalog_expanded_run14.sqlite (checked in/out).
-# - Goldvision + Electroclub are excluded from the primary selection and run
+# - Goldvision is excluded from the primary selection and runs
 #   only via scripts/panel_run.py dedicated, which applies the
 #   config/sources.toml gates (access/retention/selected/rate) before any
 #   fetch and writes a per-retailer report even when blocked. Their fixed
@@ -14,6 +14,10 @@ name: Daily panel price collection
 #   Dedicated scope is discovery (max 10/category, <=44 requests each),
 #   NOT the 20 goldvision / 207 electroclub panel listings; coverage
 #   records that gap explicitly instead of hiding it.
+# - Electroclub is paused after HTTP 429 on 2026-12-17. Its panel is
+#   explicitly deferred by the source gate, never counted as successful.
+# - Coverage uses distinct selected listing IDs with successful primary_v2
+#   observations today, including same-day skips in partially failed runs.
 # - Digitronics is paused after HTTP 403 responses in the 2026-12-13 panel
 #   runs (config selected=false, 0/min) and listed as deferred below, so its
 #   270 panel listings are reported rather than fetched or silently dropped.
@@ -74,7 +78,7 @@ jobs:
             --panel data/processed/refresh_panel_300.csv \
             --primary-out /tmp/panel_primary.csv \
             --expected-out data/processed/refresh_runs/panel_daily_expected.json \
-            --dedicated goldvision,electroclub \
+            --dedicated goldvision \
             --deferred digitronics
 
       - name: Refresh panel (primary retailers)
@@ -92,14 +96,14 @@ jobs:
           # exit code is intentionally not decisive here: partial data is
           # committed below and the coverage guard is the authority.
 
-      - name: Refresh Goldvision + Electroclub via gated dedicated adapters
+      - name: Refresh Goldvision via gated dedicated adapter
         run: |
           python scripts/panel_run.py dedicated \
             --config config/sources.toml \
             --db data/processed/catalog_expanded_run14.sqlite \
             --raw-dir data/raw \
             --source-report-dir data/processed/refresh_runs/panel_daily_sources \
-            --retailers goldvision,electroclub \
+            --retailers goldvision \
             --panel data/processed/refresh_panel_300.csv \
             --max-per-category 10 || true
           # gated/blocked/failed retailers still get a report; coverage decides.

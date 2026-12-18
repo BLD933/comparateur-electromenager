@@ -130,6 +130,24 @@ def parse_primary_offer(html: bytes | BeautifulSoup, url: str, source_type: str)
     if offers:
         raise ValueError("ambiguous product or variant offers")
 
+    if source_type == "retailer" and _host(url) == "electroclub.ma":
+        from appliance_compare.sources.electroclub import _extract_product_data
+        import re
+        if not re.fullmatch(r"/[^/]+/\d+-[^/]+\.html", urlsplit(url).path):
+            raise ValueError("not an Electroclub product URL")
+        currency = soup.select_one('meta[property="product:price:currency"]')
+        amount = soup.select_one('meta[property="product:price:amount"]')
+        if not currency or currency.get("content") != "MAD" or not amount:
+            raise ValueError("missing or non-MAD primary product metadata")
+        product = _extract_product_data(soup, url)
+        if not product or not product["name"] or not soup.select_one("#product-details"):
+            raise ValueError("missing primary product details")
+        if re.search(r"\b(?:HT|hors\s+taxes)\b", soup.get_text(" ", strip=True), re.I):
+            raise ValueError("explicit tax-exclusive offer")
+        status = product["availability_status"] or "unknown"
+        return {"price_mad_cents": None if status == "unavailable" else _cents(amount.get("content")),
+                "availability_status": status, "struck_price_mad_cents": None, "promotion_flag": 0}
+
     raise ValueError("no unambiguous primary product offer")
 
 
@@ -161,12 +179,14 @@ def refresh_known_sources(sources: list[dict], raw_dir: Path, db_path: Path, rep
         next_request = 0.0
         with sqlite3.connect(db_path, timeout=30) as db, requests.Session() as session:
             db.execute("PRAGMA foreign_keys=ON")
+            db.create_function("raw_present", 1, lambda path: int(bool(path) and Path(path).is_file()
+                                                               and Path(path).with_suffix(".json").is_file()))
             query = "SELECT listing_id, product_url FROM listings l WHERE retailer_id=?"
             params = [source_id]
             if not allow_same_day_recheck:
                 query += """ AND NOT EXISTS (SELECT 1 FROM price_observations o WHERE o.listing_id=l.listing_id
                     AND substr(o.observed_at_utc,1,10)=? AND o.availability_status!='collection_failed'
-                    AND o.parser_version=?)"""
+                    AND o.parser_version=? AND raw_present(o.raw_path)=1)"""
                 params.extend([started[:10], PARSER_VERSION])
             if listing_ids is not None:
                 if not listing_ids:

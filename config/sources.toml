@@ -50,16 +50,16 @@ retailer_id = "switch_electro"
 name = "SWITCH Electro"
 source_url = "https://switchelectro.ma/"
 source_type = "retailer"
-allowed_requests_per_minute = 20
+allowed_requests_per_minute = 0
 parser_module = "appliance_compare.sources.switch_electro"
 has_traceable_history_endpoint = false
-access_status = "verified_accessible"
+access_status = "blocked_http_429"
 retention_status = "user_reported_granted"
-selected = true
+selected = false
 access_evidence_url = "https://switchelectro.ma/"
 robots_url = "https://switchelectro.ma/robots.txt"
 cgu_url = "https://switchelectro.ma/pages/conditions-dutilisation"
-notes = "Homepage and robots accessible. Shopify product pages with structured data. CGU prohibits reproduction without prior agreement."
+notes = "Paused after HTTP 429 during 2026-12-18 primary refresh. No retry or bypass; explicit access recheck required before enabling. CGU prohibits reproduction without prior agreement."
 
 [sources.electroplus]
 retailer_id = "electroplus"
@@ -274,15 +274,15 @@ retailer_id = "electroclub"
 name = "ElectroClub"
 source_url = "https://electroclub.ma/"
 source_type = "retailer"
-allowed_requests_per_minute = 12
+allowed_requests_per_minute = 0
 parser_module = "appliance_compare.sources.electroclub"
 has_traceable_history_endpoint = false
-access_status = "verified_accessible"
+access_status = "blocked_http_429"
 retention_status = "user_reported_granted"
-selected = true
+selected = false
 access_evidence_url = "https://electroclub.ma/robots.txt"
 robots_url = "https://electroclub.ma/robots.txt"
-notes = "Robots HTTP 200 verified 2026-12-12 identified bot UA (adapter avoids ?order=/?tag= sort URLs). PrestaShop adapter appliance_compare.sources.electroclub collects refrigerateur/machine-alaver/lave-vaisselle/four categories via og/product meta at 12 RPM, stops on 403/429. Retention per user-reported school permission; written authorization not independently reviewed."
+notes = "Paused after HTTP 429 on 2026-12-17: retained PrestaShop product URL redirected to /products/. No retry or bypass; explicit access recheck required before enabling. Earlier robots evidence does not override this stop. Retention per user-reported school permission; written authorization not independently reviewed."
 
 [sources.electromax]
 retailer_id = "electromax"

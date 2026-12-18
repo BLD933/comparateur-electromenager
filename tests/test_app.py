@@ -312,7 +312,7 @@ class CatalogSnapshotTests(unittest.TestCase):
                                   "data/processed/run13_catalog/primary_offer_listings.csv",
                                   "data/processed/run13_catalog/scoped_listings.csv"))
         with mock.patch.dict(os.environ, {}, clear=True):
-            self.assertEqual(module.resolve_snapshot(), "run13")
+            self.assertEqual(module.resolve_snapshot(), "run14")
 
 
 class PromotionDepthTests(unittest.TestCase):
