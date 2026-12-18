@@ -61,6 +61,12 @@ jobs:
       - name: Install pinned requirements
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
+      - name: Validate and preserve prior app export
+        run: |
+          python -c 'from pathlib import Path; from appliance_compare.app_data import load_catalog; load_catalog(Path("."), snapshot="run14")'
+          cp data/processed/run14_catalog/primary_offer_listings.csv "$RUNNER_TEMP/prior_offers.csv"
+          sha256sum "$RUNNER_TEMP/prior_offers.csv" | cut -d ' ' -f 1 > "$RUNNER_TEMP/prior_hash"
+
       - name: Clear stale source reports
         run: |
           rm -rf data/processed/refresh_runs/panel_targeted_sources data/processed/refresh_runs/panel_targeted_expected.json data/processed/refresh_runs/panel_targeted_coverage.json
@@ -105,7 +111,9 @@ jobs:
         run: |
           python scripts/export_primary_offers.py \
             --db data/processed/catalog_expanded_run14.sqlite \
-            --output-dir "$RUNNER_TEMP/run14_catalog"
+            --output-dir "$RUNNER_TEMP/run14_catalog" \
+            --verified-prior "$RUNNER_TEMP/prior_offers.csv" \
+            --verified-prior-sha256 "$(cat "$RUNNER_TEMP/prior_hash")"
           mkdir -p data/processed/run14_catalog
           cp "$RUNNER_TEMP/run14_catalog/"* data/processed/run14_catalog/
 

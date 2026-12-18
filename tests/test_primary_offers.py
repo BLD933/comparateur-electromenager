@@ -231,6 +231,25 @@ class PrimaryOffersExportTests(unittest.TestCase):
         with (self.root / "missing/primary_offer_listings.csv").open(newline="") as stream:
             self.assertEqual(list(csv.DictReader(stream)), [])
 
+    def test_verified_prior_reuses_only_identical_observations(self):
+        raw = self.add_listing()
+        self.export()
+        prior = self.root / "output/primary_offer_listings.csv"
+        digest = sha256(prior.read_bytes()).hexdigest()
+        raw.unlink()
+        summary = export_primary_offers(self.database, self.root / "reused", scope_decisions=None,
+                                       verified_prior=prior, verified_prior_sha256=digest)
+        self.assertEqual(summary["counts"]["usable"], 1)
+        self.assertEqual(summary["reused_verified_observations"], 1)
+        with database_connection(self.database) as db:
+            db.execute("UPDATE price_observations SET price_mad_cents=123 WHERE listing_id='washer'")
+        summary = export_primary_offers(self.database, self.root / "changed", scope_decisions=None,
+                                       verified_prior=prior, verified_prior_sha256=digest)
+        self.assertEqual(summary["counts"]["accepted"], 0)
+        with self.assertRaisesRegex(ValueError, "prior export hash mismatch"):
+            export_primary_offers(self.database, self.root / "bad_prior", scope_decisions=None,
+                                  verified_prior=prior, verified_prior_sha256="bad")
+
     def test_candidates_use_only_accepted_rows_and_leave_annotations_blank(self):
         self.add_listing("a")
         self.add_listing("b", "electroplus")

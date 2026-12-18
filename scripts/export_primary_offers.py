@@ -225,7 +225,7 @@ def write_csv(path: Path, rows: list[dict], fields: tuple | list) -> None:
 
 def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGORIES,
                           retailers=RETAILERS, scope_decisions: Path | None = DEFAULT_SCOPE_DECISIONS,
-                          raw_root: Path | None = None) -> dict:
+                          raw_root: Path | None = None, verified_prior: Path | None = None, verified_prior_sha256: str | None = None) -> dict:
     """Export one read-only snapshot, retaining all rows in the scope audit.
 
     Only accepted rows are in_scope for downstream audit_matching.load_inputs.
@@ -291,6 +291,31 @@ def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGOR
     else:
         for row in quality:
             check(row)
+    reused = 0
+    if verified_prior is not None:
+        if file_hash(Path(verified_prior)) != verified_prior_sha256:
+            raise ValueError("verified prior export hash mismatch")
+        with Path(verified_prior).open(encoding="utf-8", newline="") as stream:
+            prior = {r["listing_id"]: r for r in csv.DictReader(stream)}
+        keys = ("listing_id", "retailer_id", "product_url", "raw_title", "raw_brand", "raw_model",
+                "prepared_category", "prepared_reference", "observation_id", "price_mad_cents",
+                "availability_status", "observed_at_utc", "collected_at_utc", "source_url", "raw_path", "parser_version")
+        for row in quality:
+            old = prior.get(row["listing_id"])
+            if (old and row["primary_offer_status"] == "quarantined"
+                    and row["quarantine_reason"].startswith("FileNotFoundError:")
+                    and old.get("primary_offer_status") == "primary_parser_accepted"
+                    and old.get("evidence_hash_status") in {"verified_retained_bytes", "verified_prior_export"}
+                    and len(old.get("evidence_sha256", "")) == 64
+                    and all(str(row.get(k) if row.get(k) is not None else "") == old.get(k, "") for k in keys)):
+                for key in row:
+                    if key in old:
+                        row[key] = old[key]
+                row["price_mad_cents"] = int(old["price_mad_cents"]) if old["price_mad_cents"] else None
+                row["usable_available_offer"] = int(old["usable_available_offer"])
+                row["eligible_scoped_listing"] = 1
+                row["evidence_hash_status"] = "verified_prior_export"
+                reused += 1
     accepted = [row for row in prepared if row["primary_offer_status"] == "primary_parser_accepted"]
     candidates = build_review_candidates(accepted)
     fields = list(PRIMARY_FIELDS) + sorted(set().union(*(row.keys() for row in prepared)) - set(PRIMARY_FIELDS))
@@ -313,7 +338,7 @@ def export_primary_offers(db_path: Path, output_dir: Path, *, categories=CATEGOR
         scoped_latest_availability=dict(sorted(Counter(row["availability_status"] or "no_observation" for row in quality).items())),
         reviewed_scope_exclusions=reviewed, scope_decisions_path=str(scope_decisions) if scope_decisions is not None else None,
         review_candidates=len(candidates), annotations=0, canonical_assignments_created=0,
-        labels_created=0, network_requests=0,
+        labels_created=0, network_requests=0, reused_verified_observations=reused,
         limitations=["Unknown VAT treatment is allowed by the existing parser, NOT independent TTC proof; explicit HT is excluded.",
                      "Accepted listings/offers are not independently validated canonical products or cross-retailer matches.",
                      "No older observation fallback, price backfill, canonical assignments, labels, or network requests.",
@@ -346,10 +371,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="confine retained evidence to this root (default: sibling data/raw of the DB's data dir)")
     parser.add_argument("--scope-decisions", default=str(DEFAULT_SCOPE_DECISIONS),
                         help="reviewed scope exclusion CSV; use 'none' only when intentionally not applying a ledger")
+    parser.add_argument("--verified-prior", type=Path, help="Previously hash-validated export; reuse only identical observations")
+    parser.add_argument("--verified-prior-sha256", help="Hash captured after validating the prior DB/export pair")
     args = parser.parse_args(argv)
     decisions = None if args.scope_decisions.lower() == "none" else Path(args.scope_decisions)
     summary = export_primary_offers(args.db, args.output_dir, scope_decisions=decisions, raw_root=args.raw_root,
-                                    categories=EXPANDED_CATEGORIES if args.expanded else CATEGORIES)
+                                    categories=EXPANDED_CATEGORIES if args.expanded else CATEGORIES, verified_prior=args.verified_prior, verified_prior_sha256=args.verified_prior_sha256)
     print(json.dumps(summary["counts"], sort_keys=True))
     return 0
 
