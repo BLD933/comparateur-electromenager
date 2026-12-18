@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-18T00:49:25Z",
+  "generated_at_utc": "2026-12-18T07:53:38Z",
   "expected_file": "data/processed/refresh_runs/panel_daily_expected.json",
   "source_report_dir": "data/processed/refresh_runs/panel_daily_sources",
   "retailers": {
@@ -73,6 +73,17 @@
       "successful_today_listings": 20,
       "error": null,
       "ok": true
+    },
+    "jumia": {
+      "mode": "dedicated_discovery",
+      "expected_listings": 0,
+      "panel_listings_not_refreshed": 0,
+      "report_present": true,
+      "request_status": "partial",
+      "successful_parses": 0,
+      "successful_today_listings": 0,
+      "error": "https://www.jumia.ma/: HTTP 403 - stopping host",
+      "ok": false
     }
   },
   "deferred": {
@@ -92,6 +103,8 @@
       "reason": "gate: access_status=blocked_http_429"
     }
   },
-  "failures": [],
-  "ok": true
+  "failures": [
+    "jumia"
+  ],
+  "ok": false
 }

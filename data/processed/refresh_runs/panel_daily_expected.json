@@ -1,6 +1,6 @@
 {
   "panel_csv": "data/processed/refresh_panel_300.csv",
-  "generated_at_utc": "2026-12-18T00:41:11Z",
+  "generated_at_utc": "2026-12-18T07:44:56Z",
   "primary": {
     "electro_bousfiha": {
       "expected_listings": 10,
@@ -30,6 +30,11 @@
   "dedicated": {
     "goldvision": {
       "expected_listings": 20,
+      "mode": "dedicated_discovery",
+      "panel_listings_refreshed": 0
+    },
+    "jumia": {
+      "expected_listings": 0,
       "mode": "dedicated_discovery",
       "panel_listings_refreshed": 0
     }
