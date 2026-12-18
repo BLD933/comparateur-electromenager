@@ -1,7 +1,7 @@
 {
   "retailer_id": "electromall",
   "source_url": "https://electromall.ma/",
-  "run_at_utc": "2026-12-17T01:13:32Z",
+  "run_at_utc": "2026-12-17T23:15:43Z",
   "selected_listings": 76,
   "http_requests": 76,
   "attempted_listings": 76,
