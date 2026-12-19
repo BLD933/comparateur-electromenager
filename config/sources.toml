@@ -161,10 +161,10 @@ allowed_requests_per_minute = 0
 parser_module = "appliance_compare.sources.electroplanet"
 has_traceable_history_endpoint = false
 access_status = "blocked_http_403"
-retention_status = "not_approved"
+retention_status = "user_reported_granted"
 selected = false
 access_evidence_url = "https://www.electroplanet.ma/conditions-generales-d-utilisation.html"
-notes = "Homepage and robots return HTTP 403 Cloudflare challenge, including to an identified bot user-agent (re-probed 2026-12-11). Cannot collect; no bypass attempted."
+notes = "User reports collection and retention permission on 2026-12-18; written authorization not independently reviewed. Authorized access recheck of robots.txt returned HTTP 403 Cloudflare challenge on 2026-12-18. Collection remains paused pending accessible authorized endpoint; no bypass attempted."
 
 [sources.jumia]
 retailer_id = "jumia"
@@ -189,10 +189,10 @@ allowed_requests_per_minute = 0
 parser_module = "appliance_compare.sources.marjane"
 has_traceable_history_endpoint = false
 access_status = "blocked_http_403"
-retention_status = "not_approved"
+retention_status = "user_reported_granted"
 selected = false
 access_evidence_url = "https://www.marjane.ma/robots.txt"
-notes = "Homepage and robots return HTTP 403 Cloudflare challenge, including to an identified bot user-agent (re-probed 2026-12-11). Cannot collect; no bypass attempted."
+notes = "User reports collection and retention permission on 2026-12-18; written authorization not independently reviewed. Authorized access recheck of robots.txt returned HTTP 403 Cloudflare challenge on 2026-12-18. Collection remains paused pending accessible authorized endpoint; no bypass attempted."
 
 [sources.cosmos_electro]
 retailer_id = "cosmos_electro"
