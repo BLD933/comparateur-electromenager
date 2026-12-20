@@ -251,7 +251,8 @@ def cmd_coverage(args: argparse.Namespace) -> int:
             else:
                 detail.update({"report_present": False, "request_status": None,
                                "successful_today_listings": 0, "error": "no source report"})
-            detail["ok"] = bool(detail["successful_today_listings"] > 0)
+            detail["ok"] = (detail["expected_listings"] == 0
+                            or detail["successful_today_listings"] > 0)
             if not detail["ok"]:
                 failures.append(retailer_id)
             retailers[retailer_id] = detail

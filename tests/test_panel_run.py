@@ -104,6 +104,18 @@ class PanelRunTests(unittest.TestCase):
         self.assertEqual(coverage["retailers"]["ded_shop"]["panel_listings_not_refreshed"], 1)
         self.assertIn("blocked_shop", coverage["deferred"])
 
+    def test_zero_expected_dedicated_source_does_not_fail_guard(self):
+        expected_path = self.root / "zero-expected.json"
+        expected_path.write_text(json.dumps({"primary": {}, "dedicated": {
+            "jumia": {"expected_listings": 0, "mode": "dedicated_discovery"}}, "deferred": {}}),
+                                 encoding="utf-8")
+        out = self.root / "zero-expected-coverage.json"
+        code = main(["coverage", "--expected", str(expected_path),
+                     "--source-report-dir", str(self.root / "missing-reports"),
+                     "--output", str(out), "--fail-on-zero"])
+        self.assertEqual(code, 0)
+        self.assertTrue(json.loads(out.read_text(encoding="utf-8"))["ok"])
+
     def test_partial_failure_counts_verified_today_not_unattempted_skips(self):
         from scripts.panel_run import _successful_today
         self.assertEqual(_successful_today({"request_status": "failed", "successful_parses": 0,
