@@ -30,7 +30,7 @@ from appliance_compare.app_data import (
 from appliance_compare.presentation import (
     CATEGORY_NAMES, add_prices, cents, draw, french_date, identity, observation, retailer_label,
 )
-from appliance_compare.branches import STORE_NOTICE, show_stores
+from appliance_compare.branches import show_stores
 from appliance_compare.laboratory import LAB_URL_PARAMS, reset_lab_state, show_replay
 from appliance_compare.review_audit import discovery_score, show_review_audit
 from appliance_compare.shopping_search import parse_search, suggest_search
@@ -554,7 +554,6 @@ def show_detail(catalog: dict, selected: dict) -> None:
         with st.container(key="model_actions"):
             st.caption("Offre sélectionnée : " + retailer_label(selected["retailer_id"]))
             show_actions(selected, "detail")
-    st.caption(STORE_NOTICE)
     st.header("Historique des prix", anchor="historique-prix")
     with st.expander("Prix relevés chez " + retailer_label(selected["retailer_id"])):
         show_history(selected, snapshot)

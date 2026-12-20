@@ -19,8 +19,6 @@ from appliance_compare.app_data import PROVISIONAL_STATUS, format_price, load_ve
 from appliance_compare.presentation import cents, french_date, identity, observation, retailer_label
 from appliance_compare.showrooms import resolved_showrooms, retained_showrooms
 
-STORE_NOTICE = ("Ces relevés concernent l'offre en ligne de l'enseigne; ils ne prouvent ni le prix, "
-                "ni la disponibilité dans cette agence.")
 EARTH_RADIUS_KM = 6371.0088
 _REQUIRED = ("store_id", "city", "address", "store_name", "retailer_name",
              "checked_at_utc", "latitude", "longitude", "source_url")
@@ -136,7 +134,7 @@ def show_stores(root: Path, *, offers: list[dict] | None = None) -> None:
     if offers:
         selected = next(r for r in offers if r["match_status"] == "Selected listing")
         st.title(identity(selected), anchor=False)
-        st.caption("Relevés en ligne uniquement. " + STORE_NOTICE)
+        st.caption("Relevés en ligne uniquement.")
     else:
         st.title("Trouver un magasin", anchor=False)
         st.caption("Choisissez une ville ou localisez-vous pour classer les adresses par distance.")
@@ -218,8 +216,8 @@ def show_stores(root: Path, *, offers: list[dict] | None = None) -> None:
     else:
         visible.sort(key=lambda r: (r["city"], r["retailer_name"], r["store_name"]))
     area = next(iter(coverage)) + " · " if len(coverage) == 1 else ""
-    st.caption(f"{area}Adresses affichées : {len(visible)} sur {len(stores)} · Couverture partielle. "
-               + ("" if offers else STORE_NOTICE))
+    st.caption(f"{area}Adresses affichées : {len(visible)} sur {len(stores)} · Couverture partielle.")
+
     if offers:
         legend = dict.fromkeys((quotes[s["store_id"]][0], s["retailer_name"], quotes[s["store_id"]][2])
                                for s in visible)
