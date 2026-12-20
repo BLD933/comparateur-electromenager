@@ -99,6 +99,7 @@ This section supersedes older status snapshots above when they conflict with cur
 - Current `data/processed/catalog_expanded_run14.sqlite`: **3,165 listings**, **8,338 observations**, latest observation `2026-12-19T22:43:17Z`; SQLite integrity check is `ok`.
 - Current hash-verified `data/processed/run14_catalog/summary.json`: **2,303 accepted listings**, **1,487 usable offers**, **606 quarantined listings**, **2,909 scoped listings** and **14 usable Jumia marketplace offers** after the verified panel refresh. These are listings/offers, not validated canonical multi-retailer products.
 - Current public app was woken and verified in a browser: Accueil, Catalogue, Prévisions and Magasins loaded; the homepage walkthrough is live; no traceback appeared. Streamlit Cloud may sleep when inactive and requires waking before verification.
+- After commit `f9656a1`, the public map still served the previous shorter store notice on reload; the stronger online-only disclosure is present in `appliance_compare/branches.py`, but Streamlit Cloud has not visibly refreshed that code yet. No deployment-console credentials were available to force a reboot.
 - Required files are present: `Rapport_EHTP_2026.pdf`, `Soutenance_EHTP_2026.pdf`, `rapport.tex`, `soutenance.tex`, the SQLite snapshot, structured CSV exports, `app.py` and `appliance_compare/locator.html`.
 
 ### Requirement status
