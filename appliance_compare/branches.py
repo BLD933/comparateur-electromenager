@@ -19,7 +19,8 @@ from appliance_compare.app_data import PROVISIONAL_STATUS, format_price, load_ve
 from appliance_compare.presentation import cents, french_date, identity, observation, retailer_label
 from appliance_compare.showrooms import resolved_showrooms, retained_showrooms
 
-STORE_NOTICE = "Les prix et stocks en ligne ne sont pas garantis en magasin."
+STORE_NOTICE = ("Ces relevés concernent l'offre en ligne de l'enseigne; ils ne prouvent ni le prix, "
+                "ni la disponibilité dans cette agence.")
 EARTH_RADIUS_KM = 6371.0088
 _REQUIRED = ("store_id", "city", "address", "store_name", "retailer_name",
              "checked_at_utc", "latitude", "longitude", "source_url")
