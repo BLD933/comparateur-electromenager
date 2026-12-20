@@ -35,15 +35,15 @@
       "usable": 285
     },
     "refrigerator": {
-      "accepted": 866,
-      "available": 526,
-      "positive_priced": 531,
-      "quarantine": 161,
+      "accepted": 867,
+      "available": 527,
+      "positive_priced": 532,
+      "quarantine": 160,
       "raw": 1028,
       "scoped": 1027,
       "unavailable": 335,
       "unknown": 5,
-      "usable": 526
+      "usable": 527
     },
     "unresolved": {
       "accepted": 0,
@@ -92,15 +92,15 @@
       "usable": 6
     },
     "electro_bousfiha": {
-      "accepted": 96,
-      "available": 75,
-      "positive_priced": 75,
-      "quarantine": 2,
+      "accepted": 97,
+      "available": 76,
+      "positive_priced": 76,
+      "quarantine": 1,
       "raw": 104,
       "scoped": 98,
       "unavailable": 21,
       "unknown": 0,
-      "usable": 75
+      "usable": 76
     },
     "electrobayti": {
       "accepted": 0,
@@ -276,21 +276,21 @@
     "washing_machine"
   ],
   "counts": {
-    "accepted": 2303,
-    "available": 1487,
-    "positive_priced": 1503,
-    "quarantine": 606,
+    "accepted": 2304,
+    "available": 1488,
+    "positive_priced": 1504,
+    "quarantine": 605,
     "raw": 3165,
     "scoped": 2909,
     "unavailable": 800,
     "unknown": 16,
-    "usable": 1487
+    "usable": 1488
   },
   "database_open_mode": "SQLite URI mode=ro; one BEGIN snapshot; no writes",
   "export_version": "primary_offer_export_v1",
   "input_db": "data/processed/catalog_expanded_run14.sqlite",
-  "input_db_sha256_after": "9711c9f107c313b282dbe38b54646126dfda5e41e371425693492e8a648be66d",
-  "input_db_sha256_before": "9711c9f107c313b282dbe38b54646126dfda5e41e371425693492e8a648be66d",
+  "input_db_sha256_after": "5728d65c269712c2870ed66370b0e37dfdf077d56fd73e5f1d9a0823cf6be80a",
+  "input_db_sha256_before": "5728d65c269712c2870ed66370b0e37dfdf077d56fd73e5f1d9a0823cf6be80a",
   "labels_created": 0,
   "latest_order": [
     "observed_at_utc DESC",
@@ -853,7 +853,6 @@
     "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/comparateur-electromenager/comparateur-electromenager/data/raw/switch_electro/2026-12-18/001123_542a261adcfb4fbaa1fe9af36f730932.html'": 1,
     "ValueError: explicit tax-exclusive offer; TTC comparability unresolved": 12,
     "ValueError: latest observation failed; no older observation fallback (HTTP 200)": 1,
-    "ValueError: latest observation failed; no older observation fallback; no retained raw_path": 1,
     "ValueError: primary evidence raw_model disagrees with listing identity": 41,
     "ValueError: primary evidence raw_title disagrees with listing identity": 4,
     "ValueError: raw metadata timestamp differs from latest observation/collection timestamp": 4
@@ -887,15 +886,15 @@
     "bundle": 18,
     "category_not_permitted": 28,
     "category_unresolved": 15,
-    "latest_primary_evidence_quarantined": 606,
+    "latest_primary_evidence_quarantined": 605,
     "not_a_retailer_offer": 129,
     "out_of_scope": 56,
     "scope_review_evidence_missing": 4,
-    "target_category": 2303
+    "target_category": 2304
   },
   "scoped_latest_availability": {
-    "available": 1799,
-    "collection_failed": 7,
+    "available": 1800,
+    "collection_failed": 6,
     "unavailable": 904,
     "unknown": 199
   }
