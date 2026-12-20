@@ -89,6 +89,36 @@ Use Python standard-library `unittest`; no CI or coverage target exists yet. Dat
 
 Run the narrowest relevant checks after changes and report the exact commands and results. Add verified build/test/lint/run commands here when they become available.
 
+## Current Verified Requirement Audit — December 20, 2026
+
+This section supersedes older status snapshots above when they conflict with current evidence. It records the latest repository, workflow and live-browser audit; it does not promote provisional matches or international experiments to Moroccan validation.
+
+### Current evidence
+
+- Full test suite: `.venv/bin/python -m unittest discover -s tests -p 'test_*.py' -q` — **311 passed**.
+- Current `data/processed/catalog_expanded_run14.sqlite`: **3,165 listings**, **8,338 observations**, latest observation `2026-12-19T22:43:17Z`; SQLite integrity check is `ok`.
+- Current hash-verified `data/processed/run14_catalog/summary.json`: **2,304 accepted listings**, **1,488 usable offers**, **605 quarantined listings**, **2,909 scoped listings** and **14 usable Jumia marketplace offers**. These are listings/offers, not validated canonical multi-retailer products.
+- Current public app was woken and verified in a browser: Accueil, Catalogue, Prévisions and Magasins loaded; the homepage walkthrough is live; no traceback appeared. Streamlit Cloud may sleep when inactive and requires waking before verification.
+- Required files are present: `Rapport_EHTP_2026.pdf`, `Soutenance_EHTP_2026.pdf`, `rapport.tex`, `soutenance.tex`, the SQLite snapshot, structured CSV exports, `app.py` and `appliance_compare/locator.html`.
+
+### Requirement status
+
+- **Met:** binôme, CRISP-DM documentation, heterogeneous real-data pipeline, structured dataset, three matching approaches, grouped/chronological validation code, metrics and interpretation, report, presentation file, deployed web application and geospatial map.
+- **Not met:** the subject's **500–1,000 validated multi-retailer products**. The defensible core ceiling remains **275 identities**: 120 retained declarations plus 155 unresolved review pairs. Do not count listings, exact-key proposals or assistant proposals as confirmed products.
+- **Not met:** the Moroccan target **price drop of at least 10% within 15 days**. `data/processed/training_run14_v2_14/report.json` records `supported_15_day_labels: 0` and price status `insufficient_data`. The Prévisions model is an international historical replay, not a Moroccan forecast.
+- **Partial:** matching model evidence. TF-IDF, Logistic Regression and HistGradientBoosting are implemented and compared, but the strict independent-human-gold evaluation remains blocked; `reference_equal` is a dominant construction shortcut and annotation provenance is mixed.
+- **Partial:** map requirement. Store locations and online-offer context are shown, but branch-level price and stock are not verified and must not be claimed.
+- **Unverified:** 15-minute presentation timing and the team's Teams submission receipt.
+
+### Collection and deployment status
+
+- Latest targeted workflow [#50548952439](https://github.com/BLD933/comparateur-electromenager/actions/runs/50548952439) succeeded.
+- Latest nightly workflow [#50459809092](https://github.com/BLD933/comparateur-electromenager/actions/runs/50459809092) completed collection, export, commit and artifact upload but failed only at the coverage guard because Jumia had `successful_today=0 expected=0`. The guard bug is fixed in commit `ef50327`; `tests.test_panel_run` passes **7 tests**, but no post-fix scheduled/manual workflow has run yet.
+- `README.md` and portions of the PDF report contain older run14 counts. Reconcile documentation against the current export before final submission; do not silently replace historical experiment numbers.
+- Electroplanet and Marjane remain HTTP 403/Cloudflare blocked despite user-reported permission; no bypass is attempted. An authorized API, feed, allowlisted bot/IP or retailer export is required.
+
+Before submission, present the project as a deployed, tested capstone prototype with explicit unmet data and Moroccan-forecast requirements. Never claim full compliance from listing counts, provisional groups, international replay metrics or a successful collection workflow alone.
+
 ## Session Context — December 11, 2026
 
 ### Data collection scaling
