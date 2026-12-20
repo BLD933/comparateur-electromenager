@@ -218,6 +218,28 @@ class MatchingEvaluationTests(unittest.TestCase):
             self.assertEqual(report["model_artifacts_written"], [])
             for path, content in original.items():
                 self.assertEqual(path.read_bytes(), content)
+
+            confirmed_path = root / "invalid_gold.csv"
+            with confirmed_path.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=CONFIRMATION_FIELDS)
+                writer.writeheader()
+                writer.writerow({"listing_id_a": "0_a", "listing_id_b": "0_a", "label": "1",
+                                 "variant_mismatch": "0", "canonical_group_id": "fixture",
+                                 "reviewer": "fixture-human", "review_status": "confirmed",
+                                 "confirmation_basis": "independent_human_review",
+                                 "reviewed_at_utc": "2026-12-04T12:00:00Z"})
+            blocked_output = root / "blocked_gold"
+            blocked_args = ["--db", str(db_path), "--scoped-listings", str(scoped_path),
+                            "--review-candidates", str(candidates_path),
+                            "--confirmed-annotations", str(confirmed_path),
+                            "--output-dir", str(blocked_output)]
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(blocked_args), 0)
+            blocked_report = json.loads((blocked_output / "report.json").read_text())
+            self.assertEqual(blocked_report["status"], "blocked")
+            self.assertIn("confirmed annotation gate rejected input", blocked_report["blocked_reasons"][0])
+            self.assertEqual(blocked_report["model_artifacts_written"], [])
+
             with self.assertRaises(FileExistsError):
                 main(args)
             with self.assertRaises(FileExistsError):

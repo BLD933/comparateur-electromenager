@@ -37,7 +37,33 @@ def main(argv=None):
     if args.output_dir.exists():
         raise FileExistsError(f"choose a new output directory; refusing to overwrite {args.output_dir}")
     scoped, eligible, _, _ = load_inputs(args.db, args.scoped_listings)
-    pairs, confirmation_audit = load_confirmed_pairs(args.confirmed_annotations, eligible)
+    try:
+        pairs, confirmation_audit = load_confirmed_pairs(args.confirmed_annotations, eligible)
+    except ValueError as exc:
+        if args.confirmed_annotations is None:
+            raise
+        report = {
+            "schema_version": "human_family_matching_evaluation_v1",
+            "status": "blocked",
+            "blocked_reasons": [f"confirmed annotation gate rejected input: {exc}"],
+            "counts": {"eligible_listings": len(eligible), "pairs": 0, "positive_pairs": 0,
+                       "negative_pairs": 0},
+            "confirmation_intake": {"status": "rejected", "error": str(exc)},
+            "inputs": {"database": {"path": str(args.db), "sha256": file_hash(args.db)},
+                       "scoped_listings": {"path": str(args.scoped_listings), "sha256": file_hash(args.scoped_listings)},
+                       "review_candidates": {"path": str(args.review_candidates), "sha256": file_hash(args.review_candidates)},
+                       "confirmed_annotations": {"path": str(args.confirmed_annotations),
+                                                   "sha256": file_hash(args.confirmed_annotations)}},
+            "input_policy": "SQLite opened mode=ro; no catalog or annotation mutations. No model artifacts are written.",
+            "model_artifacts_written": [],
+        }
+        args.output_dir.mkdir(parents=True, exist_ok=False)
+        with (args.output_dir / "report.json").open("x", encoding="utf-8") as stream:
+            json.dump(report, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            stream.write("\n")
+        print(json.dumps({"status": report["status"], "report": str(args.output_dir / "report.json"),
+                          "blocked_reasons": report["blocked_reasons"]}, ensure_ascii=False, indent=2))
+        return 0
     candidates = read_csv(args.review_candidates, ("listing_id_a", "listing_id_b"))
     candidate_pairs = set()
     excluded_candidates = 0
