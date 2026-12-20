@@ -51,7 +51,7 @@
 \vspace{0.7cm}
 {\large\sffamily Mohammed Bouloud \quad·\quad Maryam EL HAJJY\par}
 \vspace{0.25cm}
-{\small Application déployée et vérifiée le 16 décembre 2026 : \appurl\par}
+{\small Application déployée et vérifiée le 20 décembre 2026 : \appurl\par}
 \vspace{0.65cm}
 {\color{teal}\rule{0.45\textwidth}{2pt}\par}
 \vspace{0.3cm}
@@ -77,19 +77,19 @@
 % ---------- 3 Catalogue actuel ----------
 \clearpage
 \kicker{CRISP-DM 2 · COMPRÉHENSION DES DONNÉES — ÉTAT COURANT}
-\stitle{Catalogue marocain run13~: 2\,292 acceptées, 1\,480 utilisables}
+\stitle{Catalogue marocain run14~: 2\,303 acceptées, 1\,487 utilisables}
 \begin{tabularx}{\textwidth}{@{}X X X X@{}}
 \toprule
-\textcolor{navy}{\bfseries 3\,165} & \textcolor{navy}{\bfseries 2\,888} & \textcolor{navy}{\bfseries 2\,292} & \textcolor{navy}{\bfseries 1\,480} \\
+\textcolor{navy}{\bfseries 3\,165} & \textcolor{navy}{\bfseries 2\,909} & \textcolor{navy}{\bfseries 2\,303} & \textcolor{navy}{\bfseries 1\,487} \\
 Fiches brutes & Dans le périmètre & Acceptées (analyseur principal) & \textbf{Utilisables} : disponible + prix $>$ 0 \\
 \bottomrule
 \end{tabularx}
 \vspace{0.35cm}
 {\fontsize{15}{20}\selectfont
-Réfrigérateurs 516 \quad·\quad Lave-linge 471 \quad·\quad Fours 282 \quad·\quad Lave-vaisselle 211\par}
+Réfrigérateurs 526 \quad·\quad Lave-linge 472 \quad·\quad Fours 285 \quad·\quad Lave-vaisselle 204\par}
 \vspace{0.25cm}
-\warnbox{acceptée par un parseur $\neq$ produit validé, $\neq$ appariement prouvé. 1\,480 offres utilisables $\neq$ 1\,480 produits distincts.}
-\src{\texttt{run13\_catalog/summary.json}}
+\warnbox{acceptée par un parseur $\neq$ produit validé, $\neq$ appariement prouvé. 1\,487 offres utilisables $\neq$ 1\,487 produits distincts.}
+\src{\texttt{run14\_catalog/summary.json} — export courant hash-vérifié}
 \slidefoot{3}
 
 % ---------- 4 Collecte ----------
@@ -225,7 +225,7 @@ Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,69
 \item \textbf{Accueil} — six espaces (Accueil, Catalogue, Comparateur, Prévisions, Magasins, Favoris), recherche unique et aperçu réel du catalogue.
 \item \textbf{Catalogue} — «~SMS46NI20V~»~: 1 résultat, 4\,499~DH (Electromall) et 5\,599~DH (SWITCH Electro)~; l'offre non confirmée est marquée «~Offre similaire~» sur la fiche et \textbf{exclue} du meilleur prix et de l'écart.
 \item \textbf{Fiche produit} — offres datées, lien source, option «~Inclure les offres similaires~», historique factuel par enseigne et simulateur de baisse (arithmétique, \textbf{pas une prévision}).
-\item \textbf{Prévisions} — «~Marché marocain~»~: courbe observée et curseur de baisse~; «~Simulation historique~»~: v5 recalculé à la demande sur holdout (exemple 22/03/2026~: 8,0~\% $<$ seuil 21~\%).
+\item \textbf{Prévisions} — testez le modèle historique v5 à la demande sur un cas admissible du holdout (exemple 22/03/2026~: 8,0~\% $<$ seuil 21~\%). L'historique factuel reste consultable sur chaque fiche produit ; aucune prévision marocaine n'est émise.
 \item \textbf{Comparateur} — jusqu'à 3 appareils d'une même catégorie, priorités prix / prix par unité / capacité / énergie comparable / critères personnalisés~; recommandation expliquée par des règles transparentes, pas un modèle de qualité.
 \item \textbf{Magasins} — 74 adresses (couverture partielle), repères numérotés et regroupés, liste synchronisée, géolocalisation et rayon~; provenance publiée ou approximative étiquetée.
 \end{enumerate}
@@ -246,22 +246,22 @@ Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,69
 \item \textbf{Adresse géocodée — approximatif} — candidats officiels seulement, estimation au niveau de la rue, jamais un relevé sur place~; annuaires non vérifiés exclus.
 \item Candidats sans coordonnées vérifiables : \textbf{non placés}~; 74 adresses publiques sur 74 (couverture partielle), 77 fiches avec preuves locales dont 74 affichables sans \texttt{data/raw}.
 \end{itemize}
-\warnbox{«~Les prix et stocks en ligne ne sont pas garantis dans ce magasin.~» Le nombre de repères est calculé à l'exécution — aucun total codé en dur.}
+\warnbox{«~Ces relevés concernent l'offre en ligne de l'enseigne ; ils ne prouvent ni le prix, ni la disponibilité dans cette agence.~» Le nombre de repères est calculé à l'exécution — aucun total codé en dur.}
 \slidefoot{12}
 
 % ---------- 13 Limites ----------
 \clearpage
 \kicker{ÉVALUATION GLOBALE · LIMITES}
-\stitle{Bilan au 16 décembre 2026 : livré, limité, à vérifier}
+\stitle{Bilan au 20 décembre 2026 : livré, limité, à vérifier}
 \begin{itemize}
 \fontsize{14.5}{18.5}\selectfont
-\item \textbf{Déploiement public : vérifié le 16/12/2026} (Python 3.12, desktop et mobile) — Accueil, Catalogue, Comparateur, Prévisions, Magasins, Favoris ; carte 74 adresses, couverture partielle.
+\item \textbf{Déploiement public : vérifié le 20/12/2026} (Python 3.12, desktop et mobile) — Accueil, Catalogue, Comparateur, Prévisions, Magasins, Favoris ; carte 74 adresses, couverture partielle.
 \item \textbf{Prix Maroc à 15 jours : non atteint} — 0 positif, 0 négatif, 64 fenêtres inconnues ; 5 dates manquantes, série valide max 6 jours ; aucune fenêtre avant le 26/12.
 \item \textbf{500–1\,000 produits multi-enseignes : non atteint} — plafond cœur 275 (120 déclarations conservées + 155 paires à relire), écart 225 ; 687 identités à un seul détaillant utilisable.
-\item \textbf{Workflows de collecte} — dernier nocturne enregistré (16/12 13:10 UTC) : garde Electroclub 0/207 après commit partiel ; option \texttt{--allow-same-}\allowbreak\texttt{day-recheck} corrigée sur \texttt{main}, prochain run ciblé non encore observé.
+\item \textbf{Workflows de collecte} — le run post-correctif \#50561381236 est vert : collecte, export, commit et garde de couverture validés ; les comptes courants sont 2\,303 acceptées / 1\,487 utilisables.
 \item \textbf{Modèles intégrés sans surinterprétation} — matcher : classement seulement ; v5 : exécution sur holdout historique uniquement ; comparateur : règles explicites, pas de score de qualité.
 \end{itemize}
-\keybox{suite~: laisser tourner la collecte jusqu'à 15 jours continus, faire relire les 155 paires et acquérir les seconds détaillants manquants, vérifier le prochain run GitHub Actions.}
+\keybox{suite~: présenter les limites sans les masquer, faire relire les paires réellement ambiguës et maintenir la collecte gouvernée ; ne pas transformer des fiches en produits ni un rejeu international en prévision marocaine.}
 \slidefoot{13}
 
 % ---------- 14 Conclusion ----------
@@ -273,7 +273,7 @@ Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,69
 \begin{itemize}
 \fontsize{14.5}{18.5}\selectfont
 \item une application déployée et vérifiée (6 espaces, comparateur transparent, carte 74 adresses, simulateur non prédictif)~;
-\item un catalogue run13 audité (2\,292 acceptées / 1\,480 utilisables), groupes cross-enseignes sur opt-in explicite seulement~;
+\item un catalogue run14 audité (2\,303 acceptées / 1\,487 utilisables), groupes cross-enseignes sur opt-in explicite seulement~;
 \item un appariement évalué en CV groupée par familles — TF-IDF 0,945 — et des scores parfaits \emph{attribués au raccourci de référence}~;
 \item un modèle international v5 exécuté à la demande sur holdout historique (AP 0,339 / ROC-AUC 0,694), jamais présenté comme prévision marocaine~;
 \item une application capable de répondre «~inconnu~».
