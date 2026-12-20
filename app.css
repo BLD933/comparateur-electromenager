@@ -277,13 +277,25 @@
     [class*="st-key-grid_"] [class*="st-key-card_"]:hover {box-shadow:0 6px 20px #10234b10}
 }
 .st-key-hero h1 span {color:#ffda87}
-[data-testid="stMainBlockContainer"] .st-key-destinations {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
-[data-testid="stMainBlockContainer"] [class*="st-key-destination_"] {padding:22px 24px; background:#edf4ff; border-radius:18px; gap:10px; height:100%; justify-content:space-between}
-[data-testid="stMainBlockContainer"] .st-key-destination_Magasins {background:#eaf7f2}
-.st-key-destinations .symbol {float:right; width:24%; max-width:120px; margin:0 0 8px 16px}
-[data-testid="stMainBlockContainer"] .st-key-destinations h3 {padding:0 0 7px}
-.st-key-destinations p {color:var(--muted);margin:0}
-.st-key-destinations button p {color:var(--blue); font-weight:650}
+[data-testid="stMainBlockContainer"] .st-key-project_path {
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:18px 0 22px;
+}
+[data-testid="stMainBlockContainer"] .st-key-project_path > :is([data-testid="stHeading"], [data-testid="stCaptionContainer"],
+[data-testid="stElementContainer"]:has([data-testid="stHeading"]),
+[data-testid="stElementContainer"]:has([data-testid="stCaptionContainer"])) {
+    grid-column:1 / -1;
+}
+[data-testid="stMainBlockContainer"] [class*="st-key-project_step_"] {
+    min-width:0; padding:14px 15px 12px; background:#fff; border:1px solid var(--rule);
+    border-radius:14px; gap:8px; align-content:start;
+}
+.st-key-project_path .project-step-number {
+    display:inline-grid; place-items:center; width:25px; height:25px; border-radius:50%;
+    background:#eaf1ff; color:#1745B6; font-size:13px; font-weight:700;
+}
+[data-testid="stMainBlockContainer"] .st-key-project_path h3 {padding:2px 0 0; font-size:15px; line-height:1.3}
+.st-key-project_path p {color:var(--muted); font-size:13px; line-height:1.45; margin:0}
+[data-testid="stMainBlockContainer"] .st-key-project_path button {min-height:40px; margin-top:auto}
 [data-testid="stMainBlockContainer"] [class*="st-key-drop_"]:not([class*="st-key-drop_open"]) {
     display:grid; grid-template-columns:minmax(0,1fr) 132px; align-items:center;
     gap:12px; border-bottom:1px solid var(--rule); padding-bottom:12px;
@@ -294,9 +306,15 @@
         grid-template-columns:minmax(0,1fr); gap:8px;
     }
 }
+@media(max-width:980px) {
+    [data-testid="stMainBlockContainer"] .st-key-project_path {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:760px) {
-    [data-testid="stMainBlockContainer"] .st-key-destinations {grid-template-columns:1fr}
     [data-testid="stMainBlockContainer"] .st-key-masthead [role=radiogroup] {justify-content:center; gap:4px}
+}
+@media(max-width:520px) {
+    [data-testid="stMainBlockContainer"] .st-key-project_path {grid-template-columns:1fr; gap:9px}
+    [data-testid="stMainBlockContainer"] [class*="st-key-project_step_"] {padding:12px 14px}
 }
 [data-testid="stMainBlockContainer"] .st-key-recommendation {
     background:#edf9f5; border-left:4px solid var(--green); padding:18px 22px;

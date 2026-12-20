@@ -644,6 +644,34 @@ class AppSurfaceTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertTrue(app.get("link_button"))
 
+    @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "0", "APPLIANCE_CATALOG_SNAPSHOT": "run13"})
+    def test_home_project_path_routes_to_all_feature_pages(self):
+        from streamlit.testing.v1 import AppTest
+
+        root = Path(__file__).resolve().parents[1]
+        app = AppTest.from_file(str(root / "app.py"), default_timeout=30).run()
+        visible = "\n".join([el.proto.body for el in app.get("html")] +
+                             [el.value for el in (*app.header, *app.markdown, *app.caption)])
+        self.assertIn("Parcours du projet", visible)
+        self.assertIn("Tester le modèle sur des prix historiques", visible)
+        self.assertIn("les prix et stocks par agence ne sont pas vérifiés", visible)
+        self.assertEqual([b.key for b in app.button if (b.key or "").startswith("project_step_action_")],
+                         ["project_step_action_1", "project_step_action_2", "project_step_action_3",
+                          "project_step_action_4"])
+
+        app.button(key="project_step_action_1").click().run()
+        self.assertEqual(app.radio(key="nav").value, "Produits")
+        app.radio(key="nav").set_value("Accueil").run()
+        app.button(key="project_step_action_2").click().run()
+        self.assertEqual(app.radio(key="nav").value, "Comparateur")
+        app.radio(key="nav").set_value("Accueil").run()
+        app.button(key="project_step_action_3").click().run()
+        self.assertEqual(app.radio(key="nav").value, "Magasins")
+        app.radio(key="nav").set_value("Accueil").run()
+        app.button(key="project_step_action_4").click().run()
+        self.assertEqual(app.radio(key="nav").value, "Prévisions")
+        self.assertFalse(app.exception)
+
     def test_replacement_search_releases_inferred_facets_but_keeps_manual_budget(self):
         from streamlit.testing.v1 import AppTest
 

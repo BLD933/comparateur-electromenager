@@ -340,11 +340,15 @@ def show_home(catalog: dict) -> None:
     available = filter_offers(catalog["offers"])
     picks = list(recommended(catalog))
     example = picks.pop(0) if picks else None
-    shortcuts = (
-        ("Prévisions", "Une baisse dans les 15 jours ?", "Testez le modèle sur des prix historiques.", "Tester le modèle",
-         "#2563eb", '<path d="M3 19V5M3 19h18M6 15l4-4 3 2 6-7"/>'),
-        ("Magasins", "Trouvez une enseigne près de vous", "Filtrez les magasins par ville, enseigne ou distance.", "Explorer la carte",
-         "#047857", '<path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>'),
+    project_steps = (
+        ("Trouver un appareil", "Cherchez par marque, catégorie ou référence.",
+         "Ouvrir le catalogue", start_search, ()),
+        ("Comparer les offres en ligne", "Comparez jusqu’à trois appareils d’une même catégorie.",
+         "Ouvrir le comparateur", navigate, ("Comparateur",)),
+        ("Localiser les magasins", "Repérez les adresses; les prix et stocks par agence ne sont pas vérifiés.",
+         "Ouvrir la carte", navigate, ("Magasins",)),
+        ("Tester le modèle sur des prix historiques", "Observez le score, puis révélez les jours suivants et le verdict.",
+         "Tester le modèle", navigate, ("Prévisions",)),
     )
     with st.container(key="showcase"):
         hero = st.container(key="hero")
@@ -383,16 +387,15 @@ def show_home(catalog: dict) -> None:
     if not catalog["offers"]:
         st.info("Aucune offre disponible pour le moment.")
         return
-    with st.container(key="destinations"):
-        for page, title, text, action, color, artwork in shortcuts:
-            with st.container(key=f"destination_{page}"):
-                art = vector(
-                    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
-                    f'stroke="{color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{artwork}</svg>',
-                    "symbol",
-                )
-                st.html(f'{art}<h3>{title}</h3><p>{text}</p>')
-                st.button(action, on_click=navigate, args=(page,))
+    with st.container(key="project_path"):
+        st.header("Parcours du projet", anchor=False)
+        st.caption("Du repérage d’un appareil à l’exploration de son historique de prix.")
+        for index, (title, description, action, callback, args) in enumerate(project_steps, start=1):
+            with st.container(key=f"project_step_{index}"):
+                st.html(f'<span class="project-step-number">{index}</span>'
+                        f'<h3>{escape(title)}</h3><p>{escape(description)}</p>')
+                st.button(action, key=f"project_step_action_{index}", on_click=callback, args=args,
+                          use_container_width=True, type="primary" if index == 1 else "secondary")
     by_id = {row["listing_id"]: row for row in catalog["offers"]}
     show_drops(catalog, by_id)
     if st.session_state.recent_ids:
