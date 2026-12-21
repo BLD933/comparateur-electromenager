@@ -54,6 +54,19 @@ class PreparationTests(unittest.TestCase):
         self.assertIsNone(unknown["normalized_brand"])
         self.assertEqual(build_review_candidates([prepared, unknown]), [])
 
+    def test_dual_capacity_washer_dryers_are_ambiguous_not_conflicting(self):
+        first = prepare_listing(listing("washer_a", title="Lave-linge séchant LG F2V5PGP2T 8/5 kg"))
+        second = prepare_listing(listing(
+            "washer_b", retailer="shop_b", title="Machine a laver LG 8KG-5KG1400 TRS F2V5PGP2T",
+        ))
+        for row in (first, second):
+            self.assertIsNone(row["prepared_capacity"])
+            self.assertIsNone(row["capacity_unit"])
+            self.assertIn("capacity_ambiguous", row["review_flags"].split("|"))
+        pairs = build_review_candidates([first, second], top_k=1)
+        self.assertEqual(len(pairs), 1)
+        self.assertNotIn("capacity_conflict", pairs[0]["variant_review_flags"].split("|"))
+
     def test_candidates_are_cross_retailer_symmetric_unlabelled_and_flag_variants(self):
         raw = [listing("a"), listing("b", retailer="shop_b", title="Lave-linge LG F4V5VYP2T 8 kg noir"),
                listing("c", title="Lave-linge LG F4V5VYP2T 9 kg blanc"),

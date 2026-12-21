@@ -64,6 +64,11 @@ _BRAND_PATTERNS = [(brand, re.compile(r"\b" + _SPELLINGS.get(brand, re.escape(br
 _REFERENCE_TOKEN = re.compile(r"[a-z0-9]+(?:[-./][a-z0-9]+)*")
 _SPEC_TOKEN = re.compile(r"(?:\d+(?:[.,]\d+)?(?:kg|g|ml|l|litres?|cm|mm|w|watts?|kw|btu|btuh|tr|trs|rpm|couverts?|programmes?|feux|portes?|bars?|vitesses?|pieces?|fonctions?|places?|volts?|hz|db|en\d+|in\d+)|\d+(?:x\d+)+(?:cm|mm)?|(?:serie|classe|ref|sku|model|modele)\d+)")
 _CAPACITY = re.compile(r"\b(\d+(?:[.,]\d+)?)\s*(kg|litres?|l|couverts?)\b")
+_DUAL_CAPACITY = re.compile(
+    r"\b\d+(?:[.,]\d+)?\s*/\s*\d+(?:[.,]\d+)?\s*kg\b"
+    r"|\b\d+(?:[.,]\d+)?\s*kg\s*[-/]\s*\d+(?:[.,]\d+)?\s*kg",
+    re.IGNORECASE,
+)
 _FINISHES = {
     "blanc": "white", "blanche": "white", "white": "white",
     "noir": "black", "noire": "black", "black": "black",
@@ -154,8 +159,9 @@ def prepare_listing(row: dict[str, Any], *, expanded: bool = False) -> dict[str,
         number = float(amount.replace(",", "."))
         if unit == expected_unit and number > 0:
             capacities.add(number)
-    capacity = next(iter(capacities)) if len(capacities) == 1 else None
-    if len(capacities) > 1:
+    dual_capacity = expected_unit == "kg" and bool(_DUAL_CAPACITY.search(capacity_text))
+    capacity = next(iter(capacities)) if len(capacities) == 1 and not dual_capacity else None
+    if len(capacities) > 1 or dual_capacity:
         flags.append("capacity_ambiguous")
     finishes = sorted({_FINISHES[token] for token in title.split() if token in _FINISHES})
     price = row.get("latest_price_mad_cents")
