@@ -387,15 +387,6 @@ def show_home(catalog: dict) -> None:
     if not catalog["offers"]:
         st.info("Aucune offre disponible pour le moment.")
         return
-    with st.container(key="project_path"):
-        st.header("Parcours du projet", anchor=False)
-        st.caption("Du repérage d’un appareil à l’exploration de son historique de prix.")
-        for index, (title, description, action, callback, args) in enumerate(project_steps, start=1):
-            with st.container(key=f"project_step_{index}"):
-                st.html(f'<span class="project-step-number">{index}</span>'
-                        f'<h3>{escape(title)}</h3><p>{escape(description)}</p>')
-                st.button(action, key=f"project_step_action_{index}", on_click=callback, args=args,
-                          use_container_width=True, type="primary" if index == 1 else "secondary")
     by_id = {row["listing_id"]: row for row in catalog["offers"]}
     show_drops(catalog, by_id)
     if st.session_state.recent_ids:
@@ -413,6 +404,17 @@ def show_home(catalog: dict) -> None:
                                                 ("Plus de 7 000 DH", (7000.01, None))]):
             st.button(label, key=f"budget_{index}", on_click=start_search, kwargs={"bounds": bounds},
                       use_container_width=True)
+    with st.container(key="project_path"):
+        st.header("Parcours du projet", anchor=False)
+        st.caption("Du repérage d’un appareil à l’exploration de son historique de prix.")
+        for index, (title, description, action, callback, args) in enumerate(project_steps, start=1):
+            with st.container(key=f"project_step_{index}"):
+                st.html('<div class="project-step-head">'
+                        f'<span class="project-step-number">{index}</span>'
+                        f'<h3>{escape(title)}</h3></div>'
+                        f'<p>{escape(description)}</p>')
+                st.button(action, key=f"project_step_action_{index}", on_click=callback, args=args,
+                          use_container_width=True, type="primary" if index == 1 else "secondary")
     st.header("Enseignes comparées", anchor=False)
     st.write(" · ".join(sorted({retailer_label(r["retailer_id"]) for r in available})))
 
