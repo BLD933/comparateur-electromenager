@@ -56,14 +56,14 @@ L’évaluation devra éviter les fuites liées aux doublons de produits et à l
 
 **Soutenance et contrôle d’évaluation du cours : initialement le 14 décembre 2026 ; aucun changement communiqué.** La prolongation de remise ne confirme pas un report de ces événements.
 
-## État des exigences — contrôle du 20 décembre 2026
+## État des exigences — contrôle du 20 décembre 2026 (périmètre des données clarifié le 21 décembre 2026)
 
 | Exigence | État |
 |---|---|
 | CRISP-DM (six phases) | Documentées : compréhension du métier et des données, préparation, modélisation, évaluation, déploiement. Les PDF intègrent la mise à jour du 16 décembre 2026. |
 | 500–1 000 produits multi-enseignes | **Non atteint.** `data/processed/review_500_supplement_20261215/summary.json` : 120 déclarations conservées et 155 paires à examiner, soit au plus 275 identités dans les quatre catégories, même si toutes sont acceptées. Ne pas additionner le périmètre élargi. |
 | Comparaison et interprétation | TF-IDF, régression logistique et HistGradientBoosting sont implémentés avec validation groupée. Le contrôle strict de `paires_confirmees.csv` produit désormais un rapport `status: blocked` lorsque la porte d'annotations rejette une incohérence (`CAN-hpr5718enmx`, conflit de finition), sans filtrage silencieux ni artefact. Le jeu fusionné évalué contient des négatifs assistés et ne constitue pas une gold indépendante; `reference_equal` reste un raccourci dominant. |
-| Prédiction marocaine à 15 jours (baisse ≥ 10 %) | **Non atteinte.** Audit run14 du 16 décembre : 0 positif, 0 négatif, 64 inconnus. Du 1er au 16 décembre, les 5–9 manquent ; aucune fiche ne couvre 16 jours valides consécutifs. Le modèle v5 sur données étrangères n’est pas une validation marocaine. |
+| Prédiction de baisse ≥ 10 % à 15 jours | **Atteinte sous la précision de l’enseignant rapportée par l’équipe (21 décembre 2026 : les données ne doivent pas être uniquement marocaines).** L’expérience internationale à 15 jours (`data/processed/external15/report.json` : 45 054 relevés, 60 produits, 6 pays, comparaison Dummy / régression logistique / HistGradientBoosting / forêt aléatoire en holdout chronologique purgé) démontre la modélisation et son évaluation. La prévision spécifique au catalogue marocain reste non validée : audit run14 du 16 décembre, 0 label supporté (0 positif, 0 négatif, 64 inconnus), et l’application n’émet pas de prévision marocaine à 15 jours. |
 | Jeu de données structuré | **Présent** : `catalog_expanded_run14.sqlite` contient 3 165 listings et 8 338 observations, avec intégrité SQLite `ok`; après le panel rafraîchi, l'export hash-vérifié actif contient 2 303 listings acceptés, 1 487 offres utilisables, 606 quarantaines et 2 909 listings dans le périmètre. Les workflows ciblé #50548952439 et post-correctif #50561381236 sont verts; ce dernier a validé la collecte, l'export, le commit et la garde de couverture. |
 | Application déployée et documentée | Site public vérifié le 20 décembre 2026 sous Streamlit Cloud, Python 3.12; Accueil, Catalogue, Prévisions, Magasins et le parcours du projet ont été chargés sans traceback. |
 | Carte des magasins | Carte publique chargée le 20 décembre; les positions approximatives sont signalées. Les prix en ligne ne prouvent ni prix ni stock en magasin. |

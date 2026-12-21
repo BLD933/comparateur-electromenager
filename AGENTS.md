@@ -89,7 +89,7 @@ Use Python standard-library `unittest`; no CI or coverage target exists yet. Dat
 
 Run the narrowest relevant checks after changes and report the exact commands and results. Add verified build/test/lint/run commands here when they become available.
 
-## Current Verified Requirement Audit — December 20, 2026
+## Current Verified Requirement Audit — December 20, 2026 (scope clarification 2026-12-21)
 
 This section supersedes older status snapshots above when they conflict with current evidence. It records the latest repository, workflow and live-browser audit; it does not promote provisional matches or international experiments to Moroccan validation.
 
@@ -106,7 +106,7 @@ This section supersedes older status snapshots above when they conflict with cur
 
 - **Met:** binôme, CRISP-DM documentation, heterogeneous real-data pipeline, structured dataset, three matching approaches, grouped/chronological validation code, metrics and interpretation, report, presentation file, deployed web application and geospatial map.
 - **Not met:** the subject's **500–1,000 validated multi-retailer products**. The defensible core ceiling remains **275 identities**: 120 retained declarations plus 155 unresolved review pairs. Do not count listings, exact-key proposals or assistant proposals as confirmed products.
-- **Not met:** the Moroccan target **price drop of at least 10% within 15 days**. `data/processed/training_run14_v2_14/report.json` records `supported_15_day_labels: 0` and price status `insufficient_data`. The Prévisions model is an international historical replay, not a Moroccan forecast.
+- **Met (instructor clarification reported by the team, 2026-12-21 — data need not be Morocco-only):** the **price drop of at least 10% within 15 days** modelling requirement is fulfilled by the international 15-day experiment (`data/processed/external15/report.json`: 45,054 observations, 60 products, 6 countries, chronological holdout comparing Dummy, Logistic Regression, HistGradientBoosting and Random Forest with justified metrics and interpretation). The Moroccan-only forecast remains unvalidated: `data/processed/training_run14_v2_14/report.json` still records `supported_15_day_labels: 0` and price status `insufficient_data`, and the app presents no Moroccan-specific 15-day prediction.
 - **Partial:** matching model evidence. TF-IDF, Logistic Regression and HistGradientBoosting are implemented and compared. The strict `paires_confirmees.csv` gate now writes an honest blocked report instead of a traceback; the current run is blocked by contradictory finish evidence in group `CAN-hpr5718enmx`. A separate merged intake evaluates, but contains assisted negatives and is not independent gold. `reference_equal` remains a dominant construction shortcut; no labels were changed or promoted.
 - **Partial:** map requirement. Store locations and online-offer context are shown, but branch-level price and stock are not verified and must not be claimed.
 - **Unverified:** 15-minute presentation timing and the team's Teams submission receipt.
@@ -120,7 +120,7 @@ This section supersedes older status snapshots above when they conflict with cur
 - `scripts/evaluate_matching.py` now emits a `status: blocked` report with the rejected annotation reason and no artifacts when a supplied gold CSV fails the shared confirmation gate; it never silently filters or promotes invalid rows.
 - Electroplanet and Marjane remain HTTP 403/Cloudflare blocked despite user-reported permission; no bypass is attempted. An authorized API, feed, allowlisted bot/IP or retailer export is required.
 
-Before submission, present the project as a deployed, tested capstone prototype with explicit unmet data and Moroccan-forecast requirements. Never claim full compliance from listing counts, provisional groups, international replay metrics or a successful collection workflow alone.
+Before submission, present the project as a deployed, tested capstone prototype. Under the instructor's clarified data scope (reported by the team on 2026-12-21: data need not be Morocco-only), the 15-day ≥10% prediction requirement is met by the international experiment; do not present that experiment as a Moroccan-specific forecast (Moroccan 15-day labels remain 0). The **500–1,000 validated multi-retailer product** target remains unmet; never claim full compliance from listing counts, provisional groups or a successful collection workflow alone.
 
 ## Session Context — December 11, 2026
 
