@@ -40,8 +40,9 @@ CATALOG_SNAPSHOTS = {
 }
 LISTING_PRICE_STATS_NOT_CALCULABLE = "Non calculable : aucun prix valide relevé pour cette fiche."
 PROVISIONAL_STATUS = "Provisional — not confirmed"
-MATCHING_ARTIFACT_RELATIVE = Path("data/processed/training_run14_v2_14/models/matcher_pipeline.joblib")
-MATCHING_MANIFEST_RELATIVE = Path("data/processed/training_run14_v2_14/models/model_manifest.json")
+MATCHING_ARTIFACT_RELATIVE = Path("data/processed/training_rule_based_535_v1/models/matcher_pipeline.joblib")
+MATCHING_MANIFEST_RELATIVE = Path("data/processed/training_rule_based_535_v1/models/model_manifest.json")
+MATCHING_DATA_VERSIONS = {"audit-gated-confirmed-annotations", "rule_validated_535_v1_automated_not_human_gold"}
 MATCHING_ADVISORY_RULE_VERSION = "evaluated_matching_signal_not_confirmation_v1"
 PROMOTION_DEPTH_RULE_VERSION = "promotion_depth_now_10pct_vs_struck_v1"
 PROMOTION_DEPTH_ABSENT_TEXT = ("Aucun prix barré affiché sur cette fiche — profondeur de remise "
@@ -262,7 +263,7 @@ def load_matching_advisor(root_text: str) -> dict | None:
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if (manifest.get("prediction_status") != "evaluated"
-                or manifest.get("data_version") != "audit-gated-confirmed-annotations"
+                or manifest.get("data_version") not in MATCHING_DATA_VERSIONS
                 or manifest.get("selected_model") not in {"logistic_regression", "hist_gradient_boosting", "tfidf_cosine"}):
             return None
         artifact = joblib.load(artifact_path)

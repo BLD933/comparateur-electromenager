@@ -745,31 +745,61 @@ def show_history(selected, snapshot: str | None = None):
 
 
 def show_matching_study(path):
-    st.subheader("Étude d’appariement · run14 v2", anchor=False)
+    st.subheader("Étude d’appariement · 535 produits validés par règle", anchor=False)
     try:
         report = json.loads(path.read_text(encoding="utf-8"))
-        study = report["matching_evaluation"]
-        if study["status"] != "evaluated":
-            raise ValueError
+        legacy = "matching_evaluation" in report
+        if legacy:
+            study = report["matching_evaluation"]
+            if study["status"] != "evaluated":
+                raise ValueError
+            models = study["models"]
+            pairs = study["counts"]["pairs"]
+            groups = len(report["confirmation_intake"]["groups"])
+            labels = report["price"]["supported_15_day_labels"]
+            summary_line = (f"{pairs} paires · {groups} groupes déclarés · "
+                            f"{labels} résultats de prix à 15 jours exploitables.")
+            caption = ("Étude hors catalogue run13. Validation croisée par famille de produits, puis test sur des "
+                       "familles à part. Le F1 équilibre les faux rapprochements et les correspondances manquées.")
+            warning = ("Les déclarations incluent des revues assistées. Une référence identique peut suffire à "
+                       "séparer les classes de cet échantillon. Un F1 parfait ne garantit pas la détection des "
+                       "variantes en magasin.")
+        else:
+            if report.get("status") != "evaluated":
+                raise ValueError
+            study = report
+            models = study["models"]
+            pairs = study["counts"]["pairs"]
+            dataset = study.get("dataset") or {}
+            products = dataset.get("products_used", dataset.get("validated_products", "?"))
+            summary_line = (f"{pairs} paires · {products} produits validés par règle · "
+                            f"{len(models)} approches comparées · ancien modèle évalué sur le même test.")
+            caption = ("Validation croisée par famille de produits, puis test sur des familles à part. "
+                       "Les étiquettes sont issues de la validation automatique par règle, pas d’une confirmation "
+                       "humaine indépendante.")
+            warning = ("Une référence identique peut suffire à séparer les classes de cet échantillon. "
+                       "Les scores sont des diagnostics comparatifs et ne garantissent pas la détection des "
+                       "variantes en magasin.")
         rows = []
-        for name, model in study["models"].items():
+        for name, model in models.items():
             folds = [r["metrics"]["f1"] for r in model["cv"]]
             held = model["test"]["metrics"]
             rows.append({"Méthode": name, "Plis": len(folds), "F1 moyen": score(sum(folds) / len(folds)),
                          "F1 test": score(held["f1"]), "Précision test": score(held["precision"]),
                          "Rappel test": score(held["recall"])})
-        groups = len(report["confirmation_intake"]["groups"])
-        pairs = study["counts"]["pairs"]
-        labels = report["price"]["supported_15_day_labels"]
+        if not legacy:
+            old = study.get("old_model_test_on_new_split")
+            if old:
+                rows.append({"Méthode": "Ancien modèle (test identique)", "Plis": "—", "F1 moyen": "—",
+                             "F1 test": score(old.get("f1")), "Précision test": score(old.get("precision")),
+                             "Rappel test": score(old.get("recall"))})
     except (OSError, ValueError, TypeError, AttributeError, KeyError, ZeroDivisionError):
         st.info("Étude non disponible.")
         return
-    st.write(f"{pairs} paires · {groups} groupes déclarés · {labels} résultats de prix à 15 jours exploitables.")
-    st.caption("Étude hors catalogue run13. Validation croisée par famille de produits, puis test sur des familles "
-               "à part. Le F1 équilibre les faux rapprochements et les correspondances manquées.")
+    st.write(summary_line)
+    st.caption(caption)
     st.table(rows)
-    st.warning("Les déclarations incluent des revues assistées. Une référence identique peut suffire à séparer "
-               "les classes de cet échantillon. Un F1 parfait ne garantit pas la détection des variantes en magasin.")
+    st.warning(warning)
 
 
 def show_methodology(catalog: dict | None) -> None:
@@ -830,7 +860,7 @@ def show_methodology(catalog: dict | None) -> None:
     if catalog is not None:
         with st.expander("Audit des groupes et qualité des fiches"):
             show_review_audit(ROOT, catalog)
-    show_matching_study(processed / "training_run14_v2_14/report.json")
+    show_matching_study(processed / "training_rule_based_535_v1/report.json")
     st.divider()
     st.header("Évaluation internationale", anchor=False)
     show_evaluation(processed / "external15/report.json")
