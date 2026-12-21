@@ -299,9 +299,15 @@
     display:inline-grid; place-items:center; flex:0 0 26px; width:26px; height:26px;
     border-radius:50%; background:#eaf1ff; color:#1745B6; font-size:13px; font-weight:700;
 }
-[data-testid="stMainBlockContainer"] .st-key-project_path h3 {padding:2px 0 0; font-size:15px; line-height:1.3}
-.st-key-project_path p {color:var(--muted); font-size:13px; line-height:1.45; margin:0}
-[data-testid="stMainBlockContainer"] .st-key-project_path button {min-height:40px; margin-top:auto}
+[data-testid="stMainBlockContainer"] .st-key-project_path h3 {
+    padding:0; font-size:15.5px; line-height:1.3; margin:0; min-height:41px;
+    display:flex; align-items:flex-start;
+}
+.st-key-project_path p {color:var(--muted); font-size:13.5px; line-height:1.5; margin:0}
+.st-key-project_path button p {color:inherit; font-size:14px; font-weight:600}
+[data-testid="stMainBlockContainer"] .st-key-project_path [class*="st-key-project_step_action_"] {margin-top:auto}
+[data-testid="stMainBlockContainer"] .st-key-project_path button {min-height:42px; border-radius:10px}
+[data-testid="stMainBlockContainer"] [class*="st-key-project_step_"]:hover {border-color:#c9d6ef; box-shadow:0 8px 24px #10234b12}
 [data-testid="stMainBlockContainer"] [class*="st-key-drop_"]:not([class*="st-key-drop_open"]) {
     display:grid; grid-template-columns:minmax(0,1fr) 132px; align-items:center;
     gap:12px; border-bottom:1px solid var(--rule); padding-bottom:12px;
