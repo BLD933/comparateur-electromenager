@@ -24,7 +24,7 @@ from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from appliance_compare.collection import gate_error, load_sources, utc_now
-from appliance_compare.preparation import prepare_listing
+from appliance_compare.preparation import CORE_CATEGORIES, EXPANDED_CATEGORIES, prepare_listing
 from appliance_compare.refresh import HEADERS, parse_primary_offer
 
 PARSER_VERSION = "seed_primary_offer_v1"
@@ -109,17 +109,18 @@ def parse_seed_product(html, url):
 
 
 def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_per_retailer=150,
-                  allowed_categories=None):
+                  allowed_categories=None, expanded=False):
     if not base_db.is_file():
         raise FileNotFoundError(base_db)
     if output_db.exists() or output_db.resolve() == base_db.resolve():
         raise ValueError("choose a NEW output database; source and existing stages are never overwritten")
     if max_per_retailer < 1:
         raise ValueError("max_per_retailer must be positive")
+    scope_categories = frozenset(EXPANDED_CATEGORIES if expanded else CORE_CATEGORIES)
     if allowed_categories is not None:
         allowed_categories = frozenset(allowed_categories)
-        if not allowed_categories or allowed_categories - {"refrigerator", "dishwasher", "oven", "washing_machine"}:
-            raise ValueError("choose a nonempty subset of refrigerator,dishwasher,oven,washing_machine")
+        if not allowed_categories or allowed_categories - scope_categories:
+            raise ValueError("choose a nonempty subset of the configured scope categories")
     source_map = {source["retailer_id"]: source for source in sources}
     with sqlite3.connect(base_db.resolve().as_uri() + "?mode=ro", uri=True) as db:
         existing = {identity(row[0]) for row in db.execute("SELECT product_url FROM listings")}
@@ -198,7 +199,7 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
                         outcomes.append(outcome)
                         continue
                     product = parse_seed_product(response.content, target)
-                    scoped = prepare_listing(dict(listing_id="seed", source_type="retailer", **product))
+                    scoped = prepare_listing(dict(listing_id="seed", source_type="retailer", **product), expanded=expanded)
                     if scoped["scope_status"] != "in_scope":
                         outcome.update(status="scope_excluded", scope_reason=scoped["scope_reason"], raw_title=product["raw_title"])
                         outcomes.append(outcome)
@@ -240,7 +241,7 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
     report = dict(started_at_utc=started, finished_at_utc=utc_now(), source_db=str(base_db),
                   output_db=str(output_db), canonical_assignments_created=0, historical_outcomes_created=0,
                   allowed_categories=sorted(allowed_categories) if allowed_categories is not None else None,
-                  rejected_seeds=rejected, retailers=reports)
+                  expanded_scope=bool(expanded), rejected_seeds=rejected, retailers=reports)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
@@ -255,15 +256,17 @@ def main(argv=None):
     parser.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
     parser.add_argument("--report", type=Path, default=Path("data/processed/discovery/collection_report.json"))
     parser.add_argument("--max-per-retailer", type=int, default=150)
-    parser.add_argument("--categories", nargs="+", choices=("refrigerator", "dishwasher", "oven", "washing_machine"),
+    parser.add_argument("--categories", nargs="+", choices=EXPANDED_CATEGORIES,
                         help="restrict parsed product categories; seed category hints never override product evidence")
+    parser.add_argument("--expanded", action="store_true",
+                        help="allow all supported électroménager categories from EXPANDED_CATEGORIES")
     args = parser.parse_args(argv)
     seeds = []
     for path in args.seeds:
         with path.open(encoding="utf-8", newline="") as file:
             seeds.extend(csv.DictReader(file))
     report = collect_seeds(args.db, args.output_db, seeds, load_sources(args.config), args.raw_dir,
-                           args.report, args.max_per_retailer, args.categories)
+                           args.report, args.max_per_retailer, args.categories, expanded=args.expanded)
     print(args.report)
     accepted = sum(row["counts"].get("accepted", 0) for row in report["retailers"])
     return 0 if accepted and all(row["status"] == "success" for row in report["retailers"]) else 2

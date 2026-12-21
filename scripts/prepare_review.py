@@ -75,7 +75,7 @@ def apply_scope_decisions(prepared: list[dict], decisions_path: Path | None, *, 
 
 
 def export_review(db_path: Path, output_dir: Path, top_k: int = 5,
-                  scope_decisions: Path | None = None) -> dict:
+                  scope_decisions: Path | None = None, expanded: bool = False) -> dict:
     """Read one snapshot; refuse to overwrite any human review work."""
     if not db_path.is_file():
         raise FileNotFoundError(f"catalog not found: {db_path}")
@@ -105,14 +105,15 @@ def export_review(db_path: Path, output_dir: Path, top_k: int = 5,
         """)]
     if not rows:
         raise ValueError("catalog has no listings; no review files were written")
-    prepared = [prepare_listing(row) for row in rows]
+    prepared = [prepare_listing(row, expanded=expanded) for row in rows]
     reviewed_exclusions = apply_scope_decisions(prepared, scope_decisions)
     candidates = build_review_candidates(prepared, top_k)
     counts = dict(Counter(row["scope_status"] for row in prepared))
     reasons = dict(sorted(Counter(row["scope_reason"] for row in prepared).items()))
     buckets = dict(sorted(Counter(row["review_bucket"] for row in candidates).items()))
     summary = {
-        "rule_version": RULE_VERSION,
+        "rule_version": "matching_review_expanded_v1" if expanded else RULE_VERSION,
+        "expanded_scope": bool(expanded),
         "input_rows_sha256": sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest(),
         "raw_listings": len(rows), "scope_counts": counts, "scope_reasons": reasons,
         "in_scope_by_retailer": dict(sorted(Counter(row["retailer_id"] for row in prepared if row["scope_status"] == "in_scope").items())),
@@ -155,9 +156,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, default=Path("data/processed/matching_review"))
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--scope-decisions", type=Path, default=Path("data/processed/matching_review/scope_decisions.csv"))
+    parser.add_argument("--expanded", action="store_true",
+                        help="use the expanded électroménager category set")
     args = parser.parse_args(argv)
     decisions = args.scope_decisions if args.scope_decisions.is_file() else None
-    print(json.dumps(export_review(args.db, args.output_dir, args.top_k, decisions), ensure_ascii=False, indent=2))
+    print(json.dumps(export_review(args.db, args.output_dir, args.top_k, decisions, expanded=args.expanded), ensure_ascii=False, indent=2))
     return 0
 
 
