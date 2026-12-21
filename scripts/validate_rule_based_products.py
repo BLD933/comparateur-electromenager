@@ -124,7 +124,7 @@ def load_catalog(spec: dict, project_root: Path, evidence_cache: dict[str, dict]
             if row.get("scope_status") != "in_scope":
                 continue
             listing_id = row["listing_id"]
-            raw_path = latest_raw.get(listing_id, "")
+            raw_path = (row.get("raw_path") or "").strip() or latest_raw.get(listing_id, "")
             evidence = verify_raw_evidence(project_root, raw_path, evidence_cache)
             try:
                 price = int(row.get(price_col) or 0)
