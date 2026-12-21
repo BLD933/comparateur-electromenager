@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T07:44:57Z",
+  "generated_at_utc": "2026-12-21T08:33:07Z",
   "expected_file": "data/processed/refresh_runs/panel_daily_expected.json",
   "source_report_dir": "data/processed/refresh_runs/panel_daily_sources",
   "retailers": {
@@ -9,7 +9,7 @@
       "report_present": true,
       "request_status": "partial",
       "successful_parses": 7,
-      "successful_today_listings": 8,
+      "successful_today_listings": 7,
       "error": "https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html: HTTPError: 404 Client Error: Not Found for url: https://electrobousfiha.com/accueil/20434-casque-logitech-h340-pour-pc-avec-microphone.html; https://electrobousfiha.com/2-portes/3513-refrigerateur-beko-2-portes-223l-defrost-gris.html: ValueError: no unambiguous primary product offer; https://electrobousfiha.com/accueil/20392-tefal-poele-inox-20cm.html: ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
       "ok": true
     },
