@@ -135,6 +135,40 @@ class SeedCollectionTests(unittest.TestCase):
                               [source(selected=False)], root / "raw", root / "report.json")
             self.assertFalse(stage.exists())
 
+    def test_staging_registers_a_configured_retailer_missing_from_base(self):
+        class Response:
+            status_code, headers, content = 200, {}, page("https://newshop.example/products/washer")
+
+            def raise_for_status(self):
+                pass
+
+        class Session:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def get(self, url, **kwargs):
+                self.asserted_url = url
+                return Response()
+
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            base, stage = root / "base.sqlite", root / "stage.sqlite"
+            initialize_database(base)
+            new_source = source("newshop")
+            with patch("scripts.collect_seed_urls.requests.Session", Session):
+                report = collect_seeds(
+                    base, stage,
+                    [dict(retailer_id="newshop", target_url="https://newshop.example/products/washer")],
+                    [new_source], root / "raw", root / "report.json",
+                )
+            self.assertEqual(report["retailers"][0]["counts"], {"accepted": 1})
+            with sqlite3.connect(stage) as db:
+                self.assertEqual(db.execute("SELECT name FROM retailers WHERE retailer_id='newshop'").fetchone(), ("newshop",))
+                self.assertEqual(db.execute("SELECT retailer_id FROM listings").fetchone(), ("newshop",))
+
     def test_access_blocks_redirects_and_scope_rejections_preserve_evidence(self):
         cases = ((403, "", 2), (429, "", 2), (302, "https://other.example/products/a", 1), (200, "", 1))
         for status, redirect, seed_count in cases:

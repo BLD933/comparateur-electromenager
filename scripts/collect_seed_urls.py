@@ -147,6 +147,13 @@ def collect_seeds(base_db, output_db, seeds, sources, raw_dir, report_path, max_
     output_db.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(base_db.resolve().as_uri() + "?mode=ro", uri=True) as original, sqlite3.connect(output_db) as staged:
         original.backup(staged)
+        for retailer in sorted(grouped):
+            source = source_map[retailer]
+            staged.execute(
+                "INSERT OR IGNORE INTO retailers (retailer_id,name,source_url,source_type,access_checked_at) VALUES (?,?,?,?,?)",
+                (retailer, source["name"], source["source_url"], source["source_type"], source.get("access_checked_at")),
+            )
+        staged.commit()
     started, run_id = utc_now(), uuid4().hex
 
     def collect_retailer(retailer):
