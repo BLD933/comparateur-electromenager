@@ -413,8 +413,7 @@ def show_home(catalog: dict) -> None:
                         f'<span class="project-step-number">{index}</span>'
                         f'<h3>{escape(title)}</h3></div>'
                         f'<p>{escape(description)}</p>')
-                st.button(action, key=f"project_step_action_{index}", on_click=callback, args=args,
-                          use_container_width=True, type="primary" if index == 1 else "secondary")
+                st.button(action, key=f"project_step_action_{index}", on_click=callback, args=args)
     st.header("Enseignes comparées", anchor=False)
     st.write(" · ".join(sorted({retailer_label(r["retailer_id"]) for r in available})))
 
