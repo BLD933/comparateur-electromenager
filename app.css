@@ -278,8 +278,8 @@
 }
 .st-key-hero h1 span {color:#ffda87}
 [data-testid="stMainBlockContainer"] .st-key-project_path {
-    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 40px;
-    margin:4px 0 34px; padding:18px 0 0; border-top:1px solid var(--rule);
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 40px;
+    margin:4px 0 34px; padding:18px 0 0; border-top:1px solid var(--rule); align-content:start;
 }
 [data-testid="stMainBlockContainer"] .st-key-project_path > :is([data-testid="stHeading"], [data-testid="stCaptionContainer"],
 [data-testid="stElementContainer"]:has([data-testid="stHeading"]),
@@ -382,6 +382,14 @@
 [data-testid="stMainBlockContainer"] :is(h1,h2,h3) {
     font-weight:700; color:var(--ink); letter-spacing:-.035em; line-height:1.18; padding:12px 0 0;
 }
+/* Streamlit pulls headings up with margin-bottom:-1rem on the markdown wrapper, so the
+   heading box overflows its own container and the next line starts too high. */
+[data-testid="stMainBlockContainer"] [data-testid="stHeading"] [data-testid="stMarkdownContainer"] {
+    margin-top:0; margin-bottom:0;
+}
+[data-testid="stMainBlockContainer"] [data-testid="stHeading"] {padding-bottom:2px}
+[data-testid="stMainBlockContainer"] [data-testid="stCaptionContainer"] {margin-top:0; margin-bottom:0}
+[data-testid="stMainBlockContainer"] [data-testid="stMarkdown"] > [data-testid="stMarkdownContainer"] {margin-top:0; margin-bottom:0}
 [data-testid="stMainBlockContainer"] h1 {font-size:clamp(30px,3.2vw,38px)}
 [data-testid="stMainBlockContainer"] h2 {font-size:21px}
 [data-testid="stMainBlockContainer"] h3 {font-size:18px}
@@ -784,7 +792,7 @@
 .hero-preview .hero-card-top {
     display:flex; justify-content:space-between; gap:8px; padding-bottom:9px;
     margin-bottom:10px; border-bottom:1px solid var(--rule);
-    color:var(--muted); font-size:11.5px; font-weight:600;
+    color:var(--muted); font-size:12px; font-weight:600;
 }
 .hero-preview .model {gap:12px; margin-bottom:10px; align-items:center}
 .hero-preview .picture {padding:5px; border-radius:10px}
@@ -806,7 +814,7 @@
 .hero-offer-price strong {font-size:20px; font-weight:750; letter-spacing:-.03em; color:var(--ink); white-space:nowrap}
 .hero-offer-price strong.good {color:var(--green)}
 .hero-best {
-    font-size:11px; font-weight:700; color:var(--green); background:#e6f6ef;
+    font-size:12px; font-weight:700; color:var(--green); background:#e6f6ef;
     border-radius:5px; padding:1px 6px; white-space:nowrap;
 }
 [data-testid="stMainBlockContainer"] .st-key-hero_preview button[kind] {
@@ -896,7 +904,7 @@
     [data-testid="stMainBlockContainer"] .st-key-hero h1 {font-size:clamp(28px,7vw,36px)}
     [data-testid="stMainBlockContainer"] .st-key-hero h1 + p {font-size:15.5px; margin:8px 0 12px}
     [data-testid="stMainBlockContainer"] .st-key-hero_preview {padding:16px}
-    .hero-preview .hero-card-top {font-size:11px}
+    .hero-preview .hero-card-top {font-size:12px}
 }
 @media(max-width:640px) {
     [data-testid="stMainBlockContainer"] .st-key-showcase {padding:22px 16px 18px; border-radius:16px; margin-bottom:18px}
