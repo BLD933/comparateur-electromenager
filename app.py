@@ -785,7 +785,7 @@ def show_matching_study(path):
         for name, model in models.items():
             folds = [r["metrics"]["f1"] for r in model["cv"]]
             held = model["test"]["metrics"]
-            rows.append({"Méthode": name, "Plis": len(folds), "F1 moyen": score(sum(folds) / len(folds)),
+            rows.append({"Méthode": name, "Plis": str(len(folds)), "F1 moyen": score(sum(folds) / len(folds)),
                          "F1 test": score(held["f1"]), "Précision test": score(held["precision"]),
                          "Rappel test": score(held["recall"])})
         if not legacy:
@@ -827,10 +827,22 @@ def show_methodology(catalog: dict | None) -> None:
     st.write("Les pages collectées sont contrôlées avant admission. Même marque, catégorie et référence complète "
              "ne forment qu’un groupe provisoire. Une déclaration humaine ne certifie pas l’identité du réviseur. "
              "Les propositions automatiques ne valident aucun produit.")
+    rule_summary_path = (ROOT / "data/processed/second_retailer_acquisition_20261221/rule_validation/"
+                         "rule_validated_products_v4_integrated/rule_validated_summary.json")
+    try:
+        rule_products = json.loads(rule_summary_path.read_text(encoding="utf-8"))["counts"]["rule_validated_products"]
+        if type(rule_products) is not int or rule_products < 0:
+            raise ValueError
+    except (OSError, ValueError, TypeError, KeyError):
+        rule_products = None
+    volume_status = (f"Objectif de volume : {rule_products} produits validés par règles, selon la clarification "
+                     "de l’enseignant rapportée par l’équipe. Ce résultat n’est pas une confirmation humaine indépendante."
+                     if rule_products is not None else
+                     "Objectif de volume : validation par règles non disponible dans cette instance; "
+                     "ne pas conclure que le seuil n’est pas atteint.")
     st.write("Les relevés datés permettent de rechercher une baisse d’au moins 10 % dans les 15 jours suivants. "
              "Une fenêtre incomplète ne prouve pas l’absence de baisse. Historique marocain insuffisant : "
-             "aucun résultat connu à 15 jours. Objectif non atteint : 500 à 1 000 produits multi-enseignes "
-             "validés indépendamment.")
+             "aucun résultat connu à 15 jours. " + volume_status)
     st.caption("Disponibilité au moment du contrôle uniquement. Livraison, coupons et taxes à vérifier. "
                "Lecture seule ; droits de publication non établis.")
     st.subheader("Échantillon historique de chevauchement", anchor=False)
