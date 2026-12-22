@@ -164,7 +164,7 @@ access_status = "blocked_http_403"
 retention_status = "user_reported_granted"
 selected = false
 access_evidence_url = "https://www.electroplanet.ma/conditions-generales-d-utilisation.html"
-notes = "User reports collection and retention permission on 2026-12-18; written authorization not independently reviewed. Authorized access recheck of robots.txt returned HTTP 403 Cloudflare challenge on 2026-12-18. Collection remains paused pending accessible authorized endpoint; no bypass attempted."
+notes = "User reports collection and retention permission on 2026-12-18. Collection remains paused: robots.txt/product pages return HTTP 403 Cloudflare challenge to requests; browser-collected evidence stored in data/processed/electroplanet_marjane.sqlite pending raw snapshots. No bypass attempted."
 
 [sources.jumia]
 retailer_id = "jumia"
@@ -192,7 +192,7 @@ access_status = "blocked_http_403"
 retention_status = "user_reported_granted"
 selected = false
 access_evidence_url = "https://www.marjane.ma/robots.txt"
-notes = "User reports collection and retention permission on 2026-12-18; written authorization not independently reviewed. Authorized access recheck of robots.txt returned HTTP 403 Cloudflare challenge on 2026-12-18. Collection remains paused pending accessible authorized endpoint; no bypass attempted."
+notes = "User reports collection and retention permission on 2026-12-18. Collection remains paused: robots.txt/product pages return HTTP 403 Cloudflare challenge to requests; browser-collected evidence stored in data/processed/electroplanet_marjane.sqlite pending raw snapshots. No bypass attempted. Marjane sells petit electromenager online only (no gros appliances)."
 
 [sources.cosmos_electro]
 retailer_id = "cosmos_electro"

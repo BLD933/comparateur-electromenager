@@ -37,9 +37,9 @@ BASE_FILES = (
     'data/processed/matching_review_needed_20261211/confirmed_annotations_merged_run14_v2.csv',
     'data/processed/matching_evaluation_overlap/report.json',
     'data/processed/exact_key_audit_overlap/priced_evidence_review/human_review.csv',
-    'data/processed/training_run14_v2_14/models/matcher_pipeline.joblib',
-    'data/processed/training_run14_v2_14/models/model_manifest.json',
-    'data/processed/training_run14_v2_14/report.json',
+    'data/processed/training_rule_based_535_v1/models/matcher_pipeline.joblib',
+    'data/processed/training_rule_based_535_v1/models/model_manifest.json',
+    'data/processed/training_rule_based_535_v1/report.json',
     'data/processed/external15/panel.csv', 'data/processed/external15/replay.csv',
     'data/processed/external15/report.json', 'data/processed/external15/policy_backtest.json',
 )
