@@ -191,7 +191,7 @@ def show_filters(catalog):
             low, high = filters["bounds"] or (None, None)
             for col, key, label, value in ((left, "min_dh", "Prix minimum", low), (right, "max_dh", "Prix maximum", high)):
                 st.session_state[key] = value
-                col.number_input(label + " (DH)", min_value=0.0, step=1.0, format="%.2f",
+                col.number_input(label + " (MAD)", min_value=0.0, step=1.0, format="%.2f",
                                  placeholder="Sans limite", key=key, on_change=change_filter, args=("bounds",))
         if filters != DEFAULTS:
             with st.container(key="chips"):
@@ -223,7 +223,7 @@ def remove_filter(name):
 def filter_label(name, value):
     if name == "bounds":
         low, high = value
-        return " · ".join(f"{prefix} {v:g} DH" for prefix, v in (("Min.", low), ("Max.", high)) if v is not None)
+        return " · ".join(f"{prefix} {v:g} MAD" for prefix, v in (("Min.", low), ("Max.", high)) if v is not None)
     if name == "min_retailers":
         return f"{value} enseignes ou plus"
     if name == "available_only":
@@ -408,10 +408,10 @@ def show_home(catalog: dict) -> None:
         show_cards(picks[:3], "discover", catalog)
     st.header("Par budget", anchor=False)
     with st.container(key="budgets"):
-        for index, (label, bounds) in enumerate([("Moins de 2 000 DH", (None, 1999.99)),
-                                                ("2 000 à 4 000 DH", (2000., 4000.)),
-                                                ("4 000 à 7 000 DH", (4000.01, 7000.)),
-                                                ("Plus de 7 000 DH", (7000.01, None))]):
+        for index, (label, bounds) in enumerate([("Moins de 2 000 MAD", (None, 1999.99)),
+                                                ("2 000 à 4 000 MAD", (2000., 4000.)),
+                                                ("4 000 à 7 000 MAD", (4000.01, 7000.)),
+                                                ("Plus de 7 000 MAD", (7000.01, None))]):
             st.button(label, key=f"budget_{index}", on_click=start_search, kwargs={"bounds": bounds},
                       use_container_width=True)
     with st.container(key="project_path"):
@@ -757,7 +757,7 @@ def show_history(selected, snapshot: str | None = None):
         series = pd.Series(dict(points))
         series.index = pd.to_datetime(series.index)
         fig = go.Figure()
-        add_prices(fig, series.asfreq("D"), "DH")
+        add_prices(fig, series.asfreq("D"), "MAD")
         if (max(days) - min(days)).days < 6:
             fig.update_xaxes(dtick=86400000)
         draw(fig)

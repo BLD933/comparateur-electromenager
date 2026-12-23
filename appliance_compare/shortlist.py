@@ -314,7 +314,7 @@ def _recommend(rows):
         choice = st.radio("Votre priorité", priorities, horizontal=True)
     budget, minimum = None, 0
     if choice == _CUSTOM:
-        maximum = st.number_input("Budget maximal (DH)", min_value=0.0, value=None, step=100.0,
+        maximum = st.number_input("Budget maximal (MAD)", min_value=0.0, value=None, step=100.0,
                                   placeholder="Sans limite")
         budget = round(maximum * 100) if maximum is not None else None
         if unit:

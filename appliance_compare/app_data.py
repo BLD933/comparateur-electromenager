@@ -651,7 +651,8 @@ def format_price(cents: int | None, currency: str = "MAD") -> str:
     amount = f"{whole:,}".replace(",", " ")
     if fraction:
         amount += f",{fraction:02d}"
-    return f"{amount} {'DH' if currency == 'MAD' else currency}"
+    display_currency = "MAD" if currency in ("MAD", "DH") else currency
+    return f"{amount} {display_currency}"
 
 
 def capacity_label(row: dict) -> str:
