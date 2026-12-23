@@ -2,6 +2,8 @@
 
 **URL Streamlit Community Cloud :** https://comparateur-electromenager-jagerwbzvziutucregdalv.streamlit.app/ (branche `main`, fichier `app.py`). Accès public, catalogue, prévisions, carte et parcours d'accueil vérifiés dans un navigateur le 20 décembre 2026 après réveil de l'application.
 
+**Prévisions :** les prix internationaux sont affichés en MAD aux taux fixes du 7 février 2025 (Frankfurter : [EUR](https://api.frankfurter.dev/v2/rate/EUR/MAD?date=2025-02-07), [GBP](https://api.frankfurter.dev/v2/rate/GBP/MAD?date=2025-02-07), [USD](https://api.frankfurter.dev/v2/rate/USD/MAD?date=2025-02-07)). Le modèle et le verdict de baisse de 10 % utilisent les prix d’origine. La conversion ne constitue pas une prévision pour le marché marocain.
+
 Projet de fin de module **Data Science — 2ᵉ année GIS, EHTP**.
 
 **Équipe :** Mohammed Bouloud et Maryam EL HAJJY.

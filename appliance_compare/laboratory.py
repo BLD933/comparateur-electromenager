@@ -28,6 +28,16 @@ LAB_STATE_KEYS = ("round_state", "examples", "lab_share", "lab_url_signature",
                   "lab_deck_seed")
 MAX_REVEALED_DAYS = 14
 
+# Frankfurter rates on the first replay date, scaled by 10,000. A fixed
+# rate keeps exchange-rate movements out of the displayed price history.
+FX_DATE = "2025-02-07"
+MAD_RATE_10000 = {"EUR": 103835, "GBP": 124575, "USD": 100109}
+
+
+def _mad_cents(cents, currency):
+    """Convert positive source cents (scalar or Series), preserving chart gaps."""
+    return (cents * MAD_RATE_10000[currency] + 5000) // 10000
+
 
 @st.cache_data(show_spinner=False, max_entries=2)
 def cached_replay(root, stamps):
@@ -99,7 +109,7 @@ def _explanation(row, window, cutoff, answer):
     who = " et ".join(errors) if errors else "aucune"
     return (
         f"{OUTCOMES[alert, event]}. Minimum réel le {french_date(future.idxmin())} : "
-        f"**{format_price(low, row.currency)}** ({percent(low / price - 1, signed=True)}). "
+        f"**{format_price(_mad_cents(low, row.currency))}** ({percent(low / price - 1, signed=True)}). "
         f"Objectif atteint : {'oui' if event else 'non'}. "
         f"Modèle : probabilité {percent(row.probability)} vs seuil {percent(cutoff, 2)} "
         f"({'alerte' if alert else 'pas d’alerte'}). "
@@ -252,7 +262,7 @@ def verdict(row, future, alert, answer):
     event = low * 10 <= int(row.price_cents) * 9
     st.header(OUTCOMES[alert, event], anchor=False)
     change = percent(low / row.price_cents - 1, signed=True)
-    st.write(f"Minimum le {french_date(future.idxmin())} : **{format_price(low, row.currency)}** ({change}).")
+    st.write(f"Minimum le {french_date(future.idxmin())} : **{format_price(_mad_cents(low, row.currency))}** ({change}).")
     st.write("Objectif atteint." if event else "Objectif non atteint.")
     for label, decision in [("Votre réponse", answer), ("Modèle", alert)]:
         if decision is not None:
@@ -264,15 +274,15 @@ def verdict(row, future, alert, answer):
 
 def play_round(row, window, cutoff, challenge, current, deck_info=None):
     price = int(row.price_cents)
-    target = price * 9 // 10
+    target_mad = _mad_cents(price * 9 // 10, row.currency)
     alert = bool(row.probability >= cutoff)
     answer, revealed = current["answer"], current["revealed"]
     plot, summary = st.columns([2.2, 1])
     with plot:
         baseline, goal = st.columns(2)
-        baseline.metric("Prix de départ", format_price(price, row.currency))
-        goal.metric("Prix cible", format_price(target, row.currency))
-        replay_chart(window, target, row.currency, revealed,
+        baseline.metric("Prix de départ", format_price(_mad_cents(price, row.currency)))
+        goal.metric("Prix cible", format_price(target_mad))
+        replay_chart(_mad_cents(window, row.currency), target_mad, "MAD", revealed,
                      0 if revealed else clamp_reveal_days(current.get("revealed_days", 0)))
         st.caption("Pointillés : objectif de baisse de 10 %. Trait vertical : date de prévision. "
                    "Zone bleue : les 15 jours suivants. "
@@ -427,7 +437,7 @@ def show_replay(root: Path) -> None:
             st.info(DEMO_ERROR)
             return
         choice, when = case[:3], pd.Timestamp(case[3])
-        st.caption(f"Manche {idx + 1} sur 5 : {COUNTRIES.get(choice[0], choice[0])} · {row['name']} · {choice[1]} ({choice[2]}), "
+        st.caption(f"Manche {idx + 1} sur 5 : {COUNTRIES.get(choice[0], choice[0])} · {row['name']} · {choice[1]}, "
                    f"prévision du {french_date(when)}. Cinq produits distincts, ordre aléatoire.")
     else:
         if not challenge and not live:
@@ -446,7 +456,7 @@ def show_replay(root: Path) -> None:
         if not challenge and not live and subset == "Tous les cas":
             _preselect_from_url(groups)
         choice = product.selectbox("Marché et produit", list(names), key="market_product",
-                                   format_func=lambda k: f"{COUNTRIES.get(k[0], k[0])} · {names[k]} · {k[1]} ({k[2]})",
+                                   format_func=lambda k: f"{COUNTRIES.get(k[0], k[0])} · {names[k]} · {k[1]}",
                                    on_change=reset_round)
         dates = groups.get_group(choice).set_index("day", drop=False).sort_index()
         when = day.selectbox("Date de prévision", dates.index.tolist(), format_func=french_date,
@@ -480,6 +490,9 @@ def show_replay(root: Path) -> None:
         revealed_flags = st.session_state.get("lab_revealed") or [False] * len(deck)
         deck_info = dict(index=idx, total=len(deck),
                          scores=deck_scores(deck, answers, revealed_flags, rows_by_key, cutoff))
+    source = f"https://api.frankfurter.dev/v2/rate/{row.currency}/MAD?date={FX_DATE}"
+    st.caption(f"Prix internationaux convertis en MAD au [taux fixe du {french_date(FX_DATE)}]({source}). "
+               "La prévision concerne le marché sélectionné, pas le Maroc.")
     play_round(row, window, cutoff, challenge, st.session_state.round_state, deck_info)
     if deck_mode and all(st.session_state.get("lab_revealed") or []):
         _show_deck_final(deck, st.session_state.lab_answers, st.session_state.lab_revealed,

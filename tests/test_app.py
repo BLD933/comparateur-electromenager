@@ -487,6 +487,17 @@ show_products(catalog)
         with self.assertRaises(ValueError):
             replay_window(panel, case)
 
+    def test_replay_conversion_preserves_missing_days_and_rounds_half_up(self):
+        import pandas as pd
+        from appliance_compare.laboratory import _mad_cents
+
+        self.assertEqual(_mad_cents(10000, "USD"), 100109)
+        prices = pd.Series([200, None, 10000])
+        converted = _mad_cents(prices, "GBP")
+        self.assertEqual(converted.iloc[0], 2492)
+        self.assertTrue(pd.isna(converted.iloc[1]))
+        self.assertEqual(converted.iloc[2], 124575)
+
     def test_live_replay_ignores_future_and_archived_probability(self):
         from appliance_compare.app_data import score_replay_v5
         root = Path(__file__).resolve().parents[1]
@@ -548,8 +559,12 @@ show_products(catalog)
         app.radio(key="mode").set_value("Testez votre intuition").run()
         product = app.selectbox(key="market_product")
         product.set_value(("France", "3210663388", "EUR")).run()
-        self.assertEqual([m.value for m in app.metric], ["109,75 EUR", "98,77 EUR"])
+        self.assertEqual([m.value for m in app.metric], ["1 139,59 MAD", "1 025,58 MAD"])
         chart = json.loads(app.get("plotly_chart")[0].proto.spec)
+        self.assertEqual(chart["layout"]["yaxis"]["title"]["text"], "MAD")
+        self.assertEqual(chart["layout"]["shapes"][0]["y0"], 1025.58)
+        self.assertEqual(chart["data"][0]["y"][-1], 1139.59)
+        self.assertEqual(chart["data"][0]["text"][-1], "1 139,59 MAD")
         self.assertEqual(len(chart["data"]), 1)
         self.assertEqual(chart["data"][0]["x"][-1][:10], "2025-02-07")
         self.assertNotIn("reveal_next_day", [b.key for b in app.button])
@@ -573,7 +588,7 @@ show_products(catalog)
         self.assertIn("Modèle : correct", [m.value for m in app.success])
         self.assertIn("Votre réponse : incorrect", [m.value for m in app.warning])
         app.selectbox(key="market_product").set_value(("France", "3331997920", "EUR")).run()
-        self.assertEqual([m.value for m in app.metric], ["119,99 EUR", "107,99 EUR"])
+        self.assertEqual([m.value for m in app.metric], ["1 245,92 MAD", "1 121,31 MAD"])
         self.assertFalse(app.success)
         self.assertFalse(any(' : incorrect' in w.value for w in app.warning))
         self.assertNotIn("reveal_next_day", [b.key for b in app.button])
@@ -583,7 +598,9 @@ show_products(catalog)
         app.button(key="reveal").click().run()
         chart = json.loads(app.get("plotly_chart")[0].proto.spec)
         self.assertEqual(chart["data"][1]["x"][-1][:10], "2025-02-22")
-        self.assertTrue(any("95 EUR" in m.value for m in app.markdown))
+        self.assertEqual(min(chart["data"][1]["y"]), 986.43)
+        self.assertEqual(chart["data"][2]["y"], [986.43])
+        self.assertTrue(any("986,43 MAD" in m.value for m in app.markdown))
         self.assertEqual(len(app.success), 2)
 
     @mock.patch.dict(os.environ, {"APPLIANCE_RESEARCH_UI": "1"})
@@ -673,6 +690,9 @@ class AppSurfaceTests(unittest.TestCase):
         app.button(key="project_step_action_4").click().run()
         self.assertEqual(app.radio(key="nav").value, "Prévisions")
         self.assertFalse(app.exception)
+        self.assertTrue(app.metric[0].value.endswith(" MAD"))
+        self.assertTrue(app.metric[1].value.endswith(" MAD"))
+        self.assertTrue(any("Prix internationaux convertis en MAD" in c.value for c in app.caption))
 
     def test_replacement_search_releases_inferred_facets_but_keeps_manual_budget(self):
         from streamlit.testing.v1 import AppTest
