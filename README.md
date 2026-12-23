@@ -50,6 +50,7 @@ L’évaluation devra éviter les fuites liées aux doublons de produits et à l
 - Jeu de données structuré.
 - Application web déployée et documentée.
 - Dépôt GitHub contenant les livrables et le lien de l’application.
+- Présentation éditable : `Soutenance_EHTP_2026.pptx` ; version PDF : `Soutenance_EHTP_2026.pdf`.
 - Soutenance de **15 minutes**.
 
 **Remise : le 18 décembre 2026**, après prolongation de l'enseignant communiquée par Mohammed le 7 décembre (date initiale : avant le 12 décembre). Le chef d’équipe transmet le lien GitHub dans l’espace de conversation Teams à `fadil@ehtp.ac.ma`.
