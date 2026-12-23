@@ -366,6 +366,16 @@ def show_home(catalog: dict) -> None:
             st.caption("Essayez")
             for term in ("SMS46NI20V", "Four Bosch", "تلاجة"):
                 st.button(term, key=f"quick_{term}", on_click=start_search, args=(term,))
+        retailer_count = len({row["retailer_id"] for row in available})
+        category_count = len({row["prepared_category"] for row in available if row["prepared_category"]})
+        available_count = f"{len(available):,}".replace(",", " ")
+        st.html(
+            '<div class="hero-signals">'
+            f'<div class="hero-signal"><strong>{available_count}</strong><span>offres avec prix</span></div>'
+            f'<div class="hero-signal"><strong>{retailer_count}</strong><span>enseignes visibles</span></div>'
+            f'<div class="hero-signal"><strong>{category_count}</strong><span>catégories</span></div>'
+            '</div>'
+        )
     if preview is not None:
         with preview:
             st.html(hero_preview(example))
@@ -415,7 +425,10 @@ def show_home(catalog: dict) -> None:
                         f'<p>{escape(description)}</p>')
                 st.button(action, key=f"project_step_action_{index}", on_click=callback, args=args)
     st.header("Enseignes comparées", anchor=False)
-    st.write(" · ".join(sorted({retailer_label(r["retailer_id"]) for r in available})))
+    retailers = sorted({retailer_label(r["retailer_id"]) for r in available})
+    st.html('<div class="retailer-row">' + ''.join(
+        f'<span class="retailer-chip">{escape(name)}</span>' for name in retailers
+    ) + '</div>')
 
 
 def priced_rows(rows):
@@ -442,6 +455,12 @@ def show_price_card(card, section, catalog):
     specs = [CATEGORY_NAMES.get(category, category), capacity_label(row)]
     prices = priced_rows(card["members"])
     possible = card.get("possible", catalog["provisional_prices"].get(listing_id, [])[:1])
+    confirmed_label = f'{len(prices)} prix confirmé' + ("s" if len(prices) != 1 else "")
+    lead_label = "Piste à vérifier" if possible else (
+        "Plusieurs enseignes" if len(prices) > 1 else "Offre repérée"
+    )
+    card_kicker = (f'<div class="card-kicker"><span>{confirmed_label}</span>'
+                   f'<span>{lead_label}</span></div>')
     heading = (f'<div class="model"><div class="picture {category}">{illustration(category)}</div>'
                f'<div><h3 class="name">{escape(identity(row))}</h3>'
                f'<div class="meta">{escape(" · ".join(filter(None, specs)))}</div></div></div>')
@@ -453,7 +472,7 @@ def show_price_card(card, section, catalog):
         lines = price_line(row)
     if possible:
         lines += "".join(price_line(lead) for lead in possible)
-    st.html(heading + lines)
+    st.html(card_kicker + heading + lines)
     filters = None
     if section == "results":
         filters = st.session_state.filters
