@@ -824,7 +824,9 @@ def load_replay(root: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     panel_meta = report.get("panel") if isinstance(report.get("panel"), dict) else {}
     labels = report.get("labels") if isinstance(report.get("labels"), dict) else {}
     artifacts = report.get("artifacts") if isinstance(report.get("artifacts"), dict) else {}
-    if (report["status"] != "trained" or report["selected_model"] != "random_forest"
+    if (report["status"] != "trained"
+            or not isinstance(report.get("selected_model"), str)
+            or not report["selected_model"]
             or type(cutoff) not in (float, int) or not 0 <= cutoff <= 1
             or report.get("target") != "any_daily_minimum_at_most_90pct_of_baseline_within_15_days"
             or report.get("drop_fraction") != 0.1 or report.get("horizon_days") != 15):

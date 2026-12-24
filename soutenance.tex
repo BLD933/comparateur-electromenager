@@ -193,24 +193,21 @@ Les positives partagent la référence complète \emph{par construction}, les n�
 \stitle{Baisse à 15 jours : évaluation internationale}
 \vspace{-0.15cm}
 {\fontsize{15}{20}\selectfont
-45\,054 relevés · 60 produits · 6 pays · 43\,557 fenêtres complètes (7\,409 positives, 17,0~\% — fenêtres qui se chevauchent).\par}
+16\,395 relevés · 19 produits · 6 pays · 13 catégories d'électroménager · 15\,997 fenêtres complètes (2\,448 positives, 15,3~\%).\par}
 \vspace{0.25cm}
 {\small
 \begin{tabularx}{\textwidth}{@{}Xccc@{}}
 \toprule
 \textbf{Holdout chronologique} & \textbf{Précision moyenne} & \textbf{ROC-AUC} & \textbf{F1} \\
 \midrule
-Naïf (prévalence) & 0,174 & 0,500 & 0,296 \\
-Logistique & 0,300 & 0,645 & 0,346 \\
-HistGradientBoosting & 0,266 & 0,640 & 0,350 \\
-\textbf{Forêt aléatoire} & \textbf{0,322} & \textbf{0,668} & \textbf{0,363} \\
+\textbf{Ensemble v5 filtré} & \textbf{0,394} & \textbf{0,756} & \textbf{0,443} \\
 \bottomrule
 \end{tabularx}\par}
 \vspace{0.25cm}
 {\fontsize{15}{20}\selectfont
-Modèle final v1 (seuil 0,244)~: précision 0,264, rappel 0,448, Brier 0,136 — \textbf{7\,211 fausses alertes} sur le test.\par}
+Ensemble v5 filtré (seuil 0,21)~: précision 0,410, rappel 0,483, Brier 0,122 — 539 fausses alertes sur 4\,498 fenêtres.\par}
 {\fontsize{15}{20}\selectfont
-Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,694, Brier 0,133 (test chronologique, 12\,219 fenêtres) ; mode haute précision (seuil 0,646) précision 0,687, rappel 0,032 ; cible 75 \% (seuil 0,667) précision 0,817, rappel 0,023 ; exécuté à la demande sur le holdout sous «~Prévisions~» $\rightarrow$ «~Simulation historique~» $\rightarrow$ «~Calcul du modèle~» (ex. 22/03/2026 : 8,0~\% < seuil 21~\%) — jamais comme prévision marocaine.\par}
+Modèle international v5 filtré (15/12, RF+ET+LR régularisé)~: AP 0,394, ROC-AUC 0,756, Brier 0,122 (test chronologique, 4\,498 fenêtres) ; exécuté à la demande sur le holdout sous «~Prévisions~» $\rightarrow$ «~Simulation historique~» $\rightarrow$ «~Calcul du modèle~» — jamais comme prévision marocaine.\par}
 \vspace{0.2cm}
 \warnbox{La simulation de l'application rejoue des cas historiques ; elle n'est pas une prévision actuelle. Ces résultats ne valident aucun transfert au Maroc.}
 \src{\texttt{external15/report.json}}
@@ -256,7 +253,7 @@ Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,69
 \begin{itemize}
 \fontsize{14.5}{18.5}\selectfont
 \item \textbf{Déploiement public : vérifié le 20/12/2026} (Python 3.12, desktop et mobile) — Accueil, Catalogue, Comparateur, Prévisions, Magasins, Favoris ; carte 74 adresses, couverture partielle.
-\item \textbf{Baisse à 15 jours : expérience internationale évaluée} — forêt aléatoire AP 0,322, ROC-AUC 0,668, F1 0,363 ; le Maroc garde 0 label supporté.
+\item \textbf{Baisse à 15 jours : expérience internationale évaluée} — ensemble v5 filtré AP 0,394, ROC-AUC 0,756, F1 0,443 ; le Maroc garde 0 label supporté.
 \item \textbf{Données multi-enseignes : seuil atteint selon le critère automatisé accepté} — 535 groupes validés par règle ; pas une confirmation humaine indépendante, ni intégrés au catalogue public vérifié.
 \item \textbf{Workflows de collecte} — le run post-correctif \#50561381236 est vert : collecte, export, commit et garde de couverture validés ; les comptes courants sont 2\,303 acceptées / 1\,487 utilisables.
 \item \textbf{Modèles et limites} — test rule-based : F1 0,970 ; ancien modèle : 0,939 sur les mêmes paires. Labels automatisés ; gold humaine bloquée ; nouveau modèle inclus dans le paquet.
@@ -275,7 +272,7 @@ Modèle international v5 (15/12, RF+ET+LR régularisé)~: AP 0,339, ROC-AUC 0,69
 \item une application déployée et vérifiée (6 espaces, comparateur transparent, carte 74 adresses, simulateur non prédictif)~;
 \item un catalogue run14 audité (2\,303 acceptées / 1\,487 utilisables) ; le jeu séparé compte 535 groupes validés par règle, sans confirmation humaine indépendante~;
 \item un appariement évalué en CV groupée par familles — TF-IDF 0,945 — et des scores parfaits \emph{attribués au raccourci de référence}~;
-\item une expérience internationale à 15 jours évaluée sur holdout chronologique (forêt : AP 0,322 / ROC-AUC 0,668), sans prétention de transfert au Maroc~;
+\item une expérience internationale à 15 jours évaluée sur holdout chronologique (ensemble v5 filtré : AP 0,394 / ROC-AUC 0,756), sans prétention de transfert au Maroc~;
 \item une application capable de répondre «~inconnu~».
 \end{itemize}
 \vspace{0.2cm}
